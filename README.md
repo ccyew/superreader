@@ -10,6 +10,7 @@ The live site is a Claude page: https://claude.ai/artifact/YNVoEzQgDWiCz3Yzkjusj
 - `site/`: the finished site. `site/data/*.json` and `site/style.css` are generated.
 - `src/tailwind.css`: the source of the styles.
 - `tools/`: builds and checks the site.
+- `agents/`: the briefs of the three subagents that research, review and test the material. `reports/` holds their findings.
 - `UPDATE.md`: how the daily update works, and its rules.
 
 ## Look at it on your computer

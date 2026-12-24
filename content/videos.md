@@ -42,6 +42,7 @@
 36 | 9WIsvEswZTk | 5 AI Engineer Projects to Build in 2026 | Aishwarya Srinivasan | Ideas to compare with your own before you commit.
 37 | kCc8FmEb1nY | Let's build GPT: from scratch, in code, spelled out | Andrej Karpathy | The companion to this lesson's project.
 38 | weBjuvpvY7A | LoRA Fine-Tuning Explained for LLMs | Coursesteach | The idea behind low-rank adapters, before you train one.
+38 | PXWYUTMt-AU | LoRA: Low-Rank Adaptation of Large Language Models - Explained visually + PyTorch code from scratch | Umar Jamil | The same idea, then written in PyTorch.
 39 | 06-AZXmwHjo | A Chat with Andrew on MLOps: From Model-centric to Data-centric AI | DeepLearningAI | The case for improving data before the model.
 40 | 4XqexiQSx_Y | Reinforcement Learning with GRPO, Clearly Explained | StatQuest with Josh Starmer | Rewards for language models, one step at a time.
 41 | K75j8MkwgJ0 | Optimize Your AI - Quantization Explained | Matt Williams | What q4 and q8 mean when you pick a download.

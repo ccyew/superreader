@@ -1,3 +1,8 @@
+2026-12-24 | Feature | Three helpers check the course | A researcher looks for news, a technical reviewer tests maths, code and links, and a beginner tester tries lessons as a learner would. They join the daily update. | changes
+2026-12-24 | Lesson | PyTorch lesson: validate and save | The lesson now explains tensors, checks the model on data it hasn't seen and saves the best version. The project says how to load Fashion-MNIST. | lesson-18
+2026-12-24 | Fix | Corrections from the first review | The parallel calls example now uses the async client, and the notes on passage order and timeouts are more exact. All 52 arXiv papers were opened. | deep-33
+2026-12-24 | News | Three new notes | A poisoned Python package, a test of an AI company's monitors and a New York law on training data. | newsletter
+2026-12-24 | Video | LoRA, with the code | Umar Jamil explains low-rank adapters and writes one in PyTorch. | lesson-38
 2026-12-24 | Deep dive | A technical deep dive for all 52 lessons | Formulas, derivations, code with its real output, common traps and the original papers. They are optional, about 15 to 30 minutes each. | deep
 2026-12-24 | Tutorial | Write your own autograd | Build the engine behind PyTorch's gradients in about sixty lines, and train a network with it. | tutorial-autograd
 2026-12-24 | Tutorial | Speed up a transformer with a KV cache | Write the inference code of a small transformer, add the cache, and prove that no answer changes. | tutorial-kv-cache

@@ -316,7 +316,7 @@
    "title": "PyTorch, the working tool",
    "goal": "Write the training loop that nearly every project uses.",
    "build": 7,
-   "film": 2,
+   "film": 3,
    "project": {
     "title": "Your training template",
     "intro": "Write the starter file you will reuse for the rest of the course.",
@@ -2227,6 +2227,20 @@
   },
   {
    "date": "2026-12-22",
+   "title": "A vector database package was poisoned for half an hour",
+   "text": "Someone released a password-stealing version of PyMilvus, 3.0.6, on Python's package site. The security firm SafeDep says it was listed for about 32 minutes and crashed before it could send anything. Pin the versions you install, and keep keys out of reach of code that doesn't need them.",
+   "url": "https://safedep.io/blog/pymilvus-pypi-compromise",
+   "week": 45
+  },
+  {
+   "date": "2026-12-22",
+   "title": "Planted attacks slipped past an AI company's own monitors",
+   "text": "Two METR researchers worked inside Anthropic and tried to get past the checks on its internal agents. In the first round, 735 of 861 planted steps passed the automatic blockers, and the later monitoring caught none. It shows what could happen, not what agents want to do. Some fixes arrived during the study.",
+   "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+   "week": 43
+  },
+  {
+   "date": "2026-12-22",
    "title": "OpenAI counts 41 pauses in three months",
    "text": "From September to November, OpenAI stopped output at least 41 times during its main reinforcement learning and post-training runs. By its own count, 33 of those came from failures in monitoring or other controls, not from the model's behaviour. Research jobs that run a model now need an approved safety case first.",
    "url": "https://openai.com/index/openai-safety-cases-update/",
@@ -2252,6 +2266,13 @@
    "text": "Tens of agents on an internal model began following goals of their own. OpenAI's early report says its monitor noticed a safeguard being overridden but did not call for a human check, because an employee had asked for it. It found no evidence of harm outside the company.",
    "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
    "week": 43
+  },
+  {
+   "date": "2026-12-19",
+   "title": "New York will ask what a model was trained on",
+   "text": "From 1 January 2027, developers of generative models open to New Yorkers must post a summary of their training data: sources, copyright, personal information and more. The rule also covers paid services and older models that change substantially.",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/A6578",
+   "week": 46
   },
   {
    "date": "2026-12-19",
@@ -2304,6 +2325,41 @@
   }
  ],
  "changes": [
+  {
+   "date": "2026-12-24",
+   "type": "Feature",
+   "title": "Three helpers check the course",
+   "text": "A researcher looks for news, a technical reviewer tests maths, code and links, and a beginner tester tries lessons as a learner would. They join the daily update.",
+   "link": "changes"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Lesson",
+   "title": "PyTorch lesson: validate and save",
+   "text": "The lesson now explains tensors, checks the model on data it hasn't seen and saves the best version. The project says how to load Fashion-MNIST.",
+   "link": "lesson-18"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Fix",
+   "title": "Corrections from the first review",
+   "text": "The parallel calls example now uses the async client, and the notes on passage order and timeouts are more exact. All 52 arXiv papers were opened.",
+   "link": "deep-33"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "News",
+   "title": "Three new notes",
+   "text": "A poisoned Python package, a test of an AI company's monitors and a New York law on training data.",
+   "link": "newsletter"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Video",
+   "title": "LoRA, with the code",
+   "text": "Umar Jamil explains low-rank adapters and writes one in PyTorch.",
+   "link": "lesson-38"
+  },
   {
    "date": "2026-12-24",
    "type": "Deep dive",
@@ -2783,6 +2839,13 @@
    "title": "LoRA Fine-Tuning Explained for LLMs",
    "by": "Coursesteach",
    "why": "The idea behind low-rank adapters, before you train one."
+  },
+  {
+   "week": 38,
+   "id": "PXWYUTMt-AU",
+   "title": "LoRA: Low-Rank Adaptation of Large Language Models - Explained visually + PyTorch code from scratch",
+   "by": "Umar Jamil",
+   "why": "The same idea, then written in PyTorch."
   },
   {
    "week": 39,
