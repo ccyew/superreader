@@ -1,0 +1,11 @@
+- Pace setting: choose hours per week and see your arrival date change
+- A completion certificate after lesson 52, with checkpoint projects listed
+- A page that collects your finished projects, with links you add, to share as a portfolio
+- Search across all lessons
+- Spaced review: bring back questions you got right after 7 and 30 days
+- Keyboard shortcuts for quizzes (1 to 4)
+- A printable one-page summary for each lesson
+- Labs still to build: overfitting with a curve of rising complexity (lesson 13), a neuron you can steer (17), byte pair merges step by step (21), a search ranking you can tune (28), KV cache growth (42), a queue you can overload (33), speculative decoding step by step (42), prompt injection spotting game (45)
+- Tutorials still to write: a small web service around a model (33), an image filter in NumPy (20), byte-level constrained decoding from a JSON schema (25), GRPO on a toy task (40), a batching server simulator (42), a drift alarm (47), a design review checklist (48)
+- Second YouTube videos for lessons that have only one
+- The numbers in brackets above are lesson numbers

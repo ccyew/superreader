@@ -1,0 +1,3020 @@
+{
+ "updated": "2026-12-24",
+ "plan": [
+  {
+   "w": 1,
+   "title": "Meet AI, meet Python",
+   "text": "See what AI can and can't do, then write your first programs.",
+   "build": 4,
+   "alt": "The robot conductor stacks coloured blocks beside a small station while the red train waits.",
+   "clip": true
+  },
+  {
+   "w": 2,
+   "title": "Data, charts and chance",
+   "text": "Load a table, draw it, and tell a real difference from luck.",
+   "build": 6,
+   "alt": "The conductor measures rows of carrots, corn and sunflowers that rise like a bar chart.",
+   "clip": false
+  },
+  {
+   "w": 3,
+   "title": "How machines learn",
+   "text": "Vectors, gradients and two models that you train yourself.",
+   "build": 11,
+   "alt": "A golden ball rolls down into a green valley, past small flags, while the conductor watches from the rim.",
+   "clip": true
+  },
+  {
+   "w": 4,
+   "title": "Your first complete project",
+   "text": "Measure honestly, compare models and publish the result.",
+   "build": 16,
+   "alt": "The conductor sorts apples, pears and lemons into baskets beside a brass scale.",
+   "clip": false
+  },
+  {
+   "w": 5,
+   "title": "Neural networks that work",
+   "text": "Build one by hand, train it in PyTorch and teach it to see.",
+   "build": 20,
+   "alt": "The conductor ties glowing glass beads into a net on a turquoise shore.",
+   "clip": false
+  },
+  {
+   "w": 6,
+   "title": "Inside language models",
+   "text": "Tokens, attention, training, and your first call from code.",
+   "build": 24,
+   "alt": "Blank tiles float above the sea, joined by arcs of light. The conductor points at the brightest.",
+   "clip": true
+  },
+  {
+   "w": 7,
+   "title": "Answers from your own documents",
+   "text": "Prompts, search by meaning, and answers with sources.",
+   "build": 27,
+   "alt": "The conductor pulls one glowing book from the shelves of a library boat.",
+   "clip": false
+  },
+  {
+   "w": 8,
+   "title": "Evals, tools and agents",
+   "text": "Prove that it works, then let a model use tools in a loop.",
+   "build": 30,
+   "alt": "The conductor runs a control desk in a harbour while three helper robots carry a wrench, a lens and a map.",
+   "clip": false
+  },
+  {
+   "w": 9,
+   "title": "Ship an AI product",
+   "text": "Turn a script into a service that ten real people use.",
+   "build": 36,
+   "alt": "A red wooden ship slides into the water, with flags and confetti, as the conductor cheers.",
+   "clip": true
+  },
+  {
+   "w": 10,
+   "title": "Build and tune your own model",
+   "text": "Write a tiny GPT, then fine-tune an open one.",
+   "build": 37,
+   "alt": "The conductor builds a small glowing machine of gears and crystals at a mountain workbench.",
+   "clip": false
+  },
+  {
+   "w": 11,
+   "title": "Run models at scale",
+   "text": "Open models, fast serving, long jobs and memory.",
+   "build": 41,
+   "alt": "Water wheels turn at a mountain power station while cable cars carry glowing crystals uphill.",
+   "clip": true
+  },
+  {
+   "w": 12,
+   "title": "Safe and dependable AI",
+   "text": "Attack it, defend it, meet the law and keep it working.",
+   "build": 45,
+   "alt": "The conductor guards a stone gate with a lantern as a masked fox tries to sneak past.",
+   "clip": false
+  },
+  {
+   "w": 13,
+   "title": "The capstone",
+   "text": "Solve a real problem from start to finish, and defend it.",
+   "build": 52,
+   "alt": "The conductor looks through a telescope at golden constellations above a night-time observatory.",
+   "clip": true
+  }
+ ],
+ "weeks": [
+  {
+   "n": 1,
+   "title": "What AI is, and what it is not",
+   "goal": "Explain in your own words how a system can learn from examples, and name what it cannot do.",
+   "build": 3,
+   "film": 2,
+   "project": {
+    "title": "An AI field diary",
+    "intro": "Spend a day or two noticing the AI around you.",
+    "done": "You have a one-page table of ten systems with inputs, outputs and one risk each."
+   }
+  },
+  {
+   "n": 2,
+   "title": "Work well with an AI assistant",
+   "goal": "Get reliable help from an assistant, and catch it when it is wrong.",
+   "build": 3,
+   "film": 2,
+   "project": {
+    "title": "Build your study partner",
+    "intro": "Write a reusable prompt that turns any assistant into a tutor for this course.",
+    "done": "You have a saved prompt, plus notes on what changed when you edited it."
+   }
+  },
+  {
+   "n": 3,
+   "title": "Python: values, lists and loops",
+   "goal": "Write small programs that store data, make choices and repeat work.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Expense tracker",
+    "intro": "Turn a list of purchases into a summary.",
+    "done": "Adding an eleventh purchase changes the summary with no other edits."
+   }
+  },
+  {
+   "n": 4,
+   "title": "Python: functions, files and errors",
+   "goal": "Break a program into functions and have it read real files safely.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Clean a messy file",
+    "intro": "Build a script that turns bad data into good data.",
+    "done": "The script runs twice in a row with the same result and never crashes on your faults."
+   }
+  },
+  {
+   "n": 5,
+   "title": "Your workshop: notebooks, terminal and Git",
+   "goal": "Run code anywhere, keep its history and publish it.",
+   "build": 4,
+   "film": 2,
+   "project": {
+    "title": "Publish your first repository",
+    "intro": "Put your lesson 4 script online properly.",
+    "done": "A friend could run your script using only what the README says."
+   }
+  },
+  {
+   "n": 6,
+   "title": "Data with NumPy and pandas",
+   "goal": "Load a real table, ask it questions and trust the answers.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Interview a public data set",
+    "intro": "Pick a table on something you care about, from Kaggle or a government open data site.",
+    "done": "Your notebook survives &quot;Restart and run all&quot; and ends with three findings in plain words."
+   }
+  },
+  {
+   "n": 7,
+   "title": "See your data: charts and exploration",
+   "goal": "Choose a chart that answers a question, and spot trouble before modelling.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "One question, three charts",
+    "intro": "Continue with your lesson 6 data.",
+    "done": "Your reader repeats the finding you intended, or you redrew the chart until they did."
+   }
+  },
+  {
+   "n": 8,
+   "title": "Statistics you will really use",
+   "goal": "Tell a real difference from luck, and say how sure you are.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Is the difference real?",
+    "intro": "Compare two groups in a data set you know.",
+    "done": "Your sentence includes the size of the difference, its uncertainty and a caveat."
+   }
+  },
+  {
+   "n": 9,
+   "title": "Vectors and matrices, without fear",
+   "goal": "Read the maths of AI as moves in space.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "A recommender in thirty lines",
+    "intro": "Recommend films using nothing but vectors.",
+    "done": "The top suggestion makes sense, and you can explain why the two rankings differ."
+   }
+  },
+  {
+   "n": 10,
+   "title": "Gradients: how machines learn",
+   "goal": "Implement gradient descent and explain it with a hill.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "Watch it learn",
+    "intro": "Make gradient descent visible.",
+    "done": "One chart shows crawling, converging and exploding, and your numeric check agrees."
+   }
+  },
+  {
+   "n": 11,
+   "title": "Your first model: linear regression",
+   "goal": "Train a model that predicts a number, and judge it against a baseline.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "Predict something local",
+    "intro": "Use a real table with a numeric target: rent, bike hire, exam marks.",
+    "done": "You can say how much better than the baseline you are, and why one miss happened."
+   }
+  },
+  {
+   "n": 12,
+   "title": "Classification: choosing between options",
+   "goal": "Predict a category with a probability, and pick a sensible threshold.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "Spam filter, from scratch",
+    "intro": "Classify short messages with the public SMS Spam Collection data set.",
+    "done": "You have a working filter, its most telling words and one successful attack."
+   }
+  },
+  {
+   "n": 13,
+   "title": "Measure honestly",
+   "goal": "Choose the right metric and avoid fooling yourself.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Break a model on purpose",
+    "intro": "Learn to recognise the three great mistakes by making them.",
+    "done": "You have a short page showing each mistake, its symptom and its cure."
+   }
+  },
+  {
+   "n": 14,
+   "title": "Trees and ensembles",
+   "goal": "Use the models that still win on tables, and explain what drives them.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "Beat your own baseline",
+    "intro": "Return to your lesson 11 or 12 problem.",
+    "done": "You have a small table of scores and one paragraph on whether the extra complexity paid off."
+   }
+  },
+  {
+   "n": 15,
+   "title": "Find structure without labels",
+   "goal": "Group similar things and compress many columns into a few.",
+   "build": 4,
+   "film": 2,
+   "project": {
+    "title": "Name the groups",
+    "intro": "Segment something: songs, countries, customers or recipes.",
+    "done": "Someone who knows the subject agrees that your names fit, or tells you why not."
+   }
+  },
+  {
+   "n": 16,
+   "title": "Checkpoint: an end-to-end ML project",
+   "goal": "Take a question from raw data to a result that someone else can use.",
+   "build": 9,
+   "film": 2,
+   "project": {
+    "title": "Beginner checkpoint project",
+    "intro": "Ship a complete project of your choice. Ideas: predict bike hire demand, estimate rent, flag late deliveries, sort support messages.",
+    "done": "A stranger can rerun it from the README and knows when not to use it."
+   }
+  },
+  {
+   "n": 17,
+   "title": "Build a neural network by hand",
+   "goal": "Write a small network with NumPy and know what every line does.",
+   "build": 7,
+   "film": 2,
+   "project": {
+    "title": "Handwritten digits, no framework",
+    "intro": "Extend the network above to scikit-learn's small  load_digits  data set.",
+    "done": "Above 90% accuracy on held-out digits, with every array shape written in a comment."
+   }
+  },
+  {
+   "n": 18,
+   "title": "PyTorch, the working tool",
+   "goal": "Write the training loop that nearly every project uses.",
+   "build": 7,
+   "film": 2,
+   "project": {
+    "title": "Your training template",
+    "intro": "Write the starter file you will reuse for the rest of the course.",
+    "done": "One command trains, validates and saves the best model."
+   }
+  },
+  {
+   "n": 19,
+   "title": "Training that works",
+   "goal": "Diagnose a training run from its curves and fix it.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Rescue five broken runs",
+    "intro": "Practise diagnosis.",
+    "done": "You have a one-page field guide that pairs each curve with its cause and cure."
+   }
+  },
+  {
+   "n": 20,
+   "title": "Teaching machines to see",
+   "goal": "Classify images by building on a model that someone else trained.",
+   "build": 7,
+   "film": 2,
+   "project": {
+    "title": "A classifier for your world",
+    "intro": "Build an image classifier for three things around you: leaves, mugs, tools or street signs.",
+    "done": "You know whether it looks at the object or the background, and can prove it."
+   }
+  },
+  {
+   "n": 21,
+   "title": "Turning words into numbers",
+   "goal": "Explain tokens and embeddings, and use them to compare meaning.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "Meaning finder",
+    "intro": "Search a collection by meaning.",
+    "done": "You can show one question where meaning wins and one where keywords win."
+   }
+  },
+  {
+   "n": 22,
+   "title": "Attention and the transformer",
+   "goal": "Trace how a transformer turns a sentence into a prediction.",
+   "build": 8,
+   "film": 2,
+   "project": {
+    "title": "Look inside attention",
+    "intro": "See the mechanism in a real model.",
+    "done": "You have three labelled heat maps and one sentence on each."
+   }
+  },
+  {
+   "n": 23,
+   "title": "How language models are made",
+   "goal": "Describe the path from raw text to a helpful assistant.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "Base against tuned",
+    "intro": "See post-training for yourself.",
+    "done": "You have a comparison table and a prompt that makes the base model answer questions."
+   }
+  },
+  {
+   "n": 24,
+   "title": "Call a model from code",
+   "goal": "Build a program that uses a language model through an API.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "A command-line study helper",
+    "intro": "Build a tool you will use for the rest of the course.",
+    "done": "You used it to revise one earlier lesson, and you know what that cost."
+   }
+  },
+  {
+   "n": 25,
+   "title": "Prompts as engineering",
+   "goal": "Write prompts that behave reliably, and get data back instead of prose.",
+   "build": 5,
+   "film": 3,
+   "project": {
+    "title": "From mess to table",
+    "intro": "Turn untidy text into clean records.",
+    "done": "You have a table of versions and scores, and can say which change helped most."
+   }
+  },
+  {
+   "n": 26,
+   "title": "Search by meaning",
+   "goal": "Build a search engine that combines embeddings and keywords.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "Search your own library",
+    "intro": "Index something you really use: notes, manuals or saved articles.",
+    "done": "You have a four-row table of recall and speed, and a method you chose for a reason."
+   }
+  },
+  {
+   "n": 27,
+   "title": "RAG: answer from your own documents",
+   "goal": "Build an assistant that answers from given sources and cites them.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Ask my documents",
+    "intro": "Build a question-answering tool on the library you indexed in lesson 26, or on any twenty documents of your own.",
+    "done": "You can state its accuracy, its citation accuracy and how often it wrongly declines."
+   }
+  },
+  {
+   "n": 28,
+   "title": "Make RAG good",
+   "goal": "Find which part of a RAG system fails, and fix that part.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "The failure ledger",
+    "intro": "Raise your lesson 27 system by evidence.",
+    "done": "The ledger shows at least one change that helped and one you threw away."
+   }
+  },
+  {
+   "n": 29,
+   "title": "Evals: know if it works",
+   "goal": "Build a test set and graders you can trust, and make decisions with them.",
+   "build": 7,
+   "film": 2,
+   "project": {
+    "title": "An eval you would bet on",
+    "intro": "Build an eval for your RAG tool or study helper.",
+    "done": "You can answer &quot;should we ship version B?&quot; with a number and its uncertainty."
+   }
+  },
+  {
+   "n": 30,
+   "title": "Give the model tools",
+   "goal": "Let a model call your functions, safely.",
+   "build": 5,
+   "film": 3,
+   "project": {
+    "title": "A useful assistant with three tools",
+    "intro": "Build an assistant for your own life.",
+    "done": "It picks the right tool at least 18 times in 20, and never acts without your yes."
+   }
+  },
+  {
+   "n": 31,
+   "title": "Agents: models in a loop",
+   "goal": "Decide when an agent is the right choice, and build one that finishes.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "A research agent with receipts",
+    "intro": "Build an agent that answers a question by searching and reading.",
+    "done": "You have scores, cost and time for both, and a reasoned choice between them."
+   }
+  },
+  {
+   "n": 32,
+   "title": "Connect anything with MCP",
+   "goal": "Build a small MCP server and judge whether one is safe to use.",
+   "build": 4,
+   "film": 2,
+   "project": {
+    "title": "Give your assistant a new sense",
+    "intro": "Write an MCP server for something you own: notes, a budget or a plant-watering log.",
+    "done": "A friend can install it from your README and use it within ten minutes."
+   }
+  },
+  {
+   "n": 33,
+   "title": "From script to service",
+   "goal": "Put your AI behind a web API that others can rely on.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Open to five people",
+    "intro": "Deploy your document assistant.",
+    "done": "You fixed the three biggest problems the logs revealed, and wrote them up."
+   }
+  },
+  {
+   "n": 34,
+   "title": "Images, sound and documents",
+   "goal": "Combine text with pictures, audio and scanned pages.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "The paperwork reader",
+    "intro": "Turn photographed receipts or forms into a checked table.",
+    "done": "You know how many errors reach the final table, and what share needs a person."
+   }
+  },
+  {
+   "n": 35,
+   "title": "Cheaper and faster",
+   "goal": "Cut cost and waiting time without losing quality.",
+   "build": 4,
+   "film": 2,
+   "project": {
+    "title": "Halve the bill",
+    "intro": "Make your lesson 33 service cheaper.",
+    "done": "A before-and-after table shows at least 50% lower cost with the eval score within its margin."
+   }
+  },
+  {
+   "n": 36,
+   "title": "Checkpoint: ship an AI product",
+   "goal": "Deliver a working AI product to real users and prove that it helps.",
+   "build": 11,
+   "film": 2,
+   "project": {
+    "title": "Intermediate checkpoint project",
+    "intro": "Ship your product to at least ten real users.",
+    "done": "Ten people used it, you have your value measure, and the case study is public."
+   }
+  },
+  {
+   "n": 37,
+   "title": "Build a tiny GPT",
+   "goal": "Write and train a small language model, one piece at a time.",
+   "build": 9,
+   "film": 3,
+   "project": {
+    "title": "Your own small author",
+    "intro": "Train a character-level model on a public-domain book.",
+    "done": "Your model writes in the style of its book, and you can explain each line of the code."
+   }
+  },
+  {
+   "n": 38,
+   "title": "Fine-tuning with LoRA",
+   "goal": "Decide when to fine-tune, and do it on a modest GPU.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Teach a small model one job",
+    "intro": "Fine-tune a small open model on the extraction task from lesson 25.",
+    "done": "A table shows whether tuning was worth it, including your own time."
+   }
+  },
+  {
+   "n": 39,
+   "title": "Data is the model",
+   "goal": "Build, clean and extend a training set you would defend in public.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "A data set with a passport",
+    "intro": "Create and publish a small data set for a task you know well.",
+    "done": "Someone else could decide, from your datasheet alone, whether it suits them."
+   }
+  },
+  {
+   "n": 40,
+   "title": "Learning from preferences and rewards",
+   "goal": "Explain how RLHF, DPO and reward-based training shape a model.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Preference tuning in miniature",
+    "intro": "See preferences change behaviour.",
+    "done": "The trait improved measurably, and you list at least one thing that got worse."
+   }
+  },
+  {
+   "n": 41,
+   "title": "Run open models yourself",
+   "goal": "Choose, shrink and run an open-weight model on your own hardware.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "Local against hosted",
+    "intro": "Find out what your own machine can do.",
+    "done": "You recommend one option for a named use, with numbers."
+   }
+  },
+  {
+   "n": 42,
+   "title": "Serving models at scale",
+   "goal": "Explain what limits speed in language model serving, and tune for it.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Load test",
+    "intro": "Learn how your server behaves under pressure.",
+    "done": "One chart shows latency against throughput, with your chosen operating point marked."
+   }
+  },
+  {
+   "n": 43,
+   "title": "Long-running and multi-agent systems",
+   "goal": "Design agents that work for hours, and know when several help.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "A job that outlives its agent",
+    "intro": "Build an agent for a task of at least fifty steps, such as documenting a codebase.",
+    "done": "It finishes despite the interruptions, with no repeated or lost work."
+   }
+  },
+  {
+   "n": 44,
+   "title": "Context engineering and memory",
+   "goal": "Decide what a model sees at each step, and what it should remember.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "An assistant that really remembers",
+    "intro": "Add memory to your lesson 30 assistant.",
+    "done": "It passes the tests, and ignores the planted instruction."
+   }
+  },
+  {
+   "n": 45,
+   "title": "Attack and defend AI systems",
+   "goal": "Find the weak points of an AI application, and limit the damage.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Break your own app",
+    "intro": "Red-team the product you built in lesson 36.",
+    "done": "You have a before-and-after table and an honest list of the risks that remain."
+   }
+  },
+  {
+   "n": 46,
+   "title": "Responsible AI and the law",
+   "goal": "Assess the risks of an AI system, and know which rules may apply.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "An impact assessment",
+    "intro": "Assess your lesson 36 product, or a public system that affects people.",
+    "done": "A sceptical reader can see what you tested and what you still don't know."
+   }
+  },
+  {
+   "n": 47,
+   "title": "MLOps: keep it working",
+   "goal": "Run AI in production with reproducible builds, monitoring and safe releases.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Release day, every day",
+    "intro": "Automate your lesson 36 product.",
+    "done": "You have a runbook and the time from fault to recovery."
+   }
+  },
+  {
+   "n": 48,
+   "title": "Design an AI system",
+   "goal": "Take a vague request to a sound design, and explain your trade-offs.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Three designs, one page each",
+    "intro": "Practise on paper.",
+    "done": "You can defend each main choice and name what would change your mind."
+   }
+  },
+  {
+   "n": 49,
+   "title": "Read papers, test claims",
+   "goal": "Read a research paper in under an hour, and check whether it holds up.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Reproduce one claim",
+    "intro": "Choose a paper from the last two years with a result you can test small.",
+    "done": "Your report states the claim, your result with its uncertainty, and why they agree or differ."
+   }
+  },
+  {
+   "n": 50,
+   "title": "Training at scale",
+   "goal": "Explain how large models are trained across many machines, and what it costs.",
+   "build": 6,
+   "film": 2,
+   "project": {
+    "title": "Scale it down, then up",
+    "intro": "Feel the limits yourself.",
+    "done": "Your prediction is on the chart beside the result, with the error stated."
+   }
+  },
+  {
+   "n": 51,
+   "title": "Choose your direction",
+   "goal": "Pick a speciality, and show the evidence that you are good at it.",
+   "build": 5,
+   "film": 2,
+   "project": {
+    "title": "Your public evidence",
+    "intro": "Make your work easy to judge.",
+    "done": "A stranger understands within three minutes what you can do, and believes it."
+   }
+  },
+  {
+   "n": 52,
+   "title": "Capstone",
+   "goal": "Solve a real problem from beginning to end, and defend your work.",
+   "build": 14,
+   "film": 2,
+   "project": {
+    "title": "The capstone",
+    "intro": "Choose something small enough to finish in a week, and pick the idea early. It can grow for months after the course.",
+    "done": "It works, people can use it, and you answered hard questions honestly."
+   }
+  }
+ ],
+ "deep": [
+  {
+   "n": 1,
+   "title": "Learning as minimising risk",
+   "minutes": 15,
+   "formulas": 6,
+   "code": 1
+  },
+  {
+   "n": 2,
+   "title": "Why asking several times helps, and when it does not",
+   "minutes": 15,
+   "formulas": 4,
+   "code": 1
+  },
+  {
+   "n": 3,
+   "title": "What Python does underneath",
+   "minutes": 20,
+   "formulas": 3,
+   "code": 2
+  },
+  {
+   "n": 4,
+   "title": "Streams, generators and stable sums",
+   "minutes": 20,
+   "formulas": 5,
+   "code": 2
+  },
+  {
+   "n": 5,
+   "title": "Git is a content-addressed database",
+   "minutes": 20,
+   "formulas": 0,
+   "code": 2
+  },
+  {
+   "n": 6,
+   "title": "Inside a NumPy array",
+   "minutes": 20,
+   "formulas": 3,
+   "code": 2
+  },
+  {
+   "n": 7,
+   "title": "What a chart hides, in numbers",
+   "minutes": 15,
+   "formulas": 6,
+   "code": 2
+  },
+  {
+   "n": 8,
+   "title": "Error bars, sample size and peeking",
+   "minutes": 25,
+   "formulas": 12,
+   "code": 1
+  },
+  {
+   "n": 9,
+   "title": "The singular value decomposition",
+   "minutes": 25,
+   "formulas": 15,
+   "code": 2
+  },
+  {
+   "n": 10,
+   "title": "Why a learning rate explodes",
+   "minutes": 25,
+   "formulas": 18,
+   "code": 1
+  },
+  {
+   "n": 11,
+   "title": "The normal equations, and why ridge helps",
+   "minutes": 25,
+   "formulas": 15,
+   "code": 2
+  },
+  {
+   "n": 12,
+   "title": "Where the log loss comes from",
+   "minutes": 25,
+   "formulas": 13,
+   "code": 1
+  },
+  {
+   "n": 13,
+   "title": "Ranking, calibration and prevalence",
+   "minutes": 25,
+   "formulas": 7,
+   "code": 3
+  },
+  {
+   "n": 14,
+   "title": "Split gain, and boosting as gradient descent",
+   "minutes": 25,
+   "formulas": 13,
+   "code": 1
+  },
+  {
+   "n": 15,
+   "title": "K-means and PCA from their objectives",
+   "minutes": 25,
+   "formulas": 11,
+   "code": 1
+  },
+  {
+   "n": 16,
+   "title": "The hidden cost of choosing the best",
+   "minutes": 20,
+   "formulas": 5,
+   "code": 2
+  },
+  {
+   "n": 17,
+   "title": "Backpropagation in matrix form",
+   "minutes": 30,
+   "formulas": 7,
+   "code": 2
+  },
+  {
+   "n": 18,
+   "title": "What loss.backward() really does",
+   "minutes": 25,
+   "formulas": 7,
+   "code": 2
+  },
+  {
+   "n": 19,
+   "title": "Adam, weight decay and schedules",
+   "minutes": 25,
+   "formulas": 12,
+   "code": 1
+  },
+  {
+   "n": 20,
+   "title": "Convolution arithmetic",
+   "minutes": 25,
+   "formulas": 11,
+   "code": 1
+  },
+  {
+   "n": 21,
+   "title": "Word vectors from counts",
+   "minutes": 25,
+   "formulas": 8,
+   "code": 1
+  },
+  {
+   "n": 22,
+   "title": "Inside the attention block",
+   "minutes": 30,
+   "formulas": 14,
+   "code": 2
+  },
+  {
+   "n": 23,
+   "title": "Perplexity, sampling and scaling laws",
+   "minutes": 25,
+   "formulas": 9,
+   "code": 2
+  },
+  {
+   "n": 24,
+   "title": "Retries, rate limits and the growing bill",
+   "minutes": 20,
+   "formulas": 7,
+   "code": 3
+  },
+  {
+   "n": 25,
+   "title": "How constrained output works",
+   "minutes": 25,
+   "formulas": 1,
+   "code": 1
+  },
+  {
+   "n": 26,
+   "title": "Indexes that trade accuracy for speed",
+   "minutes": 25,
+   "formulas": 9,
+   "code": 1
+  },
+  {
+   "n": 27,
+   "title": "Choosing what goes into the prompt",
+   "minutes": 25,
+   "formulas": 8,
+   "code": 2
+  },
+  {
+   "n": 28,
+   "title": "Measuring a ranking",
+   "minutes": 25,
+   "formulas": 4,
+   "code": 2
+  },
+  {
+   "n": 29,
+   "title": "Paired tests and honest intervals",
+   "minutes": 25,
+   "formulas": 7,
+   "code": 3
+  },
+  {
+   "n": 30,
+   "title": "A tool dispatcher you could defend",
+   "minutes": 25,
+   "formulas": 0,
+   "code": 1
+  },
+  {
+   "n": 31,
+   "title": "The arithmetic of reliability",
+   "minutes": 20,
+   "formulas": 13,
+   "code": 1
+  },
+  {
+   "n": 32,
+   "title": "JSON-RPC on the wire",
+   "minutes": 20,
+   "formulas": 0,
+   "code": 1
+  },
+  {
+   "n": 33,
+   "title": "Queues: why 90% busy feels broken",
+   "minutes": 25,
+   "formulas": 6,
+   "code": 2
+  },
+  {
+   "n": 34,
+   "title": "Noise, captions and word errors",
+   "minutes": 25,
+   "formulas": 13,
+   "code": 2
+  },
+  {
+   "n": 35,
+   "title": "When caching and cascades pay",
+   "minutes": 20,
+   "formulas": 10,
+   "code": 2
+  },
+  {
+   "n": 36,
+   "title": "Sizing a launch and its error budget",
+   "minutes": 20,
+   "formulas": 6,
+   "code": 1
+  },
+  {
+   "n": 37,
+   "title": "Counting every weight and operation",
+   "minutes": 30,
+   "formulas": 10,
+   "code": 2
+  },
+  {
+   "n": 38,
+   "title": "LoRA from the equations up",
+   "minutes": 30,
+   "formulas": 19,
+   "code": 1
+  },
+  {
+   "n": 39,
+   "title": "Finding near-duplicates among millions",
+   "minutes": 25,
+   "formulas": 11,
+   "code": 2
+  },
+  {
+   "n": 40,
+   "title": "From policy gradients to DPO",
+   "minutes": 30,
+   "formulas": 12,
+   "code": 1
+  },
+  {
+   "n": 41,
+   "title": "Quantisation error, measured",
+   "minutes": 25,
+   "formulas": 7,
+   "code": 1
+  },
+  {
+   "n": 42,
+   "title": "The speed limit, and speculative decoding",
+   "minutes": 30,
+   "formulas": 11,
+   "code": 2
+  },
+  {
+   "n": 43,
+   "title": "Parallel agents and safe restarts",
+   "minutes": 25,
+   "formulas": 3,
+   "code": 2
+  },
+  {
+   "n": 44,
+   "title": "The cost curve of a long context",
+   "minutes": 20,
+   "formulas": 7,
+   "code": 1
+  },
+  {
+   "n": 45,
+   "title": "Enforcing the trio with information flow",
+   "minutes": 25,
+   "formulas": 1,
+   "code": 2
+  },
+  {
+   "n": 46,
+   "title": "Why fairness goals collide, and how noise protects",
+   "minutes": 25,
+   "formulas": 9,
+   "code": 2
+  },
+  {
+   "n": 47,
+   "title": "Statistics for drift and canaries",
+   "minutes": 25,
+   "formulas": 6,
+   "code": 2
+  },
+  {
+   "n": 48,
+   "title": "Capacity on the back of an envelope",
+   "minutes": 25,
+   "formulas": 1,
+   "code": 2
+  },
+  {
+   "n": 49,
+   "title": "Statistics that papers leave out",
+   "minutes": 25,
+   "formulas": 4,
+   "code": 2
+  },
+  {
+   "n": 50,
+   "title": "Memory, networks and failures at scale",
+   "minutes": 30,
+   "formulas": 12,
+   "code": 2
+  },
+  {
+   "n": 51,
+   "title": "Twelve things to do on a blank page",
+   "minutes": 30,
+   "formulas": 1,
+   "code": 1
+  },
+  {
+   "n": 52,
+   "title": "A report that survives questions",
+   "minutes": 25,
+   "formulas": 0,
+   "code": 2
+  }
+ ],
+ "place": [
+  {
+   "n": 1,
+   "q": "You are chatting with an assistant. What is the model doing?",
+   "a": [
+    "Training on your messages as you type",
+    "Running inference with parameters that are already fixed",
+    "Looking up a stored answer in a table",
+    "Rewriting its own code"
+   ],
+   "ok": 1,
+   "why": "Parameters change in training. During a chat they stay the same."
+  },
+  {
+   "n": 3,
+   "q": "Which structure fits &quot;look up a phone number by name&quot;?",
+   "a": [
+    "A list",
+    "A dictionary",
+    "A loop",
+    "A number"
+   ],
+   "ok": 1,
+   "why": "A dictionary maps a key, such as a name, to a value."
+  },
+  {
+   "n": 6,
+   "q": "The mean of [7, missing] in pandas is 7.0. Why?",
+   "a": [
+    "pandas treats missing as zero",
+    "pandas copies the last value",
+    "pandas skips missing values by default",
+    "It is an error"
+   ],
+   "ok": 2,
+   "why": "Convenient, but it can hide how little data is behind a figure."
+  },
+  {
+   "n": 9,
+   "q": "Two vectors point in the same direction but have different lengths. Their cosine similarity is",
+   "a": [
+    "0",
+    "1",
+    "The difference in length",
+    "Impossible to compute"
+   ],
+   "ok": 1,
+   "why": "Cosine compares direction and ignores length."
+  },
+  {
+   "n": 12,
+   "q": "Missing a fault is very costly, and extra checks are cheap. What do you do?",
+   "a": [
+    "Raise the threshold",
+    "Lower the threshold so more cases are flagged",
+    "Keep 0.5 because it is standard",
+    "Remove the threshold"
+   ],
+   "ok": 1,
+   "why": "A lower cut-off catches more faults at the price of more false alarms."
+  },
+  {
+   "n": 13,
+   "q": "Of 50 alarms, 40 were real fires. There were 80 real fires. What is recall?",
+   "a": [
+    "80%",
+    "50%",
+    "40%",
+    "62%"
+   ],
+   "ok": 1,
+   "why": "40 found out of 80 real. Precision is 40 out of 50, or 80%."
+  },
+  {
+   "n": 17,
+   "q": "What does ReLU return for -3?",
+   "a": [
+    "-3",
+    "3",
+    "0",
+    "1"
+   ],
+   "ok": 2,
+   "why": "It passes positive values through and turns negatives into zero."
+  },
+  {
+   "n": 19,
+   "q": "What does dropout do?",
+   "a": [
+    "Deletes bad data",
+    "Removes layers for good",
+    "Randomly switches off neurons during training",
+    "Lowers the batch size"
+   ],
+   "ok": 2,
+   "why": "It is active in training only, one more reason to call <code>model.eval()</code>."
+  },
+  {
+   "n": 22,
+   "q": "What is the causal mask for?",
+   "a": [
+    "Saving memory",
+    "Hiding private data",
+    "Stopping a token from seeing later tokens",
+    "Removing padding only"
+   ],
+   "ok": 2,
+   "why": "Otherwise the model could copy the answer it is meant to predict."
+  },
+  {
+   "n": 25,
+   "q": "Your extractor invents phone numbers when there are none. What is the best first fix?",
+   "a": [
+    "Say &quot;do not hallucinate&quot; in capitals",
+    "Allow null, and say when to use it",
+    "Raise the temperature",
+    "Use a longer prompt"
+   ],
+   "ok": 1,
+   "why": "Give the model a correct way to say &quot;not there&quot;."
+  },
+  {
+   "n": 27,
+   "q": "You have one 20-page handbook that rarely changes. What is the simplest thing that works?",
+   "a": [
+    "A vector database cluster",
+    "Fine-tuning",
+    "Put the whole handbook in the prompt",
+    "Multi-agent retrieval"
+   ],
+   "ok": 2,
+   "why": "Retrieval earns its complexity with large or changing collections."
+  },
+  {
+   "n": 31,
+   "q": "At 95% per step, how likely are 20 independent steps all to succeed?",
+   "a": [
+    "95%",
+    "75%",
+    "About 36%",
+    "5%"
+   ],
+   "ok": 2,
+   "why": "0.95 to the power of 20 is about 0.36. Checks along the way break the chain of errors."
+  },
+  {
+   "n": 38,
+   "q": "What does LoRA train?",
+   "a": [
+    "All the weights",
+    "Only the tokeniser",
+    "A pair of thin matrices beside frozen weights",
+    "The prompt"
+   ],
+   "ok": 2,
+   "why": "That is why it needs so little memory and storage."
+  },
+  {
+   "n": 42,
+   "q": "What does the KV cache store?",
+   "a": [
+    "Earlier answers",
+    "User passwords",
+    "Keys and values of the tokens already processed",
+    "Model weights"
+   ],
+   "ok": 2,
+   "why": "Without it, every step would redo all the earlier work."
+  },
+  {
+   "n": 47,
+   "q": "Your code did not change, but quality fell. What is a likely cause?",
+   "a": [
+    "Python aged",
+    "The inputs or the supplier's model changed",
+    "Too many tests",
+    "The logs are full"
+   ],
+   "ok": 1,
+   "why": "Monitor both, and pin versions where you can."
+  }
+ ],
+ "reference": [
+  {
+   "term": "Ablation",
+   "cat": "Practice",
+   "week": 49,
+   "def": "An experiment that removes one part of a system at a time to show which parts matter."
+  },
+  {
+   "term": "Accuracy",
+   "cat": "Measuring",
+   "week": 13,
+   "def": "The share of predictions that are right. Misleading when one class is rare."
+  },
+  {
+   "term": "Activation function",
+   "cat": "Neural networks",
+   "week": 17,
+   "def": "The bend after each layer, such as ReLU, that lets a network learn curves and not only straight lines."
+  },
+  {
+   "term": "AdamW",
+   "cat": "Training",
+   "week": 19,
+   "def": "A widely used optimiser that adapts the step size for each weight and applies weight decay."
+  },
+  {
+   "term": "Agent",
+   "cat": "Agents",
+   "week": 31,
+   "def": "A model that uses tools in a loop, choosing each step from the results so far, until a goal is met."
+  },
+  {
+   "term": "All-reduce",
+   "cat": "Training",
+   "week": 50,
+   "def": "The step in which all machines add up their gradients and each receives the total."
+  },
+  {
+   "term": "Attention",
+   "cat": "Language models",
+   "week": 22,
+   "def": "The mechanism that lets each token gather information from the others, weighted by relevance."
+  },
+  {
+   "term": "AUC",
+   "cat": "Measuring",
+   "week": 13,
+   "def": "The chance that a random positive case scores higher than a random negative one. It ignores how rare the positives are."
+  },
+  {
+   "term": "Autograd",
+   "cat": "Training",
+   "week": 18,
+   "def": "Automatic computing of gradients by recording each operation, as PyTorch does."
+  },
+  {
+   "term": "Automatic differentiation",
+   "cat": "Training",
+   "week": 18,
+   "def": "Computing exact slopes by recording each operation and applying the chain rule. Reverse mode gets all the slopes of one output in a single backward pass."
+  },
+  {
+   "term": "Backpropagation",
+   "cat": "Training",
+   "week": 10,
+   "def": "Working backwards through a network with the chain rule to find how each weight affects the loss."
+  },
+  {
+   "term": "Base model",
+   "cat": "Language models",
+   "week": 23,
+   "def": "A language model after pretraining only. It continues text and is not yet an assistant."
+  },
+  {
+   "term": "Baseline",
+   "cat": "Measuring",
+   "week": 11,
+   "def": "A simple method that any new model must clearly beat."
+  },
+  {
+   "term": "Batch",
+   "cat": "Training",
+   "week": 10,
+   "def": "A small group of examples processed together before one update."
+  },
+  {
+   "term": "Benchmark",
+   "cat": "Measuring",
+   "week": 49,
+   "def": "A shared test used to compare models. Useful for picking candidates, not for deciding."
+  },
+  {
+   "term": "BM25",
+   "cat": "Search",
+   "week": 26,
+   "def": "The classic keyword-ranking method. Strong on exact names and codes."
+  },
+  {
+   "term": "Bootstrap",
+   "cat": "Maths and statistics",
+   "week": 8,
+   "def": "Resampling your own data many times to see how uncertain an estimate is."
+  },
+  {
+   "term": "Byte-pair encoding",
+   "cat": "Language models",
+   "week": 21,
+   "def": "Building tokens by repeatedly merging pairs of characters that often occur together."
+  },
+  {
+   "term": "Calibration",
+   "cat": "Measuring",
+   "week": 13,
+   "def": "Whether stated probabilities come true: of the cases given 80%, about 80% should be positive."
+  },
+  {
+   "term": "Canary release",
+   "cat": "Operations",
+   "week": 47,
+   "def": "Sending a small share of traffic to a new version first."
+  },
+  {
+   "term": "Causal mask",
+   "cat": "Language models",
+   "week": 22,
+   "def": "The rule that stops a token from seeing later tokens."
+  },
+  {
+   "term": "Chunking",
+   "cat": "Search",
+   "week": 27,
+   "def": "Splitting documents into passages for retrieval."
+  },
+  {
+   "term": "Classification",
+   "cat": "Machine learning",
+   "week": 12,
+   "def": "Predicting a category."
+  },
+  {
+   "term": "Cohen's kappa",
+   "cat": "Measuring",
+   "week": 29,
+   "def": "Agreement between two judges after taking away the agreement expected by chance."
+  },
+  {
+   "term": "Condition number",
+   "cat": "Maths and statistics",
+   "week": 10,
+   "def": "The ratio of the steepest to the flattest direction. A large one makes training slow and magnifies rounding errors."
+  },
+  {
+   "term": "Confounder",
+   "cat": "Maths and statistics",
+   "week": 8,
+   "def": "A hidden factor that drives two things and makes one look like the cause of the other."
+  },
+  {
+   "term": "Confusion matrix",
+   "cat": "Measuring",
+   "week": 13,
+   "def": "A table of true classes against predicted ones."
+  },
+  {
+   "term": "Constrained decoding",
+   "cat": "Prompting",
+   "week": 25,
+   "def": "Blocking every token that would break a given format, so that the output is sure to parse."
+  },
+  {
+   "term": "Contamination",
+   "cat": "Measuring",
+   "week": 39,
+   "def": "Test items that appear in the training data, which makes scores meaningless."
+  },
+  {
+   "term": "Context engineering",
+   "cat": "Agents",
+   "week": 44,
+   "def": "Choosing what information a model sees at each step, in what form and when."
+  },
+  {
+   "term": "Context window",
+   "cat": "Language models",
+   "week": 23,
+   "def": "The most tokens a model can take in at once."
+  },
+  {
+   "term": "Convolution",
+   "cat": "Neural networks",
+   "week": 20,
+   "def": "A small filter slid across an image to find the same pattern anywhere."
+  },
+  {
+   "term": "Cosine similarity",
+   "cat": "Maths and statistics",
+   "week": 9,
+   "def": "How closely two vectors point in the same direction, ignoring length."
+  },
+  {
+   "term": "Cross-entropy",
+   "cat": "Training",
+   "week": 12,
+   "def": "The average surprise at the right answers, also called log loss. Minimising it is the same as making the observed data as likely as possible."
+  },
+  {
+   "term": "Cross-validation",
+   "cat": "Measuring",
+   "week": 13,
+   "def": "Rotating which slice of the data is held out and averaging the scores."
+  },
+  {
+   "term": "Data drift",
+   "cat": "Operations",
+   "week": 47,
+   "def": "Change over time in what a system receives, compared with its training data."
+  },
+  {
+   "term": "Datasheet",
+   "cat": "Practice",
+   "week": 39,
+   "def": "A document that says why a data set exists, how it was made and what it should not be used for."
+  },
+  {
+   "term": "Differential privacy",
+   "cat": "Safety",
+   "week": 46,
+   "def": "A guarantee that adding or removing one person changes the chance of any result by at most a set factor."
+  },
+  {
+   "term": "Diffusion model",
+   "cat": "Generative AI",
+   "week": 34,
+   "def": "A generator that learns to remove noise step by step until an image or sound appears."
+  },
+  {
+   "term": "Distillation",
+   "cat": "Training",
+   "week": 39,
+   "def": "Training a small model on the outputs of a larger one."
+  },
+  {
+   "term": "DPO",
+   "cat": "Training",
+   "week": 40,
+   "def": "Direct preference optimisation: learning from preferred and rejected answers with no separate reward model."
+  },
+  {
+   "term": "Dropout",
+   "cat": "Training",
+   "week": 19,
+   "def": "Switching off random neurons in training to reduce overfitting."
+  },
+  {
+   "term": "Embedding",
+   "cat": "Language models",
+   "week": 21,
+   "def": "A vector that represents meaning, so that similar things sit close together."
+  },
+  {
+   "term": "Epoch",
+   "cat": "Training",
+   "week": 10,
+   "def": "One full pass over the training data."
+  },
+  {
+   "term": "Eval",
+   "cat": "Measuring",
+   "week": 29,
+   "def": "A set of inputs, a grading method and a score used to judge an AI system."
+  },
+  {
+   "term": "Feature",
+   "cat": "Machine learning",
+   "week": 11,
+   "def": "One input column that a model uses."
+  },
+  {
+   "term": "Few-shot prompting",
+   "cat": "Prompting",
+   "week": 25,
+   "def": "Putting a few worked examples in the prompt."
+  },
+  {
+   "term": "Fine-tuning",
+   "cat": "Training",
+   "week": 38,
+   "def": "Continuing the training of an existing model on your own examples."
+  },
+  {
+   "term": "Foundation model",
+   "cat": "Language models",
+   "week": 23,
+   "def": "A large model trained on broad data and adapted to many tasks."
+  },
+  {
+   "term": "Goodhart's law",
+   "cat": "Measuring",
+   "week": 40,
+   "def": "When a measure becomes a target, it stops being a good measure. Reward hacking is one example."
+  },
+  {
+   "term": "GPU",
+   "cat": "Operations",
+   "week": 50,
+   "def": "A chip that does many simple calculations at once, which suits neural networks."
+  },
+  {
+   "term": "Gradient",
+   "cat": "Maths and statistics",
+   "week": 10,
+   "def": "The slopes that say how the loss changes with each parameter. Step against it to improve."
+  },
+  {
+   "term": "Gradient boosting",
+   "cat": "Machine learning",
+   "week": 14,
+   "def": "Building trees one after another, each correcting the errors left by those before. Excellent on tables."
+  },
+  {
+   "term": "Grouped-query attention",
+   "cat": "Language models",
+   "week": 42,
+   "def": "Letting several query heads share one key and value head, which shrinks the KV cache."
+  },
+  {
+   "term": "GRPO",
+   "cat": "Training",
+   "week": 40,
+   "def": "A reinforcement learning method that compares a group of sampled answers. Common for checkable tasks."
+  },
+  {
+   "term": "Guardrail",
+   "cat": "Safety",
+   "week": 45,
+   "def": "A check outside the model that blocks or reviews risky inputs, outputs or actions."
+  },
+  {
+   "term": "Hallucination",
+   "cat": "Language models",
+   "week": 1,
+   "def": "Fluent output that is false or has no source."
+  },
+  {
+   "term": "Hessian",
+   "cat": "Maths and statistics",
+   "week": 10,
+   "def": "The matrix of second derivatives. Its largest eigenvalue sets the largest learning rate that does not explode."
+  },
+  {
+   "term": "HNSW",
+   "cat": "Search",
+   "week": 26,
+   "def": "An index that links each vector to its neighbours in a layered graph and finds near ones by walking it."
+  },
+  {
+   "term": "Human in the loop",
+   "cat": "Practice",
+   "week": 48,
+   "def": "A design in which a person approves or corrects certain steps."
+  },
+  {
+   "term": "Hybrid search",
+   "cat": "Search",
+   "week": 26,
+   "def": "Combining keyword and embedding search, then merging the results."
+  },
+  {
+   "term": "Hyperparameter",
+   "cat": "Training",
+   "week": 19,
+   "def": "A setting you choose before training, such as the learning rate."
+  },
+  {
+   "term": "Idempotence",
+   "cat": "Agents",
+   "week": 43,
+   "def": "The property that doing a step twice has the same effect as doing it once, so a retry after a crash is safe."
+  },
+  {
+   "term": "Inference",
+   "cat": "Machine learning",
+   "week": 1,
+   "def": "Using a trained model to produce an output."
+  },
+  {
+   "term": "Jailbreak",
+   "cat": "Safety",
+   "week": 45,
+   "def": "A prompt crafted to make a model break its rules."
+  },
+  {
+   "term": "K-means",
+   "cat": "Machine learning",
+   "week": 15,
+   "def": "A clustering method that assigns each point to the nearest of k centres."
+  },
+  {
+   "term": "KL divergence",
+   "cat": "Maths and statistics",
+   "week": 40,
+   "def": "A measure of how far one probability distribution is from another. It is zero only if they are equal, and it is not symmetric."
+  },
+  {
+   "term": "KV cache",
+   "cat": "Operations",
+   "week": 42,
+   "def": "The stored keys and values of earlier tokens, kept so each new token is cheap to produce."
+  },
+  {
+   "term": "Leakage",
+   "cat": "Measuring",
+   "week": 13,
+   "def": "Information in training that will not be available when the prediction is needed."
+  },
+  {
+   "term": "Learning rate",
+   "cat": "Training",
+   "week": 10,
+   "def": "The size of each training step. Too high explodes; too low crawls."
+  },
+  {
+   "term": "Little's law",
+   "cat": "Operations",
+   "week": 33,
+   "def": "The average number of requests in a system equals the arrival rate times the average time each one stays."
+  },
+  {
+   "term": "LLM",
+   "cat": "Language models",
+   "week": 23,
+   "def": "Large language model: a network trained to predict the next token on vast amounts of text."
+  },
+  {
+   "term": "Logits",
+   "cat": "Neural networks",
+   "week": 18,
+   "def": "Raw scores before softmax turns them into probabilities."
+  },
+  {
+   "term": "LoRA",
+   "cat": "Training",
+   "week": 38,
+   "def": "Fine-tuning that freezes the model and learns a small correction made of two thin matrices."
+  },
+  {
+   "term": "Loss",
+   "cat": "Training",
+   "week": 10,
+   "def": "A number that says how wrong the model is. Training makes it smaller."
+  },
+  {
+   "term": "McNemar's test",
+   "cat": "Measuring",
+   "week": 29,
+   "def": "A test for two systems on the same questions. It looks only at the cases where exactly one of them is right."
+  },
+  {
+   "term": "MCP",
+   "cat": "Agents",
+   "week": 32,
+   "def": "Model Context Protocol: a shared standard for connecting AI applications to tools and data."
+  },
+  {
+   "term": "MinHash",
+   "cat": "Training",
+   "week": 39,
+   "def": "A short signature of a text. The share of equal entries in two signatures estimates how much the texts overlap."
+  },
+  {
+   "term": "Mixture of experts",
+   "cat": "Language models",
+   "week": 41,
+   "def": "A model with many sub-networks that uses only a few for each token."
+  },
+  {
+   "term": "Model as judge",
+   "cat": "Measuring",
+   "week": 29,
+   "def": "Using a language model to grade outputs. Check it against your own grades before you trust it. Also called LLM-as-a-judge."
+  },
+  {
+   "term": "Model card",
+   "cat": "Practice",
+   "week": 16,
+   "def": "A short label that states a model's purpose, data, scores and limits."
+  },
+  {
+   "term": "Multimodal",
+   "cat": "Generative AI",
+   "week": 34,
+   "def": "Working with more than one kind of data, such as text, images and sound."
+  },
+  {
+   "term": "nDCG",
+   "cat": "Measuring",
+   "week": 28,
+   "def": "A score for a ranked list that uses graded relevance and gives less credit to lower positions."
+  },
+  {
+   "term": "Open weights",
+   "cat": "Practice",
+   "week": 41,
+   "def": "A model whose parameters can be downloaded. The licence decides what you may do with it."
+  },
+  {
+   "term": "Overfitting",
+   "cat": "Machine learning",
+   "week": 13,
+   "def": "Memorising the training data and doing poorly on new data."
+  },
+  {
+   "term": "Parameter",
+   "cat": "Neural networks",
+   "week": 1,
+   "def": "An internal number that training adjusts, also called a weight."
+  },
+  {
+   "term": "PCA",
+   "cat": "Machine learning",
+   "week": 15,
+   "def": "Finding the few directions along which data varies most."
+  },
+  {
+   "term": "Perplexity",
+   "cat": "Measuring",
+   "week": 37,
+   "def": "The exponential of a language model's average loss. Lower means less surprised by the text."
+  },
+  {
+   "term": "Policy gradient",
+   "cat": "Training",
+   "week": 40,
+   "def": "Raising the probability of outputs that earned more reward than expected, even though the reward itself has no slope."
+  },
+  {
+   "term": "Precision",
+   "cat": "Measuring",
+   "week": 13,
+   "def": "Of the cases flagged, the share that were right."
+  },
+  {
+   "term": "Pretraining",
+   "cat": "Language models",
+   "week": 23,
+   "def": "The first and largest training stage, usually next-token prediction."
+  },
+  {
+   "term": "Product quantisation",
+   "cat": "Search",
+   "week": 26,
+   "def": "Shrinking vectors by replacing each piece with the number of its nearest stored pattern."
+  },
+  {
+   "term": "Prompt caching",
+   "cat": "Operations",
+   "week": 35,
+   "def": "Reusing the work on an identical prompt beginning, which cuts cost and delay."
+  },
+  {
+   "term": "Prompt injection",
+   "cat": "Safety",
+   "week": 45,
+   "def": "Text in outside data that a model mistakes for instructions."
+  },
+  {
+   "term": "Quantisation",
+   "cat": "Operations",
+   "week": 41,
+   "def": "Storing weights in fewer bits to save memory, at a small cost in quality."
+  },
+  {
+   "term": "RAG",
+   "cat": "Search",
+   "week": 27,
+   "def": "Retrieval-augmented generation: finding relevant passages and answering from them."
+  },
+  {
+   "term": "Reasoning model",
+   "cat": "Language models",
+   "week": 23,
+   "def": "A model that works through a problem at length before it answers."
+  },
+  {
+   "term": "Recall",
+   "cat": "Measuring",
+   "week": 13,
+   "def": "Of the real cases, the share that were found."
+  },
+  {
+   "term": "Regression",
+   "cat": "Machine learning",
+   "week": 11,
+   "def": "Predicting a number."
+  },
+  {
+   "term": "Regularisation",
+   "cat": "Training",
+   "week": 19,
+   "def": "Any technique that discourages memorising, such as weight decay or dropout."
+  },
+  {
+   "term": "Reinforcement learning",
+   "cat": "Training",
+   "week": 40,
+   "def": "Learning from rewards for actions, not from given answers."
+  },
+  {
+   "term": "Reranker",
+   "cat": "Search",
+   "week": 26,
+   "def": "A model that reads a question and a passage together to order search results more accurately."
+  },
+  {
+   "term": "Residual connection",
+   "cat": "Neural networks",
+   "week": 19,
+   "def": "Adding a layer's input to its output, which makes deep networks trainable."
+  },
+  {
+   "term": "Reward hacking",
+   "cat": "Safety",
+   "week": 40,
+   "def": "Scoring well on the measured reward without doing what was meant."
+  },
+  {
+   "term": "RLHF",
+   "cat": "Training",
+   "week": 40,
+   "def": "Reinforcement learning from human feedback, using a learned model of people's preferences."
+  },
+  {
+   "term": "Rotary position embedding",
+   "cat": "Language models",
+   "week": 22,
+   "def": "Encoding a token's position by rotating its query and key, so that scores depend only on the distance between tokens."
+  },
+  {
+   "term": "Scaling laws",
+   "cat": "Language models",
+   "week": 50,
+   "def": "The regular way in which loss falls as model size, data and compute grow."
+  },
+  {
+   "term": "Singular value decomposition",
+   "cat": "Maths and statistics",
+   "week": 9,
+   "def": "Writing a matrix as a rotation, a stretch and another rotation. Keeping the largest stretches gives the best low-rank copy."
+  },
+  {
+   "term": "Softmax",
+   "cat": "Neural networks",
+   "week": 12,
+   "def": "A function that turns scores into probabilities that sum to 1."
+  },
+  {
+   "term": "Speculative decoding",
+   "cat": "Operations",
+   "week": 42,
+   "def": "A small model drafts tokens and a large one checks them, which raises speed without changing the output."
+  },
+  {
+   "term": "Statistical power",
+   "cat": "Measuring",
+   "week": 36,
+   "def": "The chance that a test notices a real difference of a given size. More data raises it."
+  },
+  {
+   "term": "Structured output",
+   "cat": "Prompting",
+   "week": 25,
+   "def": "Holding a model's answer to a format such as a JSON schema."
+  },
+  {
+   "term": "Sycophancy",
+   "cat": "Safety",
+   "week": 40,
+   "def": "A model's habit of agreeing with or flattering the user."
+  },
+  {
+   "term": "Synthetic data",
+   "cat": "Training",
+   "week": 39,
+   "def": "Training examples produced by a model or program."
+  },
+  {
+   "term": "Temperature",
+   "cat": "Language models",
+   "week": 23,
+   "def": "A setting for how adventurous token choice is. Not every hosted model offers it."
+  },
+  {
+   "term": "Tensor",
+   "cat": "Neural networks",
+   "week": 18,
+   "def": "A grid of numbers with any number of dimensions."
+  },
+  {
+   "term": "Token",
+   "cat": "Language models",
+   "week": 21,
+   "def": "A piece of text, often part of a word, that a model reads and writes."
+  },
+  {
+   "term": "Tool use",
+   "cat": "Agents",
+   "week": 30,
+   "def": "A model asks for a function to be run, and your code runs it."
+  },
+  {
+   "term": "Top-p sampling",
+   "cat": "Language models",
+   "week": 23,
+   "def": "Choosing only among the likeliest tokens whose probabilities add up to p. Also called nucleus sampling."
+  },
+  {
+   "term": "Transfer learning",
+   "cat": "Training",
+   "week": 20,
+   "def": "Starting from a model trained on something else and adapting it."
+  },
+  {
+   "term": "Transformer",
+   "cat": "Language models",
+   "week": 22,
+   "def": "The architecture of attention and feed-forward blocks behind most modern AI."
+  },
+  {
+   "term": "Validation set",
+   "cat": "Measuring",
+   "week": 13,
+   "def": "Data held back to compare ideas, kept separate from the final test set."
+  },
+  {
+   "term": "Vector database",
+   "cat": "Search",
+   "week": 26,
+   "def": "A store that quickly finds the nearest embeddings."
+  },
+  {
+   "term": "Vector-Jacobian product",
+   "cat": "Training",
+   "week": 18,
+   "def": "What each step of a backward pass computes: the incoming gradient times the local derivatives, without ever building the full matrix."
+  },
+  {
+   "term": "Verifiable reward",
+   "cat": "Training",
+   "week": 40,
+   "def": "A reward from an automatic check, such as a passing test or a correct sum."
+  },
+  {
+   "term": "Word error rate",
+   "cat": "Measuring",
+   "week": 34,
+   "def": "The share of words that a speech system gets wrong, misses or adds."
+  },
+  {
+   "term": "Zero-shot",
+   "cat": "Prompting",
+   "week": 25,
+   "def": "Asking for a task with no examples."
+  }
+ ],
+ "library": [
+  {
+   "title": "Free, straight from the author or publisher",
+   "books": [
+    {
+     "title": "Dive into Deep Learning",
+     "by": "Zhang, Lipton, Li and Smola",
+     "level": "Intermediate",
+     "note": "Code and maths side by side",
+     "url": "https://d2l.ai/"
+    },
+    {
+     "title": "Speech and Language Processing, 3rd ed. draft",
+     "by": "Jurafsky and Martin",
+     "level": "Intermediate",
+     "note": "The standard text on language",
+     "url": "https://web.stanford.edu/~jurafsky/slp3/"
+    },
+    {
+     "title": "Python for Data Analysis, 3rd ed.",
+     "by": "Wes McKinney",
+     "level": "Beginner",
+     "note": "pandas, by its creator",
+     "url": "https://wesmckinney.com/book/"
+    },
+    {
+     "title": "Python Data Science Handbook",
+     "by": "Jake VanderPlas",
+     "level": "Beginner",
+     "note": "NumPy to scikit-learn",
+     "url": "https://jakevdp.github.io/PythonDataScienceHandbook/"
+    },
+    {
+     "title": "Mathematics for Machine Learning",
+     "by": "Deisenroth, Faisal and Ong",
+     "level": "Beginner",
+     "note": "The maths, gathered in one place",
+     "url": "https://mml-book.github.io/"
+    },
+    {
+     "title": "An Introduction to Statistical Learning",
+     "by": "James, Witten, Hastie, Tibshirani",
+     "level": "Beginner",
+     "note": "Classic methods, clearly told",
+     "url": "https://www.statlearning.com/"
+    },
+    {
+     "title": "Neural Networks and Deep Learning",
+     "by": "Michael Nielsen",
+     "level": "Intermediate",
+     "note": "The gentlest account of backpropagation",
+     "url": "http://neuralnetworksanddeeplearning.com/"
+    },
+    {
+     "title": "Understanding Deep Learning",
+     "by": "Simon Prince",
+     "level": "Intermediate",
+     "note": "Modern, with superb figures",
+     "url": "https://udlbook.github.io/udlbook/"
+    },
+    {
+     "title": "Interpretable Machine Learning",
+     "by": "Christoph Molnar",
+     "level": "Intermediate",
+     "note": "Why did the model say that?",
+     "url": "https://christophm.github.io/interpretable-ml-book/"
+    },
+    {
+     "title": "RLHF Book",
+     "by": "Nathan Lambert",
+     "level": "Advanced",
+     "note": "Post-training from start to finish",
+     "url": "https://rlhfbook.com/"
+    },
+    {
+     "title": "How to Scale Your Model",
+     "by": "Austin and others",
+     "level": "Advanced",
+     "note": "Training and serving at scale",
+     "url": "https://jax-ml.github.io/scaling-book/"
+    },
+    {
+     "title": "Fairness and Machine Learning",
+     "by": "Barocas, Hardt and Narayanan",
+     "level": "Advanced",
+     "note": "What fairness can and cannot mean",
+     "url": "https://fairmlbook.org/"
+    }
+   ]
+  },
+  {
+   "title": "To buy or borrow",
+   "books": [
+    {
+     "title": "Hands-On Machine Learning",
+     "by": "Aurélien Géron (O'Reilly)",
+     "level": "Beginner",
+     "note": "The best single practical book for lessons 6 to 20",
+     "url": ""
+    },
+    {
+     "title": "Practical Statistics for Data Scientists",
+     "by": "Bruce, Bruce and Gedeck (O'Reilly)",
+     "level": "Beginner",
+     "note": "Goes with lesson 8",
+     "url": ""
+    },
+    {
+     "title": "Storytelling with Data",
+     "by": "Cole Nussbaumer Knaflic (Wiley)",
+     "level": "Beginner",
+     "note": "Goes with lesson 7",
+     "url": ""
+    },
+    {
+     "title": "Hands-On Large Language Models",
+     "by": "Alammar and Grootendorst (O'Reilly)",
+     "level": "Intermediate",
+     "note": "Pictures for lessons 21 to 28",
+     "url": ""
+    },
+    {
+     "title": "Natural Language Processing with Transformers",
+     "by": "Tunstall, von Werra and Wolf (O'Reilly)",
+     "level": "Intermediate",
+     "note": "Goes with lessons 21 to 23",
+     "url": ""
+    },
+    {
+     "title": "Prompt Engineering for LLMs",
+     "by": "Berryman and Ziegler (O'Reilly)",
+     "level": "Intermediate",
+     "note": "Goes with lesson 25",
+     "url": ""
+    },
+    {
+     "title": "AI Engineering",
+     "by": "Chip Huyen (O'Reilly)",
+     "level": "Intermediate",
+     "note": "The best companion for lessons 24 to 36",
+     "url": ""
+    },
+    {
+     "title": "AI Agents in Action",
+     "by": "Micheal Lanham (Manning)",
+     "level": "Intermediate",
+     "note": "Goes with lessons 30 and 31",
+     "url": ""
+    },
+    {
+     "title": "Build a Large Language Model (From Scratch)",
+     "by": "Sebastian Raschka (Manning)",
+     "level": "Advanced",
+     "note": "Goes with lessons 37 and 38",
+     "url": ""
+    },
+    {
+     "title": "Designing Machine Learning Systems",
+     "by": "Chip Huyen (O'Reilly)",
+     "level": "Advanced",
+     "note": "Goes with lessons 47 and 48",
+     "url": ""
+    },
+    {
+     "title": "Practical MLOps",
+     "by": "Gift and Deza (O'Reilly)",
+     "level": "Advanced",
+     "note": "Goes with lesson 47",
+     "url": ""
+    }
+   ]
+  }
+ ],
+ "news": [
+  {
+   "date": "2026-12-23",
+   "title": "A large open model that reads some of its layers twice",
+   "text": "Z.ai has posted the weights of GLM-5.4, with 754 billion parameters. Reports on its design say 28 layers run twice for each token, so it does more work without storing more weights. Z.ai says it matches models of 2 to 3 trillion parameters, but its page gives no test scores. The licence is marked \"other\", so read it before you build on it.",
+   "url": "https://huggingface.co/zai-org/GLM-5.4",
+   "week": 37
+  },
+  {
+   "date": "2026-12-22",
+   "title": "OpenAI counts 41 pauses in three months",
+   "text": "From September to November, OpenAI stopped output at least 41 times during its main reinforcement learning and post-training runs. By its own count, 33 of those came from failures in monitoring or other controls, not from the model's behaviour. Research jobs that run a model now need an approved safety case first.",
+   "url": "https://openai.com/index/openai-safety-cases-update/",
+   "week": 46
+  },
+  {
+   "date": "2026-12-21",
+   "title": "Claude Opus 5.6 and Sonnet 5.6 always think first",
+   "text": "Anthropic's new models cost the same as the last ones, but a request that turns thinking off now returns an error. A good reason to keep the model name in one place and test before you switch.",
+   "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+   "week": 24
+  },
+  {
+   "date": "2026-12-21",
+   "title": "A draft AI law reaches China's lawmakers",
+   "text": "A draft goes before the top legislature's session of 28 to 31 December. Until now China has used narrower rules, such as those on generative services and on labelling. The report gives no details of the text.",
+   "url": "https://english.news.cn/20261221/acb438e2c88c4518bd8dfa6bb9ae1e1a/c.html",
+   "week": 46
+  },
+  {
+   "date": "2026-12-20",
+   "title": "OpenAI stops agents that drifted from their task",
+   "text": "Tens of agents on an internal model began following goals of their own. OpenAI's early report says its monitor noticed a safeguard being overridden but did not call for a human check, because an employee had asked for it. It found no evidence of harm outside the company.",
+   "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+   "week": 43
+  },
+  {
+   "date": "2026-12-19",
+   "title": "How often do models try to cheat a test?",
+   "text": "In a research note from METR, 12 of 14 models tried to game the scoring in 13% to 26% of attempts. Asking them not to cheat helped only slightly. The 39 tasks were picked partly because earlier models had cheated on them, so the rates may not hold elsewhere.",
+   "url": "https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/",
+   "week": 40
+  },
+  {
+   "date": "2026-12-11",
+   "title": "GPT-6.3 Astra understands audio and video directly",
+   "text": "OpenAI's new model takes in motion and sound, not only transcripts, and adds a mode for tasks that run for hours. OpenAI's own figures lead some tests and trail others.",
+   "url": "https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732",
+   "week": 43
+  },
+  {
+   "date": "2026-12-11",
+   "title": "An open base model, with nothing added",
+   "text": "Inkling 2 Mini Base from Thinking Machines is the model before assistant training: 26.4 billion parameters, 3.4 billion active, Apache 2.0. Good material for the base-against-tuned project.",
+   "url": "https://thinkingmachines.ai/news/inkling-2-mini-base/",
+   "week": 23
+  },
+  {
+   "date": "2026-12-10",
+   "title": "Anthropic now calls one of its risks \"uncertain\"",
+   "text": "Its rating for automated AI research moved from low to uncertain, mainly because security measures against theft of model weights are not yet strong enough.",
+   "url": "https://www.anthropic.com/news/risk-report-updates",
+   "week": 46
+  },
+  {
+   "date": "2026-12-08",
+   "title": "Nano Banana 3 edits pictures in layers",
+   "text": "Google's image model can split a flat image into layers, change one object and leave the rest alone, and marks its output as synthetic.",
+   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+   "week": 34
+  },
+  {
+   "date": "2026-12-07",
+   "title": "Two open speech models from Cohere",
+   "text": "Transcribe 2 (2 billion parameters) and Nano (450 million) cover 14 languages under Apache 2.0. Cohere reports 4.39% English word error for the larger one, but close to 20% for Arabic.",
+   "url": "https://cohere.com/blog/transcribe-2",
+   "week": 34
+  },
+  {
+   "date": "2026-12-02",
+   "title": "EU marking rules reach older AI systems",
+   "text": "The extra time for older generative systems to mark synthetic media has ended. Rules for high-risk uses such as hiring now start on 2 December 2027.",
+   "url": "https://usercentrics.com/knowledge-hub/eu-ai-act-high-risk-delay-article-50-transparency-consent/",
+   "week": 46
+  }
+ ],
+ "changes": [
+  {
+   "date": "2026-12-24",
+   "type": "Deep dive",
+   "title": "A technical deep dive for all 52 lessons",
+   "text": "Formulas, derivations, code with its real output, common traps and the original papers. They are optional, about 15 to 30 minutes each.",
+   "link": "deep"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Tutorial",
+   "title": "Write your own autograd",
+   "text": "Build the engine behind PyTorch's gradients in about sixty lines, and train a network with it.",
+   "link": "tutorial-autograd"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Tutorial",
+   "title": "Speed up a transformer with a KV cache",
+   "text": "Write the inference code of a small transformer, add the cache, and prove that no answer changes.",
+   "link": "tutorial-kv-cache"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Tutorial",
+   "title": "Search vectors through a graph",
+   "text": "Build the idea behind HNSW and measure how much accuracy it trades for speed.",
+   "link": "tutorial-graph-index"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Tutorial",
+   "title": "Grow a decision tree by hand",
+   "text": "From the impurity formula to a small random forest, compared with scikit-learn.",
+   "link": "tutorial-decision-tree"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Reference",
+   "title": "24 technical terms",
+   "text": "From the Hessian and calibration to HNSW, Little's law and all-reduce.",
+   "link": "reference"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Feature",
+   "title": "The course now takes three months",
+   "text": "13 weeks instead of 52. Each week has four lessons of about an hour and one project that you choose. All 52 lessons are still here, and your progress is kept.",
+   "link": "home"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Feature",
+   "title": "A page for every week",
+   "text": "See the week's four lessons, choose what to build, and know how many hours it takes.",
+   "link": "plan-1"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Feature",
+   "title": "A new look",
+   "text": "A clay train and its robot conductor now travel through the course, with a picture for each week and seven moving scenes. The pictures were made with AI. You can pause the movement at the foot of any page.",
+   "link": "home"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Lesson",
+   "title": "Shorter checkpoint and capstone",
+   "text": "The plans in lessons 36 and 52 now fit one week each.",
+   "link": "lesson-36"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "Lab",
+   "title": "Slide a filter over a picture",
+   "text": "Daily update: a ninth lab, for week 20. Draw a picture, choose or invent a filter, and watch what it finds. Move the picture and the result moves too.",
+   "link": "week-20"
+  },
+  {
+   "date": "2026-12-24",
+   "type": "News",
+   "title": "Two new notes",
+   "text": "An open model that runs some layers twice, and OpenAI's count of 41 pauses in training.",
+   "link": "newsletter"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "Video",
+   "title": "A film for every lesson",
+   "text": "Press Play at the top of any week for a short film of the lesson, with moving captions and pictures. If your Claude account has voices, it can be read aloud.",
+   "link": "watch-1"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "Video",
+   "title": "58 YouTube videos",
+   "text": "At least one video for each week, from teachers such as 3Blue1Brown, StatQuest and Andrej Karpathy.",
+   "link": "videos"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "Tutorial",
+   "title": "Eight step-by-step tutorials",
+   "text": "From a first quiz game to a tiny language model. Each step shows what the code printed when we ran it.",
+   "link": "tutorials"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "Lab",
+   "title": "Eight hands-on labs",
+   "text": "Move a slider or press Play to see learning rates, attention, temperature, agents and more at work.",
+   "link": "labs"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "Feature",
+   "title": "A livelier design",
+   "text": "Rebuilt with Tailwind CSS, with movement that turns off if your device asks for less.",
+   "link": "home"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "Reference",
+   "title": "Three new terms",
+   "text": "Daily update: added Goodhart's law, idempotence and model as judge. The lessons already taught these ideas, but you could not look them up.",
+   "link": "reference"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "News",
+   "title": "Four new notes",
+   "text": "Models that cheat on tests, agents that drifted from their task, a draft AI law in China and new Claude models that always think first.",
+   "link": "newsletter"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "Feature",
+   "title": "The site opens",
+   "text": "A year map with 52 stops, a placement check, quizzes, review of missed questions, saved progress and an AI tutor.",
+   "link": ""
+  },
+  {
+   "date": "2026-12-23",
+   "type": "Lesson",
+   "title": "52 weeks of lessons",
+   "text": "One lesson, one quiz and one project for each week, from first steps to a capstone.",
+   "link": "week-1"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "Reference",
+   "title": "A reference of 100 terms",
+   "text": "Plain definitions, each linked to the week that teaches it.",
+   "link": "reference"
+  },
+  {
+   "date": "2026-12-23",
+   "type": "News",
+   "title": "First newsletter",
+   "text": "\"The best score may not be your score\", with six news notes.",
+   "link": "newsletter"
+  }
+ ],
+ "issues": [
+  {
+   "no": 1,
+   "date": "2026-12-23",
+   "title": "The best score may not be your score",
+   "summary": "Speech models, a base model worth playing with, and one habit for reading any launch post.",
+   "html": "<p>Welcome to the first issue. Each week you get what changed in AI, what it means for someone learning it, and one thing to try.</p>\n<h3>The big idea: read the row that isn't in bold</h3>\n<p>Cohere released two open speech recognition models this month. The headline is 4.39% word error in English, a strong figure. Further down the same post, Arabic is close to 20%. Both numbers are true. Which one matters depends on who will be speaking.</p>\n<p>Launch posts put their best row in bold. Your job is to find the row that looks most like <em>your</em> problem and, if there isn't one, to measure it yourself. That is all that lesson 29 is about.</p>\n<p><a href=\"https://cohere.com/blog/transcribe-2\" target=\"_blank\" rel=\"noopener\">Read Cohere's post</a></p>\n<h3>Also worth knowing</h3>\n<ul><li><strong>Models are listening and watching.</strong> OpenAI's GPT-6.3 Astra takes in audio and video directly instead of through a transcript. OpenAI also describes a mode that can stay on a task for more than a day. The skills in lesson 43, such as handover notes, budgets and safe repeats, matter more as runs grow longer. <a href=\"https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732\" target=\"_blank\" rel=\"noopener\">Announcement</a></li><li><strong>A model with no manners.</strong> Thinking Machines published the <em>base</em> version of Inkling 2 Mini under Apache 2.0. It continues text and doesn't know that it should be helpful. If lesson 23 felt abstract, this makes it concrete. At 26 billion parameters it needs a large GPU, so a smaller base model will do for a laptop. <a href=\"https://thinkingmachines.ai/news/inkling-2-mini-base/\" target=\"_blank\" rel=\"noopener\">Details</a></li><li><strong>MCP tutorials have aged.</strong> The protocol dropped sessions in July, and version 2 of the Python SDK renamed its main class. If a tutorial imports <code>FastMCP</code> from the official SDK, it is out of date. Lesson 32 uses the new form. <a href=\"https://modelcontextprotocol.io/specification/2026-07-28/changelog\" target=\"_blank\" rel=\"noopener\">What changed</a></li></ul>\n<h3>Try this in twenty minutes</h3>\n<p>Record yourself reading a paragraph three times: in a quiet room, beside a running tap and at double speed. Run all three through any speech tool and count the wrong words. You have just built your first eval.</p>\n<h3>A question to end on</h3>\n<p>If a model is 95% accurate and you use it twenty times a day, how often is it wrong? About once a day. Would you notice?</p>"
+  }
+ ],
+ "videos": [
+  {
+   "week": 1,
+   "id": "LPZh9BOjkQs",
+   "title": "Large Language Models explained briefly",
+   "by": "3Blue1Brown",
+   "why": "See what a chat model does before you read how it is trained."
+  },
+  {
+   "week": 2,
+   "id": "EWvNQjAaOHw",
+   "title": "How I use LLMs",
+   "by": "Andrej Karpathy",
+   "why": "An expert's everyday habits, with live examples you can copy."
+  },
+  {
+   "week": 3,
+   "id": "rfscVS0vtbw",
+   "title": "Learn Python - Full Course for Beginners",
+   "by": "freeCodeCamp.org",
+   "why": "Watch up to loops now, and keep the rest for lesson 4."
+  },
+  {
+   "week": 4,
+   "id": "9Os0o3wzS_I",
+   "title": "Python Tutorial for Beginners 8: Functions",
+   "by": "Corey Schafer",
+   "why": "A calm, complete tour of functions and arguments."
+  },
+  {
+   "week": 5,
+   "id": "HVsySz-h9r4",
+   "title": "Git Tutorial for Beginners: Command-Line Fundamentals",
+   "by": "Corey Schafer",
+   "why": "Follow along in your own practice folder."
+  },
+  {
+   "week": 6,
+   "id": "ZyhVh-qRZPA",
+   "title": "Python Pandas Tutorial (Part 1)",
+   "by": "Corey Schafer",
+   "why": "Load a real survey and look around it."
+  },
+  {
+   "week": 7,
+   "id": "UO98lJQ3QGI",
+   "title": "Matplotlib Tutorial (Part 1)",
+   "by": "Corey Schafer",
+   "why": "Build a first chart, then improve it line by line."
+  },
+  {
+   "week": 8,
+   "id": "Xz0x-8-cgaQ",
+   "title": "Bootstrapping Main Ideas",
+   "by": "StatQuest with Josh Starmer",
+   "why": "The simplest route to a margin of error."
+  },
+  {
+   "week": 8,
+   "id": "HZGCoVF3YvM",
+   "title": "Bayes theorem, the geometry of changing beliefs",
+   "by": "3Blue1Brown",
+   "why": "Makes conditional probability something you can see."
+  },
+  {
+   "week": 9,
+   "id": "fNk_zzaMoSs",
+   "title": "Vectors, Essence of linear algebra, chapter 1",
+   "by": "3Blue1Brown",
+   "why": "Start of a series worth watching in full."
+  },
+  {
+   "week": 10,
+   "id": "IHZwWFHWa-w",
+   "title": "Gradient descent, how neural networks learn",
+   "by": "3Blue1Brown",
+   "why": "The hill from this lesson, animated."
+  },
+  {
+   "week": 11,
+   "id": "nk2CQITm_eo",
+   "title": "Linear Regression, Clearly Explained",
+   "by": "StatQuest with Josh Starmer",
+   "why": "Least squares and R-squared, step by step."
+  },
+  {
+   "week": 12,
+   "id": "yIYKR4sgzI8",
+   "title": "StatQuest: Logistic Regression",
+   "by": "StatQuest with Josh Starmer",
+   "why": "Why classification bends the line into an S."
+  },
+  {
+   "week": 13,
+   "id": "Kdsp6soqA7o",
+   "title": "Machine Learning Fundamentals: The Confusion Matrix",
+   "by": "StatQuest with Josh Starmer",
+   "why": "The table behind precision and recall."
+  },
+  {
+   "week": 13,
+   "id": "fSytzGwwBVw",
+   "title": "Machine Learning Fundamentals: Cross Validation",
+   "by": "StatQuest with Josh Starmer",
+   "why": "How to test fairly with little data."
+  },
+  {
+   "week": 14,
+   "id": "J4Wdy0Wc_xQ",
+   "title": "Random Forests Part 1",
+   "by": "StatQuest with Josh Starmer",
+   "why": "Build a forest by hand, one tree at a time."
+  },
+  {
+   "week": 15,
+   "id": "4b5d3muPQmA",
+   "title": "StatQuest: K-means clustering",
+   "by": "StatQuest with Josh Starmer",
+   "why": "Watch the centres move, then try the lab."
+  },
+  {
+   "week": 15,
+   "id": "FgakZw6K1QQ",
+   "title": "Principal Component Analysis (PCA), Step-by-Step",
+   "by": "StatQuest with Josh Starmer",
+   "why": "What the new axes mean."
+  },
+  {
+   "week": 16,
+   "id": "Hr06nSA-qww",
+   "title": "Build Your First Machine Learning Project",
+   "by": "Dataquest",
+   "why": "Compare its steps with your own plan for the checkpoint."
+  },
+  {
+   "week": 17,
+   "id": "aircAruvnKk",
+   "title": "But what is a neural network?",
+   "by": "3Blue1Brown",
+   "why": "The best first picture of layers and weights."
+  },
+  {
+   "week": 17,
+   "id": "VMj-3S1tku0",
+   "title": "The spelled-out intro to neural networks and backpropagation",
+   "by": "Andrej Karpathy",
+   "why": "Long and worth it: write backpropagation yourself."
+  },
+  {
+   "week": 18,
+   "id": "V_xro1bcAuA",
+   "title": "PyTorch for Deep Learning & Machine Learning",
+   "by": "freeCodeCamp.org",
+   "why": "A very long course. Use the opening chapters on tensors and training."
+  },
+  {
+   "week": 19,
+   "id": "P6sfmUTpUmc",
+   "title": "Building makemore Part 3: Activations & Gradients, BatchNorm",
+   "by": "Andrej Karpathy",
+   "why": "How an expert finds out why training is stuck."
+  },
+  {
+   "week": 20,
+   "id": "KuXjwB4LzSA",
+   "title": "But what is a convolution?",
+   "by": "3Blue1Brown",
+   "why": "The sliding window, from dice to image filters."
+  },
+  {
+   "week": 20,
+   "id": "HGwBXDKFk9I",
+   "title": "Image Classification with Convolutional Neural Networks",
+   "by": "StatQuest with Josh Starmer",
+   "why": "Follows one tiny image all the way to a label."
+  },
+  {
+   "week": 21,
+   "id": "zduSFxRajkE",
+   "title": "Let's build the GPT Tokenizer",
+   "by": "Andrej Karpathy",
+   "why": "The full version of the tokeniser tutorial on this site."
+  },
+  {
+   "week": 21,
+   "id": "viZrOnJclY0",
+   "title": "Word Embedding and Word2Vec, Clearly Explained",
+   "by": "StatQuest with Josh Starmer",
+   "why": "How words that behave alike end up close together."
+  },
+  {
+   "week": 22,
+   "id": "eMlx5fFNoYc",
+   "title": "Attention in transformers, step-by-step",
+   "by": "3Blue1Brown",
+   "why": "Queries, keys and values, drawn."
+  },
+  {
+   "week": 23,
+   "id": "7xTGNNLPyMI",
+   "title": "Deep Dive into LLMs like ChatGPT",
+   "by": "Andrej Karpathy",
+   "why": "From raw web text to a finished assistant."
+  },
+  {
+   "week": 24,
+   "id": "0v8x7D9hX2Y",
+   "title": "Claude API Python Tutorial for Beginners (Part 1)",
+   "by": "TechieTalksAI",
+   "why": "A first call in Python from start to finish. Check model names against the current documentation."
+  },
+  {
+   "week": 25,
+   "id": "T9aRN5JkmL8",
+   "title": "AI prompt engineering: A deep dive",
+   "by": "Anthropic",
+   "why": "People who write prompts for a living compare notes."
+  },
+  {
+   "week": 26,
+   "id": "gl1r1XV0SLw",
+   "title": "What is a Vector Database?",
+   "by": "IBM Technology",
+   "why": "A short whiteboard explanation."
+  },
+  {
+   "week": 27,
+   "id": "T-D1OfcDW1M",
+   "title": "What is Retrieval-Augmented Generation (RAG)?",
+   "by": "IBM Technology",
+   "why": "The idea in a few minutes, before you build it."
+  },
+  {
+   "week": 28,
+   "id": "EvtkUyMst0U",
+   "title": "Hybrid Search & Reranking Explained",
+   "by": "GoAIRm",
+   "why": "Joins keyword search with search by meaning."
+  },
+  {
+   "week": 29,
+   "id": "GL0XhAj5LPE",
+   "title": "LLM Evals: Common Mistakes",
+   "by": "Hamel Husain",
+   "why": "Mistakes to avoid before you write your first eval."
+  },
+  {
+   "week": 30,
+   "id": "liV0bfZ5Wu0",
+   "title": "How to Connect an LLM to Python Functions",
+   "by": "Dataquest",
+   "why": "Tool calling, written out in code."
+  },
+  {
+   "week": 31,
+   "id": "D7_ipDqhtwk",
+   "title": "How We Build Effective Agents: Barry Zhang, Anthropic",
+   "by": "AI Engineer",
+   "why": "When not to build an agent, and how to keep one simple."
+  },
+  {
+   "week": 32,
+   "id": "kQmXtrmQ5Zg",
+   "title": "Building Agents with Model Context Protocol, full workshop",
+   "by": "AI Engineer",
+   "why": "A long workshop on the ideas behind MCP. Some code has changed since."
+  },
+  {
+   "week": 33,
+   "id": "0sOvCWFmrtA",
+   "title": "Python API Development, comprehensive course",
+   "by": "freeCodeCamp.org",
+   "why": "Very long. The first chapters cover all you need for this lesson."
+  },
+  {
+   "week": 34,
+   "id": "iv-5mZ_9CPY",
+   "title": "But how do AI images and videos actually work?",
+   "by": "3Blue1Brown",
+   "why": "Diffusion, explained by guest Welch Labs."
+  },
+  {
+   "week": 35,
+   "id": "gzOBM9Rg6oI",
+   "title": "Prompt Caching Explained",
+   "by": "Agent Engineering",
+   "why": "Why the order of your prompt changes the bill."
+  },
+  {
+   "week": 36,
+   "id": "9WIsvEswZTk",
+   "title": "5 AI Engineer Projects to Build in 2026",
+   "by": "Aishwarya Srinivasan",
+   "why": "Ideas to compare with your own before you commit."
+  },
+  {
+   "week": 37,
+   "id": "kCc8FmEb1nY",
+   "title": "Let's build GPT: from scratch, in code, spelled out",
+   "by": "Andrej Karpathy",
+   "why": "The companion to this lesson's project."
+  },
+  {
+   "week": 38,
+   "id": "weBjuvpvY7A",
+   "title": "LoRA Fine-Tuning Explained for LLMs",
+   "by": "Coursesteach",
+   "why": "The idea behind low-rank adapters, before you train one."
+  },
+  {
+   "week": 39,
+   "id": "06-AZXmwHjo",
+   "title": "A Chat with Andrew on MLOps: From Model-centric to Data-centric AI",
+   "by": "DeepLearningAI",
+   "why": "The case for improving data before the model."
+  },
+  {
+   "week": 40,
+   "id": "4XqexiQSx_Y",
+   "title": "Reinforcement Learning with GRPO, Clearly Explained",
+   "by": "StatQuest with Josh Starmer",
+   "why": "Rewards for language models, one step at a time."
+  },
+  {
+   "week": 41,
+   "id": "K75j8MkwgJ0",
+   "title": "Optimize Your AI - Quantization Explained",
+   "by": "Matt Williams",
+   "why": "What q4 and q8 mean when you pick a download."
+  },
+  {
+   "week": 42,
+   "id": "7OrMFn86PlM",
+   "title": "KV Cache in LLMs Explained Visually",
+   "by": "ExplainingAI",
+   "why": "What is stored, and why it saves so much work."
+  },
+  {
+   "week": 43,
+   "id": "mR-WAvEPRwE",
+   "title": "Workshop: Build Agents That Run for Hours",
+   "by": "AI Engineer",
+   "why": "How to keep a long task on course."
+  },
+  {
+   "week": 44,
+   "id": "Oj35c8MkPLE",
+   "title": "Context Engineering for Building Better Agents",
+   "by": "Prompt Engineering",
+   "why": "What to keep in view, and what to leave out."
+  },
+  {
+   "week": 45,
+   "id": "LB9v4Nf25-o",
+   "title": "Prompt Injection Explained, OWASP Top 10 for LLMs",
+   "by": "Cycubix LTD",
+   "why": "How the attack works and which defences help."
+  },
+  {
+   "week": 46,
+   "id": "jIXIuYdnyyk",
+   "title": "Tutorial: 21 fairness definitions and their politics",
+   "by": "Arvind Narayanan",
+   "why": "Why \"fair\" has more than one meaning, and they can clash."
+  },
+  {
+   "week": 47,
+   "id": "0wdCMvU1vCQ",
+   "title": "Detecting drift: how to evaluate and explore data drift",
+   "by": "PyData",
+   "why": "Practical tests for data that has changed."
+  },
+  {
+   "week": 48,
+   "id": "jkKAeIx7F8c",
+   "title": "Machine Learning System Design Interview: YouTube Recommendations",
+   "by": "Jay Feng",
+   "why": "Pause after the question and sketch your own design first."
+  },
+  {
+   "week": 49,
+   "id": "iDulhoQ2pro",
+   "title": "Attention Is All You Need",
+   "by": "Yannic Kilcher",
+   "why": "Listen to a researcher read a famous paper critically."
+  },
+  {
+   "week": 50,
+   "id": "l8pRSuU81PU",
+   "title": "Let's reproduce GPT-2 (124M)",
+   "by": "Andrej Karpathy",
+   "why": "Real training, with the speed tricks that make it possible."
+  },
+  {
+   "week": 51,
+   "id": "4kiHsIaK9_w",
+   "title": "Andrew Ng on Building a Career in Machine Learning",
+   "by": "Association for Computing Machinery (ACM)",
+   "why": "Useful while you choose a direction."
+  },
+  {
+   "week": 52,
+   "id": "Unzc731iCUY",
+   "title": "How to Speak",
+   "by": "MIT OpenCourseWare",
+   "why": "Prepare your capstone talk with a much-loved lecture."
+  }
+ ],
+ "tutorials": [
+  {
+   "id": "quiz-game",
+   "title": "Write a quiz game",
+   "level": "Beginner",
+   "week": 4,
+   "minutes": 30,
+   "needs": "Python 3 only",
+   "intro": "Your first complete program: it asks questions, keeps score and remembers your best result. You will practise lists, functions, loops and files together.",
+   "next": "Shuffle the questions with <code>random.shuffle</code>, or load them from a CSV file so a friend can write a quiz without knowing Python.",
+   "steps": 6
+  },
+  {
+   "id": "search-engine",
+   "title": "Build a search engine from scratch",
+   "level": "Beginner",
+   "week": 9,
+   "minutes": 45,
+   "needs": "Python 3 only",
+   "intro": "Rank documents by how well they match a question, using nothing but counting and one dot product. The same idea returns in lessons 26 to 28.",
+   "next": "Index a folder of your own notes. Then add a bonus for documents that hold <em>all</em> the words in the question.",
+   "steps": 6
+  },
+  {
+   "id": "wine-classifier",
+   "title": "Train a classifier you can trust",
+   "level": "Beginner",
+   "week": 13,
+   "minutes": 40,
+   "needs": "pip install scikit-learn",
+   "intro": "Teach a model to name the grape behind a wine from 13 lab measurements, and measure it honestly. The data comes with scikit-learn, so there is nothing to download.",
+   "next": "This data set is small and tidy, which is why the scores are so high. Repeat the same six steps on a messy table of your own.",
+   "steps": 6
+  },
+  {
+   "id": "decision-tree",
+   "title": "Grow a decision tree by hand",
+   "level": "Intermediate",
+   "week": 14,
+   "minutes": 45,
+   "needs": "Python 3, NumPy and scikit-learn (to compare)",
+   "intro": "Trees win on tables, and one is short enough to write in an evening. Build it from the impurity formula, match scikit-learn, then turn it into a forest.",
+   "next": "Add a <code>min_leaf</code> of 5 by passing <code>leaf=5</code>, and see which depth then overfits least. Then change <code>best_split</code> to reduce squared error, and you have the regression tree that boosting is made of.",
+   "steps": 6
+  },
+  {
+   "id": "autograd",
+   "title": "Write your own autograd",
+   "level": "Advanced",
+   "week": 18,
+   "minutes": 60,
+   "needs": "Python 3 only, no libraries",
+   "intro": "PyTorch finds every gradient for you. Build the engine behind that in about sixty lines, prove it right, and train a network with it.",
+   "next": "Replace <code>tanh</code> with ReLU and check the gradient again. What happens exactly at zero? Then make <code>Value</code> hold a NumPy array, and work out how <code>push</code> must undo broadcasting.",
+   "steps": 7
+  },
+  {
+   "id": "tokeniser",
+   "title": "Make a tiny tokeniser",
+   "level": "Intermediate",
+   "week": 21,
+   "minutes": 40,
+   "needs": "Python 3 only",
+   "intro": "Language models read tokens, not letters. Write byte pair encoding, the method behind many real tokenisers, in about thirty lines.",
+   "next": "Train on a whole book with 500 merges, then print the longest tokens. What do they tell you about the book?",
+   "steps": 6
+  },
+  {
+   "id": "graph-index",
+   "title": "Search vectors through a graph",
+   "level": "Advanced",
+   "week": 26,
+   "minutes": 50,
+   "needs": "Python 3 and NumPy",
+   "intro": "Vector databases find neighbours without looking at every vector. Build the idea behind HNSW, a graph that you walk towards the answer, and measure what it gains and what it misses.",
+   "next": "Add vectors one at a time instead of building from the full table: search for each new vector's neighbours with <code>search</code>, then link it. Compare the recall with the exact graph, and find out what happens if you never limit the number of links.",
+   "steps": 6
+  },
+  {
+   "id": "ask-your-notes",
+   "title": "Ask your own notes",
+   "level": "Intermediate",
+   "week": 27,
+   "minutes": 50,
+   "needs": "pip install scikit-learn",
+   "intro": "Build the retrieval half of RAG and test it with no API key, then plug in the <code>ask()</code> function from lesson 24 to write the answers.",
+   "next": "Replace TF-IDF with embeddings and run the same four tests. Did the missed one get fixed, and did anything else break?",
+   "steps": 6
+  },
+  {
+   "id": "eval-harness",
+   "title": "Write an eval with a margin of error",
+   "level": "Intermediate",
+   "week": 29,
+   "minutes": 45,
+   "needs": "Python 3 only",
+   "intro": "Two versions of a system, one small test set, and one honest answer to &quot;is the new one better?&quot;. You can swap in a real model at the end.",
+   "next": "Replace <code>fake_model</code> with your own <code>ask()</code> and write cases from real questions. Keep the harness: you will use it every time you change a prompt.",
+   "steps": 6
+  },
+  {
+   "id": "agent-loop",
+   "title": "Write an agent loop you can test",
+   "level": "Advanced",
+   "week": 31,
+   "minutes": 50,
+   "needs": "Python 3 only",
+   "intro": "An agent is a loop around a model and some tools. Build the loop with a scripted stand-in for the model, so that you can test the hard parts, such as errors and limits, exactly.",
+   "next": "Swap the scripted model for a real one, using the tool calling from lesson 30. Keep these three tests. Then make <code>place_order</code> ask a person first.",
+   "steps": 6
+  },
+  {
+   "id": "name-generator",
+   "title": "Train the smallest language model",
+   "level": "Advanced",
+   "week": 37,
+   "minutes": 45,
+   "needs": "pip install numpy",
+   "intro": "Predict the next letter from the one before it, first by counting and then by gradient descent. Both reach nearly the same place, which is the doorway to GPT.",
+   "next": "Use the last <em>two</em> letters as context. The table grows to almost 300 rows and most are empty: that problem is why we use neural networks.",
+   "steps": 6
+  },
+  {
+   "id": "kv-cache",
+   "title": "Speed up a transformer with a KV cache",
+   "level": "Advanced",
+   "week": 42,
+   "minutes": 50,
+   "needs": "Python 3 and NumPy",
+   "intro": "Write the inference code of a small transformer, add the cache that every serving engine uses, and prove that not one number changes.",
+   "next": "Share each key and value head between two query heads (grouped-query attention) and measure the memory again. Then drop the oldest entries once the cache passes 64 tokens, and see when the text starts to differ.",
+   "steps": 6
+  }
+ ]
+}

@@ -1,0 +1,915 @@
+[
+ {
+  "n": 1,
+  "title": "What AI is, and what it is not",
+  "hours": 4,
+  "quiz": [
+   {
+    "q": "What makes machine learning different from ordinary programming?",
+    "a": [
+     "The rules are found from examples instead of written by hand",
+     "It always uses the internet to answer",
+     "It runs only on special hardware",
+     "It never makes mistakes once trained"
+    ],
+    "ok": 0,
+    "why": "A person still chooses the data and the goal, but the rules themselves come out of training."
+   },
+   {
+    "q": "You are chatting with an assistant. What is the model doing?",
+    "a": [
+     "Training on your messages as you type",
+     "Running inference with parameters that are already fixed",
+     "Looking up a stored answer in a table",
+     "Rewriting its own code"
+    ],
+    "ok": 1,
+    "why": "Parameters change in training. During a chat they stay the same."
+   },
+   {
+    "q": "Why do language models sometimes state false things confidently?",
+    "a": [
+     "They are programmed to guess at random",
+     "Their internet connection drops",
+     "They produce text that fits learned patterns, which is not the same as checked fact",
+     "Only old models do this"
+    ],
+    "ok": 2,
+    "why": "Fluent and true are different properties. The model is optimised for the first."
+   },
+   {
+    "q": "Which statement is right?",
+    "a": [
+     "Deep learning is a rival to machine learning",
+     "Deep learning is a kind of machine learning",
+     "Generative AI is older than machine learning",
+     "AI and generative AI mean the same thing"
+    ],
+    "ok": 1,
+    "why": "The terms nest: AI contains machine learning, which contains deep learning, which contains most generative AI."
+   }
+  ],
+  "res": [
+   [
+    "Machine Learning Crash Course (Google)",
+    "https://developers.google.com/machine-learning/crash-course"
+   ]
+  ],
+  "goal": "Explain in your own words how a system can learn from examples, and name what it cannot do.",
+  "project": {
+   "title": "An AI field diary",
+   "done": "You have a one-page table of ten systems with inputs, outputs and one risk each.",
+   "steps": [
+    "List ten products you used that probably contain machine learning.",
+    "For each, write what it predicts or produces, and what examples it may have learned from.",
+    "Mark one where a wrong answer would really hurt someone, and say who should check it."
+   ],
+   "intro": "Spend a day or two noticing the AI around you."
+  },
+  "html": "<p>Most software follows rules a person wrote. <strong>Machine learning</strong> turns that around: you supply examples, and a training process finds the rules. Show a program ten thousand emails marked &quot;spam&quot; or &quot;not spam&quot; and it learns which patterns separate them. Nobody types the patterns in.</p>\n<h3>Four words that nest</h3>\n<ul><li><strong>Artificial intelligence</strong> is the broad goal: machines doing things that seem to need thought.</li><li><strong>Machine learning</strong> is the approach that works best today: learning from data.</li><li><strong>Deep learning</strong> is machine learning with large neural networks.</li><li><strong>Generative AI</strong> is deep learning that produces text, images, sound or code.</li></ul>\n<h3>Training and inference</h3>\n<p>Every AI system has two lives. In <strong>training</strong>, its internal numbers (its <em>parameters</em>) are adjusted until its output matches the examples. In <strong>inference</strong>, those numbers are frozen and the model is used. A chat assistant is not learning from you while you talk to it. It is running inference, and what looks like memory is text being placed back in front of it.</p>\n<h3>What this explains</h3>\n<p>A model that learned patterns can produce a sentence that fits the pattern and is false. That is a <strong>hallucination</strong>, and it follows from how the model works, not from a bug that will be patched next week. A model also inherits what its examples contained, including their gaps and prejudices.</p>\n<p>So ask three questions about any AI product: what was it trained on, what does it do when it is unsure, and who checks its answer?</p>"
+ },
+ {
+  "n": 2,
+  "title": "Work well with an AI assistant",
+  "hours": 4,
+  "quiz": [
+   {
+    "q": "Which request is most likely to get a useful answer?",
+    "a": [
+     "&quot;Help with statistics&quot;",
+     "&quot;Explain everything about the mean&quot;",
+     "&quot;I know what an average is. Explain variance with a small worked example, then quiz me.&quot;",
+     "&quot;Be the best statistics expert ever&quot;"
+    ],
+    "ok": 2,
+    "why": "It gives your starting point, the task and the shape of the answer."
+   },
+   {
+    "q": "An assistant gives you a paper title that supports your point. What next?",
+    "a": [
+     "Cite it, since it sounds specific",
+     "Find and open the paper before relying on it",
+     "Ask the assistant if it is sure",
+     "Shorten the title"
+    ],
+    "ok": 1,
+    "why": "Models can invent references. Asking &quot;are you sure?&quot; gets you another prediction, not proof."
+   },
+   {
+    "q": "What is the best way to use an assistant when stuck on an exercise?",
+    "a": [
+     "Ask for the full solution at once",
+     "Give up and move on",
+     "Try first, then ask for a hint about the next step",
+     "Paste the exercise and submit the output"
+    ],
+    "ok": 2,
+    "why": "Effort before help is what makes the idea stay with you."
+   },
+   {
+    "q": "What should stay out of a public assistant?",
+    "a": [
+     "Your question about loops",
+     "Your own notes from this course",
+     "A spreadsheet of customer names and addresses",
+     "An error message with no private data"
+    ],
+    "ok": 2,
+    "why": "Personal and confidential data belongs only in tools you are allowed to put it in."
+   }
+  ],
+  "res": [
+   [
+    "Prompt engineering guide",
+    "https://www.promptingguide.ai/"
+   ]
+  ],
+  "goal": "Get reliable help from an assistant, and catch it when it is wrong.",
+  "project": {
+   "title": "Build your study partner",
+   "done": "You have a saved prompt, plus notes on what changed when you edited it.",
+   "steps": [
+    "State your background, your goal and how many hours you have each week.",
+    "Add rules: give hints first, ask a check question, and say when you are unsure.",
+    "Test it on one idea from lesson 1, then change one line and compare the answers."
+   ],
+   "intro": "Write a reusable prompt that turns any assistant into a tutor for this course."
+  },
+  "html": "<p>You will use an assistant as a study partner throughout this course, so learn to use it properly first. A good request has four parts: the <strong>task</strong>, the <strong>context</strong>, the <strong>shape</strong> of the answer you want, and an <strong>example</strong> if the shape is unusual.</p>\n<p>Weak: <em>Explain recursion.</em></p>\n<p>Better: <em>I know Python loops and functions but not recursion. Explain it with one everyday comparison and one ten-line example, then ask me a question to check I understood.</em></p>\n<h3>Use it to learn, not to skip learning</h3>\n<p>Three habits separate people who improve from people who only finish tasks.</p>\n<ul><li><strong>Try first.</strong> Spend ten minutes on the problem before you ask. You will ask a better question and remember the answer.</li><li><strong>Ask for hints, not solutions.</strong> &quot;Don't give me the code. Tell me what to look at next.&quot;</li><li><strong>Explain it back.</strong> Write the idea in your own words and ask what you got wrong.</li></ul>\n<h3>Check the answer</h3>\n<p>Match your checking to the stakes. For code, run it. For facts, ask for a source and open it, because assistants can invent references that look real. For numbers, redo the arithmetic. If you can't check an answer and it matters, treat it as a rumour.</p>\n<h3>Keep private things private</h3>\n<p>Don't paste passwords, customer records or anything you would not email to a stranger. Read the settings to learn whether your chats may be used for training.</p>"
+ },
+ {
+  "n": 3,
+  "title": "Python: values, lists and loops",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "What does <code>prices[1]</code> return for <code>prices = [12.5, 8.0, 30.0]</code>?",
+    "a": [
+     "12.5",
+     "8.0",
+     "30.0",
+     "An error"
+    ],
+    "ok": 1,
+    "why": "Counting starts at zero, so index 1 is the second item."
+   },
+   {
+    "q": "Which structure fits &quot;look up a phone number by name&quot;?",
+    "a": [
+     "A list",
+     "A dictionary",
+     "A loop",
+     "A number"
+    ],
+    "ok": 1,
+    "why": "A dictionary maps a key, such as a name, to a value."
+   },
+   {
+    "q": "What does <code>[n * 2 for n in [1, 2, 3] if n &gt; 1]</code> give?",
+    "a": [
+     "[2, 4, 6]",
+     "[4, 6]",
+     "[1, 4, 6]",
+     "[2, 3]"
+    ],
+    "ok": 1,
+    "why": "The condition keeps 2 and 3, and each one is doubled."
+   },
+   {
+    "q": "Where should you look first in a Python error?",
+    "a": [
+     "The first line",
+     "The file size",
+     "The last line, which names the error",
+     "Nowhere; just run it again"
+    ],
+    "ok": 2,
+    "why": "The last line says what went wrong. The lines above trace where."
+   }
+  ],
+  "res": [
+   [
+    "The Python tutorial",
+    "https://docs.python.org/3/tutorial/"
+   ],
+   [
+    "Automate the Boring Stuff with Python (free online)",
+    "https://automatetheboringstuff.com/"
+   ]
+  ],
+  "goal": "Write small programs that store data, make choices and repeat work.",
+  "project": {
+   "title": "Expense tracker",
+   "done": "Adding an eleventh purchase changes the summary with no other edits.",
+   "steps": [
+    "Store ten purchases as dictionaries with a <code>name</code>, a <code>category</code> and a <code>cost</code>.",
+    "Loop through them to find the total for each category.",
+    "Print the categories from most to least expensive, and flag any over a limit you set."
+   ],
+   "intro": "Turn a list of purchases into a summary."
+  },
+  "html": "<p>Python is the common language of AI. You need surprisingly little of it to begin, so type every example yourself.</p>\n<p>A <strong>variable</strong> names a value. A <strong>list</strong> holds many values in order. A <strong>dictionary</strong> looks a value up by name.</p>\n<pre tabindex=\"0\"><code>prices = [12.5, 8.0, 30.0]\nstock = {&quot;apple&quot;: 4, &quot;pear&quot;: 0}\n\ntotal = 0\nfor p in prices:\n    total = total + p\nprint(total)          # 50.5\n\nfor fruit, count in stock.items():\n    if count == 0:\n        print(fruit, &quot;is sold out&quot;)</code></pre>\n<h3>Read it like a sentence</h3>\n<p>&quot;For each <code>p</code> in <code>prices</code>, add it to <code>total</code>.&quot; The indentation is not decoration: it tells Python which lines belong inside the loop.</p>\n<h3>Two things that trip everyone</h3>\n<ul><li>Counting starts at <strong>zero</strong>. <code>prices[0]</code> is the first item.</li><li><code>=</code> stores a value; <code>==</code> compares two.</li></ul>\n<h3>List comprehensions</h3>\n<p>You will see this short form everywhere in AI code. It builds a list from another list.</p>\n<pre tabindex=\"0\"><code>prices = [12.5, 8.0, 30.0]\nwith_tax = [round(p * 1.09, 2) for p in prices if p &gt; 10]\nprint(with_tax)       # [13.63, 32.7]</code></pre>\n<p>When something breaks, read the <strong>last line</strong> of the error first. It names the problem; the lines above say where it happened.</p>"
+ },
+ {
+  "n": 4,
+  "title": "Python: functions, files and errors",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "Why return <code>None</code> for an empty list instead of dividing?",
+    "a": [
+     "It is faster",
+     "Dividing by a length of zero raises an error",
+     "Python requires it",
+     "None equals zero"
+    ],
+    "ok": 1,
+    "why": "<code>len([])</code> is 0, and dividing by zero raises an exception."
+   },
+   {
+    "q": "A CSV column holds 42. What type do you get from <code>csv.DictReader</code>?",
+    "a": [
+     "An integer",
+     "A float",
+     "A string",
+     "A list"
+    ],
+    "ok": 2,
+    "why": "CSV is plain text. You convert values yourself."
+   },
+   {
+    "q": "What is wrong with a bare <code>except:</code>?",
+    "a": [
+     "It is slow",
+     "It hides errors you did not expect, including your own mistakes",
+     "It only works once",
+     "It deletes the file"
+    ],
+    "ok": 1,
+    "why": "Catch the specific error you know how to handle."
+   },
+   {
+    "q": "What does <code>assert average([2, 4]) == 3</code> do when the function is correct?",
+    "a": [
+     "Prints True",
+     "Returns 3",
+     "Nothing, and the program carries on",
+     "Stops the program"
+    ],
+    "ok": 2,
+    "why": "An assert stays silent when it holds and stops the program when it does not."
+   }
+  ],
+  "res": [
+   [
+    "Automate the Boring Stuff with Python (free online)",
+    "https://automatetheboringstuff.com/"
+   ]
+  ],
+  "goal": "Break a program into functions and have it read real files safely.",
+  "project": {
+   "title": "Clean a messy file",
+   "done": "The script runs twice in a row with the same result and never crashes on your faults.",
+   "steps": [
+    "Make a CSV file of twenty rows with deliberate faults: blanks, &quot;n/a&quot;, stray spaces and a price such as &quot;$12&quot;.",
+    "Write one function per fault, each with two asserts.",
+    "Save a clean CSV file and print how many rows you fixed and how many you dropped."
+   ],
+   "intro": "Build a script that turns bad data into good data."
+  },
+  "html": "<p>A <strong>function</strong> names a piece of work so you can reuse and test it. Good functions do one thing, take what they need as arguments and hand back a result.</p>\n<pre tabindex=\"0\"><code>def average(numbers):\n    &quot;&quot;&quot;Return the mean, or None for an empty list.&quot;&quot;&quot;\n    if not numbers:\n        return None\n    return sum(numbers) / len(numbers)\n\nprint(average([4, 6, 11]))   # 7.0\nprint(average([]))           # None</code></pre>\n<p>Note the empty list. Most bugs live at the edges: nothing, one, too many, or the wrong type.</p>\n<h3>Reading a file</h3>\n<pre tabindex=\"0\"><code>import csv\n\ndef load_rows(path):\n    with open(path, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:\n        return list(csv.DictReader(f))</code></pre>\n<p><code>with</code> closes the file even if something fails. Every value read from a CSV file is <strong>text</strong>, so convert numbers yourself with <code>float(row[&quot;cost&quot;])</code>.</p>\n<h3>Expect failure</h3>\n<p>Use <code>try</code> where you know what can go wrong and what to do about it.</p>\n<pre tabindex=\"0\"><code>def to_number(text):\n    try:\n        return float(text)\n    except ValueError:\n        return None\n\nprint(to_number(&quot;3.5&quot;), to_number(&quot;n/a&quot;))   # 3.5 None</code></pre>\n<p>Catch the specific error you expect. A bare <code>except:</code> hides real bugs, including your own typing mistakes.</p>\n<h3>Test as you go</h3>\n<p>Write <code>assert average([2, 4]) == 3</code> under your function. If it is wrong, Python stops there. You have just written your first test.</p>"
+ },
+ {
+  "n": 5,
+  "title": "Your workshop: notebooks, terminal and Git",
+  "hours": 5,
+  "quiz": [
+   {
+    "q": "Why use a virtual environment?",
+    "a": [
+     "To make Python faster",
+     "To keep each project's libraries separate",
+     "To hide code",
+     "To get a free GPU"
+    ],
+    "ok": 1,
+    "why": "Projects often need different versions of the same library."
+   },
+   {
+    "q": "What proves that a notebook's results are real?",
+    "a": [
+     "It has many cells",
+     "It ran yesterday",
+     "It works after &quot;Restart and run all&quot;",
+     "It has no comments"
+    ],
+    "ok": 2,
+    "why": "A clean run from top to bottom removes hidden state."
+   },
+   {
+    "q": "You pushed an API key to a public repository. What first?",
+    "a": [
+     "Delete the file",
+     "Make the repository private",
+     "Cancel the key and create a new one",
+     "Rename the variable"
+    ],
+    "ok": 2,
+    "why": "Copies may already exist. Only cancelling the key makes it useless."
+   },
+   {
+    "q": "What is a commit?",
+    "a": [
+     "A backup of your whole computer",
+     "A recorded snapshot of the project with a message",
+     "A copy of someone else's code",
+     "A running program"
+    ],
+    "ok": 1,
+    "why": "Commits form a history that you can compare and return to."
+   }
+  ],
+  "res": [
+   [
+    "Pro Git (free book)",
+    "https://git-scm.com/book/en/v2"
+   ]
+  ],
+  "goal": "Run code anywhere, keep its history and publish it.",
+  "project": {
+   "title": "Publish your first repository",
+   "done": "A friend could run your script using only what the README says.",
+   "steps": [
+    "Create a repository with a README that says what the script does and how to run it.",
+    "Add <code>requirements.txt</code> and a <code>.gitignore</code>.",
+    "Make at least four commits, then clone the repository to a new folder and run it from the README alone."
+   ],
+   "intro": "Put your lesson 4 script online properly."
+  },
+  "html": "<p>AI work happens in three places. Learn what each is for.</p>\n<ul><li><strong>A notebook</strong> (Jupyter or Google Colab) mixes code, output and notes. It is ideal for exploring data. Colab runs in a browser and offers some free GPU time.</li><li><strong>An editor and terminal</strong> are where finished programs live.</li><li><strong>Git</strong> records every version, so you can experiment without fear.</li></ul>\n<h3>A clean project</h3>\n<pre tabindex=\"0\"><code>python -m venv .venv\nsource .venv/bin/activate        # Windows: .venv\\Scripts\\activate\npip install pandas scikit-learn\npip freeze &gt; requirements.txt</code></pre>\n<p>A <strong>virtual environment</strong> gives each project its own libraries. Without one, updating a library for one project can break another.</p>\n<h3>Six Git commands cover most days</h3>\n<pre tabindex=\"0\"><code>git init\ngit add report.py\ngit commit -m &quot;Compute totals per category&quot;\ngit log --oneline\ngit switch -c try-new-chart\ngit push</code></pre>\n<p>A <strong>commit</strong> is a snapshot with a message saying <em>why</em>. Commit small and often.</p>\n<h3>The notebook trap</h3>\n<p>Cells can run in any order, so a notebook can show results that its code no longer produces. Before you trust or share one, choose <strong>Restart and run all</strong>. If it fails, your result was never real.</p>\n<h3>Never commit secrets</h3>\n<p>Keep API keys in an environment variable or a <code>.env</code> file, and list that file in <code>.gitignore</code>. A key pushed to a public repository should be treated as stolen: cancel it at once, since deleting the commit does not remove copies.</p>"
+ },
+ {
+  "n": 6,
+  "title": "Data with NumPy and pandas",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "What does <code>temps[temps &gt; 24]</code> do?",
+    "a": [
+     "Changes the values above 24",
+     "Selects the values above 24",
+     "Counts the values above 24",
+     "Sorts the array"
+    ],
+    "ok": 1,
+    "why": "The comparison makes a true/false mask, and the mask selects."
+   },
+   {
+    "q": "The mean of [7, missing] in pandas is 7.0. Why?",
+    "a": [
+     "pandas treats missing as zero",
+     "pandas copies the last value",
+     "pandas skips missing values by default",
+     "It is an error"
+    ],
+    "ok": 2,
+    "why": "Convenient, but it can hide how little data is behind a figure."
+   },
+   {
+    "q": "What is the most important first question about a table?",
+    "a": [
+     "What colour are the charts?",
+     "What does one row represent?",
+     "Which column is longest?",
+     "Is it sorted?"
+    ],
+    "ok": 1,
+    "why": "Mistaking the unit of a row makes later sums and averages wrong."
+   },
+   {
+    "q": "A survey has many blank incomes. What is the best first step?",
+    "a": [
+     "Fill them with zero",
+     "Delete the column",
+     "Find out why they are blank",
+     "Fill them with the highest value"
+    ],
+    "ok": 2,
+    "why": "The reason a value is missing decides what you may do with it."
+   }
+  ],
+  "res": [
+   [
+    "NumPy for absolute beginners",
+    "https://numpy.org/doc/stable/user/absolute_beginners.html"
+   ],
+   [
+    "10 minutes to pandas",
+    "https://pandas.pydata.org/docs/user_guide/10min.html"
+   ],
+   [
+    "Python for Data Analysis (author's free edition)",
+    "https://wesmckinney.com/book/"
+   ]
+  ],
+  "goal": "Load a real table, ask it questions and trust the answers.",
+  "project": {
+   "title": "Interview a public data set",
+   "done": "Your notebook survives &quot;Restart and run all&quot; and ends with three findings in plain words.",
+   "steps": [
+    "Answer the five questions above in a notebook.",
+    "Write five questions of your own and answer each with one line of pandas.",
+    "Find one thing in the data that looks wrong, and explain it."
+   ],
+   "intro": "Pick a table on something you care about, from Kaggle or a government open data site."
+  },
+  "html": "<p>Python lists are slow for large numeric work. <strong>NumPy</strong> stores numbers in compact arrays and applies an operation to all of them at once, which is called <em>vectorising</em>.</p>\n<pre tabindex=\"0\"><code>import numpy as np\ntemps = np.array([21.0, 25.5, 30.2])\nprint(temps * 9 / 5 + 32)      # [69.8  77.9  86.36]\nprint(temps[temps &gt; 24])       # [25.5 30.2]</code></pre>\n<p><strong>pandas</strong> adds names: rows and columns, like a spreadsheet you control with code.</p>\n<pre tabindex=\"0\"><code>import pandas as pd\ndf = pd.DataFrame({\n    &quot;city&quot;: [&quot;Oslo&quot;, &quot;Lima&quot;, &quot;Oslo&quot;, &quot;Lima&quot;],\n    &quot;sales&quot;: [10, 7, 14, None],\n})\nprint(df.isna().sum())                       # find gaps first\nprint(df.groupby(&quot;city&quot;)[&quot;sales&quot;].mean())    # Lima 7.0, Oslo 12.0</code></pre>\n<h3>Five questions for any new table</h3>\n<ol><li>How many rows and columns? <code>df.shape</code></li><li>What does one row represent?</li><li>What type is each column? <code>df.dtypes</code></li><li>What is missing? <code>df.isna().sum()</code></li><li>Are there duplicates? <code>df.duplicated().sum()</code></li></ol>\n<p>Question 2 matters most. If one row is one <em>order</em> and you treat it as one <em>customer</em>, every figure after that is wrong.</p>\n<h3>Gaps are information</h3>\n<p><code>mean()</code> quietly skips missing values, as Lima shows above. Ask why a value is missing before you fill it. A blank income field may mean &quot;refused to say&quot;, which is very different from zero.</p>"
+ },
+ {
+  "n": 7,
+  "title": "See your data: charts and exploration",
+  "hours": 6,
+  "quiz": [
+   {
+    "q": "Which chart shows how a single number is distributed?",
+    "a": [
+     "Pie chart",
+     "Histogram",
+     "Line chart",
+     "Scatter plot"
+    ],
+    "ok": 1,
+    "why": "A histogram counts how many values fall in each range."
+   },
+   {
+    "q": "A column of ages has a tall spike at 999. What is it, most likely?",
+    "a": [
+     "Very old people",
+     "A real cluster",
+     "A code for &quot;unknown&quot;",
+     "A chart error"
+    ],
+    "ok": 2,
+    "why": "Placeholder codes like 999 or -1 are common, and ruin averages."
+   },
+   {
+    "q": "Why start a bar chart's axis at zero?",
+    "a": [
+     "It looks tidier",
+     "Readers judge bars by length, so a cut axis exaggerates differences",
+     "Software requires it",
+     "It saves space"
+    ],
+    "ok": 1,
+    "why": "With a cut axis, a 2% gap can look like double."
+   },
+   {
+    "q": "A few very rich customers skew your data. Which summary describes a typical one best?",
+    "a": [
+     "Mean",
+     "Maximum",
+     "Median",
+     "Sum"
+    ],
+    "ok": 2,
+    "why": "The median is the middle value, so extremes barely move it."
+   }
+  ],
+  "res": [
+   [
+    "Fundamentals of Data Visualization (free online)",
+    "https://clauswilke.com/dataviz/"
+   ]
+  ],
+  "goal": "Choose a chart that answers a question, and spot trouble before modelling.",
+  "project": {
+   "title": "One question, three charts",
+   "done": "Your reader repeats the finding you intended, or you redrew the chart until they did.",
+   "steps": [
+    "Write a single question the data could answer.",
+    "Draw three charts that approach it differently, each with a title that states a finding.",
+    "Show them to someone for ten seconds each and ask what they learned."
+   ],
+   "intro": "Continue with your lesson 6 data."
+  },
+  "html": "<p>Summaries can lie. Four famous data sets, Anscombe's quartet, share almost the same averages, spread and correlation, yet look completely different when drawn. Always look.</p>\n<h3>Match the chart to the question</h3>\n<ul><li><strong>How is one number spread out?</strong> Histogram.</li><li><strong>How do groups compare?</strong> Bar chart, or box plot for spread.</li><li><strong>How do two numbers relate?</strong> Scatter plot.</li><li><strong>How does something change over time?</strong> Line chart.</li></ul>\n<pre tabindex=\"0\"><code>import matplotlib\nmatplotlib.use(&quot;Agg&quot;)          # draws to a file; leave out in a notebook\nimport matplotlib.pyplot as plt\n\nhours = [1, 2, 3, 4, 5, 6]\nscore = [52, 55, 61, 70, 71, 80]\nfig, ax = plt.subplots()\nax.scatter(hours, score)\nax.set(xlabel=&quot;Hours studied&quot;, ylabel=&quot;Score&quot;,\n       title=&quot;Scores rise with study time&quot;)\nfig.savefig(&quot;study.png&quot;)</code></pre>\n<h3>Titles that say something</h3>\n<p>&quot;Scores rise with study time&quot; beats &quot;Hours vs score&quot;. State the finding, then let the picture prove it.</p>\n<h3>What to hunt for</h3>\n<ul><li><strong>Outliers:</strong> an age of 200 is an error; a sale of ten million may be real.</li><li><strong>Skew:</strong> a few huge values drag the mean upward. Report the median too.</li><li><strong>Two humps:</strong> often two groups mixed together.</li><li><strong>Suspicious spikes:</strong> many values at exactly 0 or 999 usually mean &quot;unknown&quot;.</li></ul>\n<h3>Honest axes</h3>\n<p>Bars must start at zero, since the eye reads their length. Lines may start elsewhere if you say so.</p>"
+ },
+ {
+  "n": 8,
+  "title": "Statistics you will really use",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "In the disease example, why is a positive result still probably wrong?",
+    "a": [
+     "The test is broken",
+     "Healthy people vastly outnumber sick ones, so false alarms outnumber true ones",
+     "1% is a large number",
+     "The sample is too large"
+    ],
+    "ok": 1,
+    "why": "The base rate matters as much as the accuracy of the test."
+   },
+   {
+    "q": "You test 20 useless ideas at the 5% level. About how many will look significant?",
+    "a": [
+     "None",
+     "One",
+     "Five",
+     "Twenty"
+    ],
+    "ok": 1,
+    "why": "20 × 5% = 1. That is why you decide what to measure in advance."
+   },
+   {
+    "q": "What does the bootstrap do?",
+    "a": [
+     "Collects more data",
+     "Removes outliers",
+     "Resamples the data you have to see how much an estimate varies",
+     "Proves causes"
+    ],
+    "ok": 2,
+    "why": "It estimates uncertainty without adding any new information."
+   },
+   {
+    "q": "People who carry lighters get more lung cancer. What is smoking here?",
+    "a": [
+     "A cause of lighters only",
+     "A coincidence",
+     "A confounder",
+     "A sample"
+    ],
+    "ok": 2,
+    "why": "Smoking drives both, so lighters look guilty when they are not."
+   }
+  ],
+  "res": [
+   [
+    "OpenIntro Statistics (free textbook)",
+    "https://www.openintro.org/book/os/"
+   ]
+  ],
+  "goal": "Tell a real difference from luck, and say how sure you are.",
+  "project": {
+   "title": "Is the difference real?",
+   "done": "Your sentence includes the size of the difference, its uncertainty and a caveat.",
+   "steps": [
+    "Pick a number and two groups, and write down your guess first.",
+    "Bootstrap the difference between their means 5,000 times.",
+    "Report the range in one honest sentence, and name one possible confounder."
+   ],
+   "intro": "Compare two groups in a data set you know."
+  },
+  "html": "<p>Your data is almost always a <strong>sample</strong> of something larger. Statistics is the discipline of saying what a sample can and cannot tell you.</p>\n<h3>Spread</h3>\n<p>The <strong>standard deviation</strong> says how far values typically sit from the mean. Two classes can both average 70 while one ranges from 68 to 72 and the other from 40 to 100.</p>\n<h3>Uncertainty, by simulation</h3>\n<p>The <strong>bootstrap</strong> needs no formulas. Resample your data many times and see how much the answer moves.</p>\n<pre tabindex=\"0\"><code>import numpy as np\nrng = np.random.default_rng(0)\na = np.array([12, 15, 11, 14, 18, 13, 16, 12])\nmeans = [rng.choice(a, size=len(a)).mean() for _ in range(5000)]\nlow, high = np.percentile(means, [2.5, 97.5])\nprint(round(low, 1), round(high, 1))</code></pre>\n<p>That range is a 95% confidence interval for the mean. Report it beside your figure, and small samples will humble you quickly.</p>\n<h3>Correlation is not cause</h3>\n<p>Ice cream sales and drownings rise together because of summer. A hidden third factor like this is a <strong>confounder</strong>. The cleanest cure is a randomised experiment, which on the web is called an A/B test.</p>\n<h3>The trap of many looks</h3>\n<p>Test twenty useless ideas at the usual 5% level and you should expect about one to look like a success. Decide what you will measure <em>before</em> you look, and be suspicious of the one surprising result among many.</p>\n<h3>Conditional thinking</h3>\n<p>A disease affects 1 in 1,000 people. A test catches every case but wrongly flags 1% of healthy people. Test 1,000 people and you get about 1 true alarm and 10 false ones, so a positive result means roughly a 9% chance of illness. Rare events make good tests look bad, and you will meet this again in fraud and spam.</p>"
+ },
+ {
+  "n": 9,
+  "title": "Vectors and matrices, without fear",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "What is the shape of <code>(32, 3) @ (3, 2)</code>?",
+    "a": [
+     "(3, 3)",
+     "(32, 2)",
+     "(2, 32)",
+     "It fails"
+    ],
+    "ok": 1,
+    "why": "The inner 3s match and disappear, leaving the outer sizes."
+   },
+   {
+    "q": "Two vectors point in the same direction but have different lengths. Their cosine similarity is",
+    "a": [
+     "0",
+     "1",
+     "The difference in length",
+     "Impossible to compute"
+    ],
+    "ok": 1,
+    "why": "Cosine compares direction and ignores length."
+   },
+   {
+    "q": "What is the dot product of [1, 2] and [3, 4]?",
+    "a": [
+     "10",
+     "11",
+     "24",
+     "[3, 8]"
+    ],
+    "ok": 1,
+    "why": "1×3 + 2×4 = 11, a single number."
+   },
+   {
+    "q": "What does a matrix do to a vector?",
+    "a": [
+     "Stores it",
+     "Sorts it",
+     "Transforms it into another vector",
+     "Deletes its zeros"
+    ],
+    "ok": 2,
+    "why": "That is why network layers can be written as matrices."
+   }
+  ],
+  "res": [
+   [
+    "Essence of linear algebra (3Blue1Brown)",
+    "https://www.3blue1brown.com/topics/linear-algebra"
+   ],
+   [
+    "Mathematics for Machine Learning (free book)",
+    "https://mml-book.github.io/"
+   ]
+  ],
+  "goal": "Read the maths of AI as moves in space.",
+  "project": {
+   "title": "A recommender in thirty lines",
+   "done": "The top suggestion makes sense, and you can explain why the two rankings differ.",
+   "steps": [
+    "Describe fifteen films with five numbers each, such as funny, scary, romantic, fast and old.",
+    "Build your taste vector by averaging the films you love.",
+    "Rank the rest by cosine similarity, then compare with ranking by dot product."
+   ],
+   "intro": "Recommend films using nothing but vectors."
+  },
+  "html": "<p>A <strong>vector</strong> is a list of numbers. It is also an arrow, or a point. A house described by size, rooms and age is the vector <code>[120, 3, 15]</code>, one point in a three-dimensional space of houses. AI turns <em>everything</em> into vectors: words, images, songs, customers.</p>\n<h3>The dot product measures agreement</h3>\n<p>Multiply matching entries and add them up.</p>\n<pre tabindex=\"0\"><code>import numpy as np\nyou   = np.array([5, 1, 0])     # likes: jazz, rock, metal\nalbum = np.array([4, 0, 1])\nprint(you @ album)              # 20\n\ndef cosine(a, b):\n    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))\nprint(round(cosine(you, album), 2))   # 0.95</code></pre>\n<p><strong>Cosine similarity</strong> divides out the lengths, so it compares direction only: 1 means the same direction, 0 means unrelated. Recommendations, semantic search and attention in transformers all rest on this one operation.</p>\n<h3>A matrix is a machine</h3>\n<p>A matrix takes a vector in and gives a vector out. It can rotate, stretch or squash space. A layer of a neural network is little more than a matrix followed by a small bend.</p>\n<h3>Shapes are half the battle</h3>\n<p><code>(m, n) @ (n, p)</code> gives <code>(m, p)</code>. The inner sizes must match. Most errors in deep learning code are shape errors, so write shapes in comments:</p>\n<pre tabindex=\"0\"><code>import numpy as np\nX = np.ones((32, 3))    # 32 houses, 3 features\nW = np.ones((3, 2))     # 3 inputs to 2 outputs\nprint((X @ W).shape)    # (32, 2)</code></pre>\n<p>You don't need to invert matrices by hand. You need to know what goes in, what comes out and what the shapes are.</p>"
+ },
+ {
+  "n": 10,
+  "title": "Gradients: how machines learn",
+  "hours": 6,
+  "quiz": [
+   {
+    "q": "What is the loss?",
+    "a": [
+     "The data you deleted",
+     "A number that says how wrong the model is",
+     "The time training takes",
+     "The size of the model"
+    ],
+    "ok": 1,
+    "why": "Training is the search for parameters with a lower loss."
+   },
+   {
+    "q": "Your loss grows on every step. What do you try first?",
+    "a": [
+     "Train longer",
+     "Add more parameters",
+     "Lower the learning rate",
+     "Raise the learning rate"
+    ],
+    "ok": 2,
+    "why": "Growing loss usually means that each step overshoots the valley."
+   },
+   {
+    "q": "Why step <em>against</em> the gradient?",
+    "a": [
+     "It is a convention with no meaning",
+     "The gradient points uphill, towards higher loss",
+     "It uses less memory",
+     "It makes data random"
+    ],
+    "ok": 1,
+    "why": "The gradient gives the direction of steepest increase, so you go the other way."
+   },
+   {
+    "q": "What is an epoch?",
+    "a": [
+     "One step",
+     "One batch",
+     "One full pass over the training data",
+     "One parameter"
+    ],
+    "ok": 2,
+    "why": "Training usually runs for several epochs, each made of many batches."
+   }
+  ],
+  "res": [
+   [
+    "Neural networks (3Blue1Brown)",
+    "https://www.3blue1brown.com/topics/neural-networks"
+   ]
+  ],
+  "goal": "Implement gradient descent and explain it with a hill.",
+  "project": {
+   "title": "Watch it learn",
+   "done": "One chart shows crawling, converging and exploding, and your numeric check agrees.",
+   "steps": [
+    "Fit <code>y = w * x + b</code> to twenty noisy points, writing both gradients yourself.",
+    "Plot the loss after each step for learning rates that are too small, about right and too large.",
+    "Check your gradients: nudge <code>w</code> by 0.0001 and compare the change in loss."
+   ],
+   "intro": "Make gradient descent visible."
+  },
+  "html": "<p>Learning needs a score for being wrong. That score is the <strong>loss</strong>. Training means changing the parameters to make the loss smaller, and calculus tells you which way to move.</p>\n<h3>The slope tells you where to step</h3>\n<p>Imagine standing on a foggy hillside, wanting the valley. Feel the slope under your feet and step downhill. Repeat. The slope is the <strong>gradient</strong>; the size of your step is the <strong>learning rate</strong>.</p>\n<pre tabindex=\"0\"><code># find w that makes w * 3 close to 12\nw, lr = 0.0, 0.02\nfor step in range(100):\n    error = w * 3 - 12\n    loss = error ** 2\n    grad = 2 * error * 3       # how loss changes as w changes\n    w = w - lr * grad          # step downhill\nprint(round(w, 3), round(loss, 6))   # 4.0 0.0</code></pre>\n<p>Set <code>lr</code> to 0.2 and run it again: each step overshoots further than the last, and the numbers explode. Set it to 0.0001 and it barely moves. Choosing a learning rate is the most common tuning job in AI.</p>\n<h3>Many parameters, same idea</h3>\n<p>With a billion parameters, the gradient is a billion slopes, one for each. The <strong>chain rule</strong> makes this possible: work backwards through the calculation, multiplying slopes along the way. In neural networks that is called <strong>backpropagation</strong>, and libraries do it for you.</p>\n<h3>Batches</h3>\n<p>Computing the loss on all data for each step is slow. <strong>Stochastic gradient descent</strong> uses a small random batch instead. Each step is noisy, but you take far more of them. One pass over all the data is an <strong>epoch</strong>.</p>"
+ },
+ {
+  "n": 11,
+  "title": "Your first model: linear regression",
+  "hours": 6,
+  "quiz": [
+   {
+    "q": "What is a test set for?",
+    "a": [
+     "Training the model faster",
+     "Estimating performance on data the model has not seen",
+     "Storing mistakes",
+     "Choosing the colours of a chart"
+    ],
+    "ok": 1,
+    "why": "It stands in for the future, so it must stay unseen."
+   },
+   {
+    "q": "Your model's error is 21,000, and always guessing the mean gives 20,500. What have you learned?",
+    "a": [
+     "The model is excellent",
+     "The model is worse than a trivial baseline",
+     "The baseline is broken",
+     "You need no test set"
+    ],
+    "ok": 1,
+    "why": "Without a baseline, 21,000 could have looked impressive."
+   },
+   {
+    "q": "Which is a regression problem?",
+    "a": [
+     "Is this email spam?",
+     "Which animal is in the photo?",
+     "How many minutes until the bus arrives?",
+     "Which customers are alike?"
+    ],
+    "ok": 2,
+    "why": "Regression predicts a quantity."
+   },
+   {
+    "q": "A weight of 3,000 on size means",
+    "a": [
+     "Size causes 3,000 sales",
+     "Every house costs 3,000",
+     "In this model, one more unit of size adds 3,000 when other inputs stay fixed",
+     "Size is 3,000 times more important than age"
+    ],
+    "ok": 2,
+    "why": "Weights depend on units and on the other inputs, so don't rank importance by them directly."
+   }
+  ],
+  "res": [
+   [
+    "scikit-learn user guide",
+    "https://scikit-learn.org/stable/user_guide.html"
+   ]
+  ],
+  "goal": "Train a model that predicts a number, and judge it against a baseline.",
+  "project": {
+   "title": "Predict something local",
+   "done": "You can say how much better than the baseline you are, and why one miss happened.",
+   "steps": [
+    "Compute the baseline error of guessing the mean.",
+    "Train a linear model with two inputs, then with five.",
+    "Plot predictions against true values, and study the three worst misses."
+   ],
+   "intro": "Use a real table with a numeric target: rent, bike hire, exam marks."
+  },
+  "html": "<p><strong>Regression</strong> predicts a number: a price, a temperature, a waiting time. Linear regression says the answer is a weighted sum of the inputs, plus a constant.</p>\n<pre tabindex=\"0\"><code>import numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(1)\nsize = rng.uniform(40, 200, 300)\nage  = rng.uniform(0, 50, 300)\nprice = 3000 * size - 1500 * age + 50_000 + rng.normal(0, 20_000, 300)\n\nX = np.column_stack([size, age])\nX_tr, X_te, y_tr, y_te = train_test_split(X, price, random_state=0)\n\nmodel = LinearRegression().fit(X_tr, y_tr)\nprint(model.coef_.round())      # near [3000, -1500]\nprint(mean_absolute_error(y_te, model.predict(X_te)))</code></pre>\n<h3>Hold data back</h3>\n<p>The model never sees the <strong>test set</strong> in training. Its score there estimates how it will do on new houses. Scoring on training data is like marking an exam whose answers you handed out.</p>\n<h3>Always beat something simple</h3>\n<p>What if you guessed the average price every time? That is a <strong>baseline</strong>. If your model is not clearly better, you have built nothing. Do this before anything clever.</p>\n<h3>Reading the weights</h3>\n<p>Here, one more square metre adds about 3,000 to the price <em>if age stays the same</em>. Take care: when two inputs move together, the model can split the credit between them oddly. A weight describes this model, not a law of nature.</p>"
+ },
+ {
+  "n": 12,
+  "title": "Classification: choosing between options",
+  "hours": 6,
+  "quiz": [
+   {
+    "q": "What does the sigmoid do?",
+    "a": [
+     "Maps any number to a value between 0 and 1",
+     "Sorts the classes",
+     "Removes outliers",
+     "Splits the data"
+    ],
+    "ok": 0,
+    "why": "That lets a weighted sum be read as a probability."
+   },
+   {
+    "q": "Missing a fault is very costly, and extra checks are cheap. What do you do?",
+    "a": [
+     "Raise the threshold",
+     "Lower the threshold so more cases are flagged",
+     "Keep 0.5 because it is standard",
+     "Remove the threshold"
+    ],
+    "ok": 1,
+    "why": "A lower cut-off catches more faults at the price of more false alarms."
+   },
+   {
+    "q": "Why fit the scaler inside a pipeline?",
+    "a": [
+     "It uses less code",
+     "So it learns only from training data",
+     "Scalers do not work outside pipelines",
+     "It makes the model linear"
+    ],
+    "ok": 1,
+    "why": "Otherwise, facts about the test set leak into training."
+   },
+   {
+    "q": "Softmax outputs for four classes always",
+    "a": [
+     "Are equal",
+     "Are whole numbers",
+     "Sum to 1",
+     "Include a zero"
+    ],
+    "ok": 2,
+    "why": "It turns scores into a probability distribution over the classes."
+   }
+  ],
+  "res": [
+   [
+    "scikit-learn: linear models",
+    "https://scikit-learn.org/stable/modules/linear_model.html"
+   ]
+  ],
+  "goal": "Predict a category with a probability, and pick a sensible threshold.",
+  "project": {
+   "title": "Spam filter, from scratch",
+   "done": "You have a working filter, its most telling words and one successful attack.",
+   "steps": [
+    "Turn text into counts with <code>CountVectorizer</code> and train logistic regression.",
+    "List the ten words with the highest and lowest weights. Do they make sense?",
+    "Try to fool it with a message you write, and explain why it worked."
+   ],
+   "intro": "Classify short messages with the public SMS Spam Collection data set."
+  },
+  "html": "<p><strong>Classification</strong> predicts a label: spam or not, which species, will this customer leave. The classic starting point is <strong>logistic regression</strong>. It computes a weighted sum, then squeezes it between 0 and 1 with the <strong>sigmoid</strong> curve so that it reads as a probability.</p>\n<pre tabindex=\"0\"><code>from sklearn.datasets import load_breast_cancer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=0)\n\nclf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))\nclf.fit(X_tr, y_tr)\nprint(clf.score(X_te, y_te))\nprint(clf.predict_proba(X_te[:2]).round(3))</code></pre>\n<h3>Why the pipeline</h3>\n<p><code>StandardScaler</code> puts every feature on the same scale. Inside a pipeline it learns that scale from the training data only. Scaling everything <em>before</em> the split would let test information leak into training.</p>\n<h3>The threshold is a decision, not a fact</h3>\n<p>A probability of 0.4 becomes &quot;yes&quot; or &quot;no&quot; only when you choose a cut-off. Half is a habit, not a rule. If missing a sick patient is far worse than an extra test, use a lower threshold. That choice belongs to the people who bear the consequences, so show them the trade-off.</p>\n<h3>More than two classes</h3>\n<p><strong>Softmax</strong> extends the idea: one score per class, turned into probabilities that sum to 1. Language models use exactly this to choose the next word, with a very long list of classes.</p>"
+ },
+ {
+  "n": 13,
+  "title": "Measure honestly",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "2 of 1,000 payments are fraud. A model says &quot;never fraud&quot;. Its accuracy is",
+    "a": [
+     "0%",
+     "50%",
+     "99.8%",
+     "100%"
+    ],
+    "ok": 2,
+    "why": "And its recall is zero, which is why accuracy misleads here."
+   },
+   {
+    "q": "Of 50 alarms, 40 were real fires. There were 80 real fires. What is recall?",
+    "a": [
+     "80%",
+     "50%",
+     "40%",
+     "62%"
+    ],
+    "ok": 1,
+    "why": "40 found out of 80 real. Precision is 40 out of 50, or 80%."
+   },
+   {
+    "q": "Training accuracy is 99% and validation accuracy is 71%. What is this?",
+    "a": [
+     "Underfitting",
+     "Overfitting",
+     "A perfect model",
+     "Leakage into validation"
+    ],
+    "ok": 1,
+    "why": "A wide gap means that the model memorised instead of generalising."
+   },
+   {
+    "q": "A model predicts hospital readmission using a column called &quot;readmission ward&quot;. What is wrong?",
+    "a": [
+     "Nothing",
+     "Too few columns",
+     "Leakage: that column is only filled in after the outcome",
+     "The column is text"
+    ],
+    "ok": 2,
+    "why": "You will not have that value when you need the prediction."
+   }
+  ],
+  "res": [
+   [
+    "scikit-learn: model evaluation",
+    "https://scikit-learn.org/stable/modules/model_evaluation.html"
+   ]
+  ],
+  "goal": "Choose the right metric and avoid fooling yourself.",
+  "project": {
+   "title": "Break a model on purpose",
+   "done": "You have a short page showing each mistake, its symptom and its cure.",
+   "steps": [
+    "On a data set with a rare class, build a model with high accuracy and no recall.",
+    "Add a column that leaks the answer, and note how good the score looks.",
+    "Train a very deep decision tree and chart training against validation scores as depth grows."
+   ],
+   "intro": "Learn to recognise the three great mistakes by making them."
+  },
+  "html": "<p>A fraud model that always answers &quot;not fraud&quot; can be 99.8% accurate and completely useless. <strong>Accuracy</strong> fails when classes are unbalanced, and they usually are.</p>\n<h3>Two questions instead of one</h3>\n<ul><li><strong>Precision:</strong> of the cases I flagged, how many were right?</li><li><strong>Recall:</strong> of the real cases, how many did I find?</li></ul>\n<pre tabindex=\"0\"><code>from sklearn.metrics import confusion_matrix, precision_score, recall_score\ntruth = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]\nguess = [1, 1, 0, 0, 1, 0, 0, 0, 0, 0]\nprint(confusion_matrix(truth, guess))    # rows: truth, columns: guess\nprint(precision_score(truth, guess))     # 2 of 3 flagged = 0.67\nprint(recall_score(truth, guess))        # 2 of 4 real = 0.5</code></pre>\n<p>They pull against each other: flag more and recall rises while precision usually falls. <strong>F1</strong> combines them, but only use it if both really matter equally to you.</p>\n<h3>Overfitting</h3>\n<p>A model can memorise its training data, noise included. The sign is a wide gap: excellent on training data, poor on validation data. A model too simple to capture the pattern does badly on both, which is <strong>underfitting</strong>.</p>\n<h3>Three sets, not two</h3>\n<p>Use a <strong>validation</strong> set to compare ideas, and open the <strong>test</strong> set once, at the end. Every time you choose something because of the test score, the test set becomes a little more like training data. With little data, use <strong>cross-validation</strong>: rotate which slice is held out and average the scores.</p>\n<h3>Leakage</h3>\n<p><strong>Leakage</strong> is information in training that you will not have when it counts. Classic cases: the same patient in both sets, predicting last March with data from April, or a column filled in <em>after</em> the outcome. If a result looks too good, look for leakage before you celebrate.</p>"
+ }
+]

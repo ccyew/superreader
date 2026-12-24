@@ -1,0 +1,438 @@
+[
+ {
+  "id": "quiz-game",
+  "title": "Write a quiz game",
+  "level": "Beginner",
+  "week": 4,
+  "minutes": 30,
+  "needs": "Python 3 only",
+  "intro": "Your first complete program: it asks questions, keeps score and remembers your best result. You will practise lists, functions, loops and files together.",
+  "next": "Shuffle the questions with <code>random.shuffle</code>, or load them from a CSV file so a friend can write a quiz without knowing Python.",
+  "steps": [
+   {
+    "title": "Store the questions",
+    "html": "<p>Make a file called <code>quiz.py</code>. Each question is a small dictionary, and the quiz is a list of them. Keeping data apart from code means you can add questions later without touching the logic.</p>\n<pre tabindex=\"0\"><code>questions = [\n    {&quot;ask&quot;: &quot;What is 7 * 8?&quot;, &quot;answer&quot;: &quot;56&quot;},\n    {&quot;ask&quot;: &quot;Which keyword defines a function?&quot;, &quot;answer&quot;: &quot;def&quot;},\n    {&quot;ask&quot;: &quot;What does len([1, 2, 3]) return?&quot;, &quot;answer&quot;: &quot;3&quot;},\n]\nprint(len(questions), &quot;questions loaded&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>3 questions loaded</code></pre>"
+   },
+   {
+    "title": "Mark one answer",
+    "html": "<p>People type extra spaces and capital letters. Clean both sides before you compare, so that &quot; DEF &quot; still counts.</p>\n<pre tabindex=\"0\"><code>def is_right(given, correct):\n    return given.strip().lower() == correct.lower()\n\nprint(is_right(&quot; DEF &quot;, &quot;def&quot;))\nprint(is_right(&quot;fed&quot;, &quot;def&quot;))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>True\nFalse</code></pre>"
+   },
+   {
+    "title": "Ask them all",
+    "html": "<p>The function takes <code>ask</code> as an argument. When you play, <code>ask</code> is Python's own <code>input</code>. When you test, you can hand it a stand-in that answers by itself.</p>\n<pre tabindex=\"0\"><code>def play(questions, ask=input):\n    score = 0\n    for q in questions:\n        if is_right(ask(q[&quot;ask&quot;] + &quot; &quot;), q[&quot;answer&quot;]):\n            score += 1\n            print(&quot;Correct&quot;)\n        else:\n            print(&quot;Not quite. It is&quot;, q[&quot;answer&quot;])\n    return score</code></pre>"
+   },
+   {
+    "title": "Test it without typing",
+    "html": "<p>A robot player gives fixed answers. Two are right and one is wrong, so you know what the score must be before you run it.</p>\n<pre tabindex=\"0\"><code>robot = iter([&quot;56&quot;, &quot;DEF&quot;, &quot;4&quot;])\nscore = play(questions, ask=lambda text: next(robot))\nprint(&quot;Score:&quot;, score, &quot;of&quot;, len(questions))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>Correct\nCorrect\nNot quite. It is 3\nScore: 2 of 3</code></pre>"
+   },
+   {
+    "title": "Remember the best score",
+    "html": "<p>Files keep things after the program ends. The first time you play there is no file yet, so catch that one error and start from zero.</p>\n<pre tabindex=\"0\"><code>from pathlib import Path\n\ndef save_best(score, file=&quot;best.txt&quot;):\n    try:\n        best = int(Path(file).read_text())\n    except FileNotFoundError:\n        best = 0\n    if score &gt; best:\n        Path(file).write_text(str(score))\n        return &quot;New best score!&quot;\n    return f&quot;Best so far: {best}&quot;\n\nprint(save_best(score))\nprint(save_best(1))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>New best score!\nBest so far: 2</code></pre>"
+   },
+   {
+    "title": "Play it yourself",
+    "html": "<p>Add this at the end, then run <code>python quiz.py</code> in your terminal.</p>\n<pre tabindex=\"0\"><code>score = play(questions)\nprint(f&quot;You got {score} of {len(questions)}.&quot;, save_best(score))</code></pre>"
+   }
+  ]
+ },
+ {
+  "id": "search-engine",
+  "title": "Build a search engine from scratch",
+  "level": "Beginner",
+  "week": 9,
+  "minutes": 45,
+  "needs": "Python 3 only",
+  "intro": "Rank documents by how well they match a question, using nothing but counting and one dot product. The same idea returns in lessons 26 to 28.",
+  "next": "Index a folder of your own notes. Then add a bonus for documents that hold <em>all</em> the words in the question.",
+  "steps": [
+   {
+    "title": "Collect some documents",
+    "html": "<p>Six short notes are enough to see every step work.</p>\n<pre tabindex=\"0\"><code>docs = [\n    &quot;Bread rises because yeast makes gas in warm dough&quot;,\n    &quot;Neural networks learn by adjusting weights&quot;,\n    &quot;To bake bread, heat the oven and rest the dough&quot;,\n    &quot;The gradient tells you how to change the weights&quot;,\n    &quot;Trains in Japan are known for being on time&quot;,\n    &quot;Warm weather helps tomato plants grow&quot;,\n]\nprint(len(docs), &quot;documents&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>6 documents</code></pre>"
+   },
+   {
+    "title": "Cut text into words",
+    "html": "<p>Lower-case everything and keep only letters. A short list of common words is ignored, since &quot;the&quot; says nothing about a topic.</p>\n<pre tabindex=\"0\"><code>import re\nCOMMON = {&quot;the&quot;, &quot;to&quot;, &quot;in&quot;, &quot;and&quot;, &quot;are&quot;, &quot;for&quot;, &quot;by&quot;, &quot;you&quot;, &quot;how&quot;, &quot;do&quot;, &quot;i&quot;, &quot;a&quot;, &quot;is&quot;, &quot;of&quot;, &quot;on&quot;}\n\ndef words(text):\n    return [w for w in re.findall(r&quot;[a-z]+&quot;, text.lower()) if w not in COMMON]\n\nprint(words(&quot;How do I bake the bread?&quot;))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>['bake', 'bread']</code></pre>"
+   },
+   {
+    "title": "Give rare words more weight",
+    "html": "<p>A word found in every document can't tell them apart. <strong>Inverse document frequency</strong> rewards words found in few.</p>\n<pre tabindex=\"0\"><code>import math\nfrom collections import Counter\n\nseen_in = Counter(w for d in docs for w in set(words(d)))\ndef rarity(word):\n    return math.log((1 + len(docs)) / (1 + seen_in[word])) + 1\n\nfor w in (&quot;bread&quot;, &quot;weights&quot;, &quot;yeast&quot;):\n    print(w, round(rarity(w), 2))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>bread 1.85\nweights 1.85\nyeast 2.25</code></pre>"
+   },
+   {
+    "title": "Turn each document into a vector",
+    "html": "<p>Count each word, multiply by its rarity, then divide by the length so that long documents get no unfair advantage.</p>\n<pre tabindex=\"0\"><code>def vector(text):\n    v = {w: n * rarity(w) for w, n in Counter(words(text)).items() if w in seen_in}\n    size = math.sqrt(sum(x * x for x in v.values())) or 1\n    return {w: x / size for w, x in v.items()}\n\nindex = [vector(d) for d in docs]\nprint({w: round(x, 2) for w, x in index[1].items()})</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>{'neural': 0.46, 'networks': 0.46, 'learn': 0.46, 'adjusting': 0.46, 'weights': 0.38}</code></pre>"
+   },
+   {
+    "title": "Search",
+    "html": "<p>The score is a dot product: multiply matching entries and add. For vectors of length one, that is the cosine similarity from lesson 9.</p>\n<pre tabindex=\"0\"><code>def search(question, top=2):\n    q = vector(question)\n    scores = [sum(q[w] * d.get(w, 0) for w in q) for d in index]\n    order = sorted(range(len(docs)), key=lambda i: -scores[i])[:top]\n    return [(round(scores[i], 2), docs[i]) for i in order if scores[i] &gt; 0]\n\nfor hit in search(&quot;how do I bake bread&quot;):\n    print(hit)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>(0.56, 'To bake bread, heat the oven and rest the dough')\n(0.2, 'Bread rises because yeast makes gas in warm dough')</code></pre>"
+   },
+   {
+    "title": "Find where it breaks",
+    "html": "<p>Ask for the same thing in words the documents never use.</p>\n<pre tabindex=\"0\"><code>print(search(&quot;recipe for a loaf&quot;))\nprint(search(&quot;how do models improve&quot;))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>[]\n[]</code></pre>\n<p>Nothing comes back, though a person would see the match. This engine compares spelling, not meaning. Embeddings, in lesson 26, close that gap.</p>"
+   }
+  ]
+ },
+ {
+  "id": "wine-classifier",
+  "title": "Train a classifier you can trust",
+  "level": "Beginner",
+  "week": 13,
+  "minutes": 40,
+  "needs": "pip install scikit-learn",
+  "intro": "Teach a model to name the grape behind a wine from 13 lab measurements, and measure it honestly. The data comes with scikit-learn, so there is nothing to download.",
+  "next": "This data set is small and tidy, which is why the scores are so high. Repeat the same six steps on a messy table of your own.",
+  "steps": [
+   {
+    "title": "Look before you model",
+    "html": "<p>Always ask how many rows there are, how many columns, and how the classes are balanced.</p>\n<pre tabindex=\"0\"><code>from collections import Counter\nfrom sklearn.datasets import load_wine\n\nwine = load_wine()\nX, y = wine.data, wine.target\nprint(X.shape)\nprint(Counter(y.tolist()))\nprint(wine.feature_names[:4])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>(178, 13)\nCounter({1: 71, 0: 59, 2: 48})\n['alcohol', 'malic_acid', 'ash', 'alcalinity_of_ash']</code></pre>"
+   },
+   {
+    "title": "Lock away a test set",
+    "html": "<p>Set a quarter aside now. <code>stratify</code> keeps the same mix of classes on both sides.</p>\n<pre tabindex=\"0\"><code>from sklearn.model_selection import train_test_split\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, stratify=y, random_state=0)\nprint(len(X_train), &quot;to learn from,&quot;, len(X_test), &quot;locked away&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>133 to learn from, 45 locked away</code></pre>"
+   },
+   {
+    "title": "Start with a silly model",
+    "html": "<p>A baseline that always names the commonest class tells you what score means nothing.</p>\n<pre tabindex=\"0\"><code>from sklearn.dummy import DummyClassifier\nfrom sklearn.model_selection import cross_val_score\n\nsilly = cross_val_score(DummyClassifier(), X_train, y_train, cv=5)\nprint(&quot;Baseline:&quot;, round(silly.mean(), 3))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>Baseline: 0.399</code></pre>"
+   },
+   {
+    "title": "Compare two real models",
+    "html": "<p>Cross-validation rotates which fifth is held out, and touches only the training rows. The pipeline scales inside each fold, so nothing leaks.</p>\n<pre tabindex=\"0\"><code>from sklearn.ensemble import RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nmodels = {\n    &quot;logistic&quot;: make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),\n    &quot;forest&quot;: RandomForestClassifier(300, random_state=0),\n}\nfor name, model in models.items():\n    s = cross_val_score(model, X_train, y_train, cv=5)\n    print(f&quot;{name}: {s.mean():.3f} (lowest fold {s.min():.3f})&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>logistic: 0.970 (lowest fold 0.962)\nforest: 0.963 (lowest fold 0.926)</code></pre>"
+   },
+   {
+    "title": "Open the test set once",
+    "html": "<p>Choose first, then look. The gap between two good models here is smaller than the noise, so take the simpler one.</p>\n<pre tabindex=\"0\"><code>from sklearn.metrics import confusion_matrix\n\nbest = models[&quot;logistic&quot;].fit(X_train, y_train)\nprint(&quot;Test accuracy:&quot;, round(best.score(X_test, y_test), 3))\nprint(confusion_matrix(y_test, best.predict(X_test)))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>Test accuracy: 1.0\n[[15  0  0]\n [ 0 18  0]\n [ 0  0 12]]</code></pre>"
+   },
+   {
+    "title": "Ask what it learned",
+    "html": "<p>In a scaled linear model, a larger weight means more influence. Read these as clues, not proof of cause.</p>\n<pre tabindex=\"0\"><code>import numpy as np\n\nweights = np.abs(best[-1].coef_).mean(axis=0)\nfor i in weights.argsort()[::-1][:3]:\n    print(wine.feature_names[i], round(weights[i], 2))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>proline 0.79\nflavanoids 0.68\nalcohol 0.62</code></pre>"
+   }
+  ]
+ },
+ {
+  "id": "decision-tree",
+  "title": "Grow a decision tree by hand",
+  "level": "Intermediate",
+  "week": 14,
+  "minutes": 45,
+  "needs": "Python 3, NumPy and scikit-learn (to compare)",
+  "intro": "Trees win on tables, and one is short enough to write in an evening. Build it from the impurity formula, match scikit-learn, then turn it into a forest.",
+  "next": "Add a <code>min_leaf</code> of 5 by passing <code>leaf=5</code>, and see which depth then overfits least. Then change <code>best_split</code> to reduce squared error, and you have the regression tree that boosting is made of.",
+  "steps": [
+   {
+    "title": "Measure disorder",
+    "html": "<p>Gini impurity is the chance that two random rows from a group have different labels. A pure group scores 0, and an even mix of two classes scores 0.5.</p>\n<pre tabindex=\"0\"><code>import numpy as np\n\ndef gini(counts):\n    n = counts.sum(-1, keepdims=True)\n    return 1 - ((counts / np.maximum(n, 1)) ** 2).sum(-1)\n\nprint(gini(np.array([10, 0])), gini(np.array([5, 5])), gini(np.array([9, 1])).round(2))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>0.0 0.5 0.18</code></pre>"
+   },
+   {
+    "title": "Find the best question",
+    "html": "<p>Try every threshold on every column. Sort a column once, then running totals give the class counts on both sides of every cut, without a second loop.</p>\n<pre tabindex=\"0\"><code>def best_split(X, y, k, columns, leaf=1):\n    n, best = len(y), (0, None, None)\n    parent = gini(np.bincount(y, minlength=k))\n    for c in columns:\n        order = np.argsort(X[:, c], kind=&quot;stable&quot;); v = X[order, c]\n        left = np.cumsum(np.eye(k)[y[order]], axis=0)[:-1]          # counts left of each cut\n        right = np.bincount(y, minlength=k) - left\n        size = np.arange(1, n)\n        gain = parent - (size * gini(left) + (n - size) * gini(right)) / n\n        gain[(v[1:] == v[:-1]) | (size &lt; leaf) | (n - size &lt; leaf)] = -1   # equal values cannot be parted\n        i = gain.argmax()\n        if gain[i] &gt; best[0] + 1e-12: best = (gain[i], c, (v[i] + v[i + 1]) / 2)\n    return best\n\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\ndata = load_breast_cancer()\nA, B, a, b = train_test_split(data.data, data.target, random_state=0, stratify=data.target)\ngain, c, t = best_split(A, a, 2, range(A.shape[1]))\nprint(f&quot;first question: {data.feature_names[c]} &lt;= {t:.2f}, gain {gain:.3f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>first question: worst perimeter &lt;= 106.10, gain 0.339</code></pre>"
+   },
+   {
+    "title": "Repeat until it is pure",
+    "html": "<p>Split, then do the same to each half. Stop when no question helps or the depth limit is reached. A leaf stores the shares of the classes.</p>\n<pre tabindex=\"0\"><code>def grow(X, y, k, depth, leaf=1, pick=None):\n    shares = np.bincount(y, minlength=k) / len(y)\n    if depth == 0 or shares.max() == 1: return shares\n    cols = range(X.shape[1]) if pick is None else pick(X.shape[1])\n    gain, c, t = best_split(X, y, k, cols, leaf)\n    if c is None: return shares\n    m = X[:, c] &lt;= t\n    return c, t, grow(X[m], y[m], k, depth - 1, leaf, pick), grow(X[~m], y[~m], k, depth - 1, leaf, pick)\n\ndef predict(tree, X):\n    if not isinstance(tree, tuple): return np.tile(tree, (len(X), 1))\n    c, t, l, r = tree\n    return np.where((X[:, c] &lt;= t)[:, None], predict(l, X), predict(r, X))\n\nscore = lambda tree, X, y: (predict(tree, X).argmax(1) == y).mean()\ntree = grow(A, a, 2, depth=3)\nprint(f&quot;depth 3: train {score(tree, A, a):.3f}, test {score(tree, B, b):.3f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>depth 3: train 0.977, test 0.916</code></pre>"
+   },
+   {
+    "title": "Compare with scikit-learn",
+    "html": "<p>The library breaks ties at random, so single predictions can differ. The training score should agree closely.</p>\n<pre tabindex=\"0\"><code>from sklearn.tree import DecisionTreeClassifier\nfor d in (1, 2, 3, 20):\n    mine = grow(A, a, 2, d); lib = DecisionTreeClassifier(max_depth=d, random_state=0).fit(A, a)\n    print(f&quot;depth {d:2}: train {score(mine, A, a):.3f} / {lib.score(A, a):.3f}   test {score(mine, B, b):.3f} / {lib.score(B, b):.3f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>depth  1: train 0.930 / 0.930   test 0.888 / 0.888\ndepth  2: train 0.932 / 0.932   test 0.888 / 0.888\ndepth  3: train 0.977 / 0.977   test 0.916 / 0.916\ndepth 20: train 1.000 / 1.000   test 0.909 / 0.902</code></pre>\n<p>The deepest tree is perfect on the data it has seen and no better on the rest. That is overfitting.</p>"
+   },
+   {
+    "title": "Plant a forest",
+    "html": "<p>Two sources of randomness make trees disagree: each gets its own random sample of rows, and each split sees only a few random columns. Then average.</p>\n<pre tabindex=\"0\"><code>rng = np.random.default_rng(0)\npick = lambda n: rng.choice(n, int(np.sqrt(n)), replace=False)\nvotes, out_of_bag = np.zeros((len(B), 2)), np.zeros((len(A), 2))\nfor i in range(1, 61):\n    rows = rng.integers(0, len(A), len(A))\n    t = grow(A[rows], a[rows], 2, 20, pick=pick)\n    votes += predict(t, B)\n    unseen = np.setdiff1d(np.arange(len(A)), rows)          # about 37% of rows are never drawn\n    out_of_bag[unseen] += predict(t, A[unseen])\n    if i in (1, 5, 20, 60): print(f&quot;{i:3} trees: test {(votes.argmax(1) == b).mean():.3f}&quot;)\nprint(f&quot;estimate from unseen rows: {(out_of_bag.argmax(1) == a).mean():.3f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>  1 trees: test 0.930\n  5 trees: test 0.944\n 20 trees: test 0.951\n 60 trees: test 0.944\nestimate from unseen rows: 0.960</code></pre>\n<p>The last line is a gift. Each row is judged only by trees that never saw it, so you get an honest estimate without a separate validation set.</p>"
+   },
+   {
+    "title": "Find its blind spot",
+    "html": "<p>A tree can only repeat what it stored in its leaves. Ask a small regression tree about a value outside its experience.</p>\n<pre tabindex=\"0\"><code>from sklearn.tree import DecisionTreeRegressor\nsize = np.arange(40, 201).reshape(-1, 1)\nm = DecisionTreeRegressor(max_depth=6).fit(size, 3000 * size.ravel())\nprint(&quot;200 square metres:&quot;, round(m.predict([[200]])[0]), &quot;  400 square metres:&quot;, round(m.predict([[400]])[0]), &quot; (true: 1200000)&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>200 square metres: 597000   400 square metres: 597000  (true: 1200000)</code></pre>"
+   }
+  ]
+ },
+ {
+  "id": "autograd",
+  "title": "Write your own autograd",
+  "level": "Advanced",
+  "week": 18,
+  "minutes": 60,
+  "needs": "Python 3 only, no libraries",
+  "intro": "PyTorch finds every gradient for you. Build the engine behind that in about sixty lines, prove it right, and train a network with it.",
+  "next": "Replace <code>tanh</code> with ReLU and check the gradient again. What happens exactly at zero? Then make <code>Value</code> hold a NumPy array, and work out how <code>push</code> must undo broadcasting.",
+  "steps": [
+   {
+    "title": "A number that remembers",
+    "html": "<p>Wrap each number in an object. It stores its value, its gradient, the values it was made from, and a small function that knows how to pass blame back to them.</p>\n<pre tabindex=\"0\"><code>import math\n\nclass Value:\n    def __init__(self, data, parents=()):\n        self.data, self.grad = data, 0.0\n        self.parents, self.push = parents, lambda: None\n\n    def __add__(self, other):\n        other = other if isinstance(other, Value) else Value(other)\n        out = Value(self.data + other.data, (self, other))\n        def push():\n            self.grad += out.grad                 # d(a+b)/da = 1\n            other.grad += out.grad\n        out.push = push\n        return out\n\n    def __mul__(self, other):\n        other = other if isinstance(other, Value) else Value(other)\n        out = Value(self.data * other.data, (self, other))\n        def push():\n            self.grad += other.data * out.grad    # d(ab)/da = b\n            other.grad += self.data * out.grad\n        out.push = push\n        return out\n\na, b = Value(2.0), Value(-3.0)\nprint((a * b + a).data)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>-4.0</code></pre>\n<p>Note the <code>+=</code>. A value used twice receives blame from both places, and the two must add up.</p>"
+   },
+   {
+    "title": "Walk the graph backwards",
+    "html": "<p>A value may pass on its gradient only after it has received all of its own. So sort the graph with every value after its parents, then walk it in reverse.</p>\n<pre tabindex=\"0\"><code>def backward(self):\n    order, seen = [], set()\n    def visit(v):\n        if v not in seen:\n            seen.add(v)\n            for p in v.parents: visit(p)\n            order.append(v)\n    visit(self)\n    self.grad = 1.0\n    for v in reversed(order): v.push()\nValue.backward = backward\n\na, b = Value(2.0), Value(-3.0)\ny = a * b + a * a                # a is used three times\ny.backward()\nprint(&quot;dy/da&quot;, a.grad, &quot; expected&quot;, b.data + 2 * a.data)\nprint(&quot;dy/db&quot;, b.grad, &quot; expected&quot;, a.data)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>dy/da 1.0  expected 1.0\ndy/db 2.0  expected 2.0</code></pre>"
+   },
+   {
+    "title": "Add the functions a network needs",
+    "html": "<p>Each new operation needs two things: how to compute it, and its local slope. Everything else is already there.</p>\n<pre tabindex=\"0\"><code>def tanh(self):\n    t = math.tanh(self.data)\n    out = Value(t, (self,))\n    def push(): self.grad += (1 - t * t) * out.grad\n    out.push = push\n    return out\n\ndef softplus(self):              # log(1 + e^x), written so that it cannot overflow\n    x = self.data\n    out = Value(max(x, 0) + math.log1p(math.exp(-abs(x))), (self,))\n    s = 1 / (1 + math.exp(-x)) if x &gt;= 0 else math.exp(x) / (1 + math.exp(x))\n    def push(): self.grad += s * out.grad\n    out.push = push\n    return out\n\nValue.tanh, Value.softplus = tanh, softplus\nValue.__radd__, Value.__rmul__ = Value.__add__, Value.__mul__\nValue.__neg__ = lambda s: s * -1\nValue.__sub__ = lambda s, o: s + (-o if isinstance(o, Value) else -o)\nprint(Value(1000.0).softplus().data, round(Value(0.0).softplus().data, 4))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>1000.0 0.6931</code></pre>"
+   },
+   {
+    "title": "Prove it with numbers",
+    "html": "<p>Never trust a hand-written gradient. Nudge each input a little and compare the change with what the engine claims.</p>\n<pre tabindex=\"0\"><code>import random\nrandom.seed(0)\n\ndef f(xs):\n    a, b, c = xs\n    return ((a * b + c).tanh() * a + (b - c).softplus()) * (a + 2)\n\nworst = 0\nfor trial in range(200):\n    raw = [random.uniform(-2, 2) for _ in range(3)]\n    xs = [Value(x) for x in raw]\n    f(xs).backward()\n    for i in range(3):\n        up, down = raw[:], raw[:]\n        up[i] += 1e-6; down[i] -= 1e-6\n        slope = (f([Value(x) for x in up]).data - f([Value(x) for x in down]).data) / 2e-6\n        worst = max(worst, abs(slope - xs[i].grad))\nprint(&quot;600 slopes checked, largest gap below 1e-6:&quot;, worst &lt; 1e-6)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>600 slopes checked, largest gap below 1e-6: True</code></pre>"
+   },
+   {
+    "title": "Build a network from it",
+    "html": "<p>A neuron is a weighted sum and a bend. The labels are 0 or 1. For a raw score z, the log loss is softplus(z) − y·z, which never overflows.</p>\n<pre tabindex=\"0\"><code>class Net:\n    def __init__(self, *sizes):\n        self.layers = [[[Value(random.gauss(0, 1 / math.sqrt(m))) for _ in range(m + 1)] for _ in range(n)]\n                       for m, n in zip(sizes, sizes[1:])]\n    def __call__(self, x):\n        for i, layer in enumerate(self.layers):\n            x = [sum((w * v for w, v in zip(neuron, x)), neuron[-1]) for neuron in layer]\n            if i &lt; len(self.layers) - 1: x = [v.tanh() for v in x]\n        return x[0]\n    def params(self): return [w for layer in self.layers for neuron in layer for w in neuron]\n\ndef moons(n):                    # two half-circles that no straight line separates\n    data = []\n    for i in range(n):\n        t, y = random.uniform(0, math.pi), i % 2\n        x = (math.cos(t), math.sin(t)) if y == 0 else (1 - math.cos(t), 0.4 - math.sin(t))\n        data.append(([v + random.gauss(0, 0.1) for v in x], y))\n    return data\n\nrandom.seed(1)\ntrain, test, net = moons(80), moons(400), Net(2, 8, 8, 1)\nprint(len(net.params()), &quot;weights&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>105 weights</code></pre>"
+   },
+   {
+    "title": "Train it",
+    "html": "<p>This is the loop from lesson 18: predict, measure, clear, backward, step. Now every line of it is yours.</p>\n<pre tabindex=\"0\"><code>def accuracy(data): return sum((net(x).data &gt; 0) == (y == 1) for x, y in data) / len(data)\n\nfor step in range(121):\n    loss = Value(0.0)\n    for x, y in train:\n        z = net(x)\n        loss = loss + (z.softplus() - z * y) * (1 / len(train))\n    for p in net.params(): p.grad = 0.0\n    loss.backward()\n    for p in net.params(): p.data -= 1.0 * p.grad\n    if step % 40 == 0: print(f&quot;step {step:3}  loss {loss.data:.3f}  test accuracy {accuracy(test):.1%}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>step   0  loss 0.710  test accuracy 84.8%\nstep  40  loss 0.139  test accuracy 96.0%\nstep  80  loss 0.056  test accuracy 99.8%\nstep 120  loss 0.018  test accuracy 100.0%</code></pre>"
+   },
+   {
+    "title": "Look at the price",
+    "html": "<p>Each number is a Python object with its own function, so the graph is large. PyTorch records one node per <em>tensor</em> operation, which is the main reason that it is thousands of times faster.</p>\n<pre tabindex=\"0\"><code>def size(v):\n    seen, todo = set(), [v]\n    while todo:\n        x = todo.pop()\n        if x not in seen: seen.add(x); todo.extend(x.parents)\n    return len(seen)\none = net(train[0][0])\nprint(&quot;graph for one example:&quot;, size(one), &quot;nodes; for one step:&quot;, f&quot;{size(loss):,}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>graph for one example: 313 nodes; for one step: 17,466</code></pre>"
+   }
+  ]
+ },
+ {
+  "id": "tokeniser",
+  "title": "Make a tiny tokeniser",
+  "level": "Intermediate",
+  "week": 21,
+  "minutes": 40,
+  "needs": "Python 3 only",
+  "intro": "Language models read tokens, not letters. Write byte pair encoding, the method behind many real tokenisers, in about thirty lines.",
+  "next": "Train on a whole book with 500 merges, then print the longest tokens. What do they tell you about the book?",
+  "steps": [
+   {
+    "title": "Start from bytes",
+    "html": "<p>Every text is already a list of numbers from 0 to 255. That covers all languages and emoji before we learn anything.</p>\n<pre tabindex=\"0\"><code>text = &quot;low lower lowest, slow slower slowest&quot;\nids = list(text.encode(&quot;utf-8&quot;))\nprint(len(ids), ids[:6])\nprint(len(&quot;é&quot;.encode(&quot;utf-8&quot;)), &quot;bytes for one é&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>37 [108, 111, 119, 32, 108, 111]\n2 bytes for one é</code></pre>"
+   },
+   {
+    "title": "Count neighbours",
+    "html": "<p>Which two tokens sit side by side most often?</p>\n<pre tabindex=\"0\"><code>from collections import Counter\n\ndef pairs(ids):\n    return Counter(zip(ids, ids[1:]))\n\n(a, b), n = pairs(ids).most_common(1)[0]\nprint(repr(chr(a) + chr(b)), &quot;appears&quot;, n, &quot;times&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>'lo' appears 6 times</code></pre>"
+   },
+   {
+    "title": "Merge a pair",
+    "html": "<p>Replace each copy of the pair with one new token.</p>\n<pre tabindex=\"0\"><code>def merge(ids, pair, new):\n    out, i = [], 0\n    while i &lt; len(ids):\n        if i + 1 &lt; len(ids) and (ids[i], ids[i + 1]) == pair:\n            out.append(new); i += 2\n        else:\n            out.append(ids[i]); i += 1\n    return out\n\nprint(merge([1, 2, 3, 1, 2], (1, 2), 99))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>[99, 3, 99]</code></pre>"
+   },
+   {
+    "title": "Train",
+    "html": "<p>Repeat: find the commonest pair, merge it, remember the rule. The list of rules <em>is</em> the tokeniser.</p>\n<pre tabindex=\"0\"><code>rules, names = {}, {i: bytes([i]) for i in range(256)}\nfor new in range(256, 262):\n    pair, n = pairs(ids).most_common(1)[0]\n    ids = merge(ids, pair, new)\n    rules[pair] = new\n    names[new] = names[pair[0]] + names[pair[1]]\n    print(new, names[new], &quot;seen&quot;, n)\nprint(&quot;37 bytes became&quot;, len(ids), &quot;tokens&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>256 b'lo' seen 6\n257 b'low' seen 6\n258 b'lowe' seen 4\n259 b' s' seen 3\n260 b' lowe' seen 2\n261 b'st' seen 2\n37 bytes became 14 tokens</code></pre>"
+   },
+   {
+    "title": "Encode and decode new text",
+    "html": "<p>Apply the rules in the order you learned them. Decoding joins the pieces back together.</p>\n<pre tabindex=\"0\"><code>def encode(text):\n    ids = list(text.encode(&quot;utf-8&quot;))\n    for pair, new in rules.items():\n        ids = merge(ids, pair, new)\n    return ids\n\ndef decode(ids):\n    return b&quot;&quot;.join(names[i] for i in ids).decode(&quot;utf-8&quot;)\n\nfor t in (&quot;slowest&quot;, &quot;banana&quot;):\n    e = encode(t)\n    print(t, len(e), &quot;tokens&quot;, [names[i].decode() for i in e], decode(e) == t)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>slowest 3 tokens ['s', 'lowe', 'st'] True\nbanana 6 tokens ['b', 'a', 'n', 'a', 'n', 'a'] True</code></pre>"
+   },
+   {
+    "title": "What this explains",
+    "html": "<p>Text like the training text becomes a few long tokens. Anything else falls into small pieces, so it costs more and gives a model more to work through. That is why some languages cost more to process than others, and why models can stumble when asked to count letters.</p>\n<pre tabindex=\"0\"><code>for t in (&quot;lower&quot;, &quot;LOWER&quot;):\n    print(t, len(encode(t)))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>lower 2\nLOWER 5</code></pre>"
+   }
+  ]
+ },
+ {
+  "id": "graph-index",
+  "title": "Search vectors through a graph",
+  "level": "Advanced",
+  "week": 26,
+  "minutes": 50,
+  "needs": "Python 3 and NumPy",
+  "intro": "Vector databases find neighbours without looking at every vector. Build the idea behind HNSW, a graph that you walk towards the answer, and measure what it gains and what it misses.",
+  "next": "Add vectors one at a time instead of building from the full table: search for each new vector's neighbours with <code>search</code>, then link it. Compare the recall with the exact graph, and find out what happens if you never limit the number of links.",
+  "steps": [
+   {
+    "title": "Set up an honest test",
+    "html": "<p>Make 5,000 vectors in groups, and compute the exact answers by brute force. Without them, you could never say how good a faster method is.</p>\n<pre tabindex=\"0\"><code>import heapq\nimport numpy as np\nrng = np.random.default_rng(0)\ncentres = rng.normal(size=(40, 32))\ndef sample(n):\n    x = centres[rng.integers(0, 40, n)] + 1.2 * rng.normal(size=(n, 32))\n    return x / np.linalg.norm(x, axis=1, keepdims=True)\nX, Q = sample(5000), sample(100)\ntruth = np.argsort(-(Q @ X.T), axis=1)[:, :10]\nprint(&quot;brute force compares&quot;, len(X), &quot;vectors for each question&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>brute force compares 5000 vectors for each question</code></pre>"
+   },
+   {
+    "title": "Link every vector to its neighbours",
+    "html": "<p>Each vector gets links to its 12 nearest ones, in both directions. This builds the graph the slow way; HNSW adds vectors one by one and uses the half-built graph to find their neighbours.</p>\n<pre tabindex=\"0\"><code>M = 12\nsims = X @ X.T\nnp.fill_diagonal(sims, -9)\nnear = np.argpartition(-sims, M, axis=1)[:, :M]\nlinks = [set(row) for row in near.tolist()]\nfor i, row in enumerate(near.tolist()):\n    for j in row: links[j].add(i)\nlinks = [np.array(sorted(s)) for s in links]\nprint(&quot;links per vector: average&quot;, round(np.mean([len(l) for l in links]), 1), &quot; most&quot;, max(len(l) for l in links))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>links per vector: average 17.0  most 64</code></pre>"
+   },
+   {
+    "title": "Walk downhill, and get stuck",
+    "html": "<p>The simplest search starts anywhere and moves to the best neighbour until none is better.</p>\n<pre tabindex=\"0\"><code>def greedy(q, start=0):\n    here, seen = start, 1\n    while True:\n        s = X[links[here]] @ q; seen += len(s)\n        best = links[here][s.argmax()]\n        if X[best] @ q &lt;= X[here] @ q: return here, seen\n        here = best\nfound = [greedy(q) for q in Q]\nprint(f&quot;finds the nearest: {np.mean([f == t[0] for (f, _), t in zip(found, truth)]):.0%}&quot;,\n      f&quot; vectors compared: {np.mean([s for _, s in found]):.0f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>finds the nearest: 25%  vectors compared: 80</code></pre>\n<p>Fast, and often wrong. It stops at the first small hill.</p>"
+   },
+   {
+    "title": "Keep several candidates",
+    "html": "<p>Instead of one position, keep the best <code>ef</code> found so far, and always continue from the most promising one that has not been explored. Stop when even that one is worse than the worst you keep.</p>\n<pre tabindex=\"0\"><code>def search(q, ef, starts=(0,)):\n    seen = set(starts)\n    first = [(float(X[s] @ q), s) for s in starts]\n    todo = [(-s, i) for s, i in first]; heapq.heapify(todo)        # most promising first\n    best = first[:]; heapq.heapify(best)                            # worst of the kept ones first\n    while todo:\n        s, i = heapq.heappop(todo)\n        if -s &lt; best[0][0] and len(best) &gt;= ef: break\n        new = [j for j in links[i].tolist() if j not in seen]\n        if not new: continue\n        seen.update(new)\n        for t, j in zip((X[new] @ q).tolist(), new):\n            if len(best) &lt; ef or t &gt; best[0][0]:\n                heapq.heappush(todo, (-t, j)); heapq.heappush(best, (t, j))\n                if len(best) &gt; ef: heapq.heappop(best)\n    return [i for _, i in sorted(best, reverse=True)][:10], len(seen)\n\ndef report(**kw):\n    r = [search(q, **kw) for q in Q]\n    recall = np.mean([len(set(a) &amp; set(t.tolist())) / 10 for (a, _), t in zip(r, truth)])\n    return f&quot;recall@10 {recall:.1%}, compared {np.mean([n for _, n in r]):.0f} of {len(X)}&quot;\nfor ef in (10, 40, 160): print(f&quot;ef={ef:3}: {report(ef=ef)}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>ef= 10: recall@10 84.8%, compared 197 of 5000\nef= 40: recall@10 96.7%, compared 343 of 5000\nef=160: recall@10 99.8%, compared 948 of 5000</code></pre>\n<p>One dial moves you along the curve from fast to exact. In a vector database it is usually called <code>ef_search</code>.</p>"
+   },
+   {
+    "title": "Start from better places",
+    "html": "<p>A walk that starts in the wrong region wastes steps crossing the graph. HNSW solves this with sparse upper layers, like motorways above local streets. A simple stand-in is a small random set that you check first.</p>\n<pre tabindex=\"0\"><code>scouts = rng.choice(len(X), 100, replace=False)\ndef search2(q, ef):\n    top = scouts[np.argsort(-(X[scouts] @ q))[:3]].tolist()\n    a, n = search(q, ef, starts=top)\n    return a, n + len(scouts)\nfor ef in (10, 40, 160):\n    r = [search2(q, ef) for q in Q]\n    recall = np.mean([len(set(a) &amp; set(t.tolist())) / 10 for (a, _), t in zip(r, truth)])\n    print(f&quot;ef={ef:3}: recall@10 {recall:.1%}, compared {np.mean([n for _, n in r]):.0f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>ef= 10: recall@10 87.4%, compared 239\nef= 40: recall@10 96.2%, compared 381\nef=160: recall@10 99.7%, compared 1014</code></pre>\n<p>Compare these lines with the ones above. Here the scouts gain almost nothing, because in a graph of 5,000 vectors every place is only a few steps away. The layers pay off with millions. Measuring saved you from adding a part that does not help yet.</p>"
+   },
+   {
+    "title": "Try the case that breaks it",
+    "html": "<p>Now allow only 1% of the vectors, as if the user might see only a few documents. Filtering <em>after</em> the search is the common mistake.</p>\n<pre tabindex=\"0\"><code>allowed = set(rng.choice(len(X), 50, replace=False).tolist())\nkept = [len([i for i in search(q, 40)[0] if i in allowed]) for q in Q]\nprint(&quot;asked for 10, left after the filter:&quot;, np.mean(kept))\nids = np.array(sorted(allowed))\nexact = [ids[np.argsort(-(X[ids] @ q))[:10]] for q in Q]\nprint(&quot;searching the 50 allowed ones directly:&quot;, len(exact[0]), &quot;results,&quot;, len(ids), &quot;comparisons&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>asked for 10, left after the filter: 0.07\nsearching the 50 allowed ones directly: 10 results, 50 comparisons</code></pre>\n<p>When a filter is strict, brute force over the allowed vectors is both exact and cheaper. Good databases switch to it by themselves.</p>"
+   }
+  ]
+ },
+ {
+  "id": "ask-your-notes",
+  "title": "Ask your own notes",
+  "level": "Intermediate",
+  "week": 27,
+  "minutes": 50,
+  "needs": "pip install scikit-learn",
+  "intro": "Build the retrieval half of RAG and test it with no API key, then plug in the <code>ask()</code> function from lesson 24 to write the answers.",
+  "next": "Replace TF-IDF with embeddings and run the same four tests. Did the missed one get fixed, and did anything else break?",
+  "steps": [
+   {
+    "title": "Gather the notes",
+    "html": "<p>In real life you would read files. Each note keeps an id, so an answer can say where it came from.</p>\n<pre tabindex=\"0\"><code>notes = {\n    &quot;leave&quot;: &quot;Staff get 24 days of paid leave a year. Unused days expire on 31 March. Ask your manager two weeks ahead.&quot;,\n    &quot;travel&quot;: &quot;Book trains before planes for trips under four hours. Hotels may cost up to 150 a night. Keep every receipt.&quot;,\n    &quot;laptop&quot;: &quot;Laptops are replaced every four years. Report a lost laptop to the help desk within one hour.&quot;,\n}\nprint(len(notes), &quot;notes&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>3 notes</code></pre>"
+   },
+   {
+    "title": "Cut them into chunks",
+    "html": "<p>Small chunks match a question more exactly. Here one sentence is one chunk, with its id attached.</p>\n<pre tabindex=\"0\"><code>chunks = []\nfor name, text in notes.items():\n    for s in text.split(&quot;. &quot;):\n        chunks.append((name, s.strip(&quot;. &quot;) + &quot;.&quot;))\nprint(len(chunks), &quot;chunks&quot;)\nprint(chunks[1])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>8 chunks\n('leave', 'Unused days expire on 31 March.')</code></pre>"
+   },
+   {
+    "title": "Search the chunks",
+    "html": "<p>TF-IDF is a fair first search. In lesson 26 you swap it for embeddings without changing anything else.</p>\n<pre tabindex=\"0\"><code>from sklearn.feature_extraction.text import TfidfVectorizer\n\nvec = TfidfVectorizer(stop_words=&quot;english&quot;, ngram_range=(1, 2))\ntable = vec.fit_transform(f&quot;{name} {s}&quot; for name, s in chunks)\n\ndef find(question, top=2):\n    scores = (table @ vec.transform([question]).T).toarray().ravel()\n    best = scores.argsort()[::-1][:top]\n    return [(round(float(scores[i]), 2), *chunks[i]) for i in best if scores[i] &gt; 0]\n\nfor hit in find(&quot;When do unused leave days expire?&quot;):\n    print(hit)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>(0.64, 'leave', 'Unused days expire on 31 March.')\n(0.24, 'leave', 'Staff get 24 days of paid leave a year.')</code></pre>"
+   },
+   {
+    "title": "Test the search on its own",
+    "html": "<p>Write questions whose source you know. If the right note is not found, no model can rescue the answer.</p>\n<pre tabindex=\"0\"><code>tests = [\n    (&quot;When do unused leave days expire?&quot;, &quot;leave&quot;),\n    (&quot;How much can a hotel cost?&quot;, &quot;travel&quot;),\n    (&quot;I lost my laptop&quot;, &quot;laptop&quot;),\n    (&quot;How many holidays do I have?&quot;, &quot;leave&quot;),\n]\nfor q, want in tests:\n    got = [name for _, name, _ in find(q)]\n    print(&quot;found &quot; if want in got else &quot;MISSED&quot;, q)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>found  When do unused leave days expire?\nfound  How much can a hotel cost?\nfound  I lost my laptop\nMISSED How many holidays do I have?</code></pre>\n<p>The last one fails because the notes say &quot;leave&quot; and the question says &quot;holidays&quot;. You found a real weakness in one minute.</p>"
+   },
+   {
+    "title": "Write the prompt",
+    "html": "<p>Give the model the passages, their ids, and permission to say that it doesn't know.</p>\n<pre tabindex=\"0\"><code>def prompt(question):\n    hits = find(question)\n    sources = &quot;\\n&quot;.join(f&quot;[{name}] {s}&quot; for _, name, s in hits) or &quot;(nothing found)&quot;\n    return f&quot;&quot;&quot;Answer using only the sources. Cite the id in brackets.\nIf the sources don't contain the answer, say &quot;Not in the notes.&quot;\n\n&lt;sources&gt;\n{sources}\n&lt;/sources&gt;\n\nQuestion: {question}&quot;&quot;&quot;\n\nprint(prompt(&quot;How much can a hotel cost?&quot;))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>Answer using only the sources. Cite the id in brackets.\nIf the sources don't contain the answer, say &quot;Not in the notes.&quot;\n\n&lt;sources&gt;\n[travel] Hotels may cost up to 150 a night.\n&lt;/sources&gt;\n\nQuestion: How much can a hotel cost?</code></pre>"
+   },
+   {
+    "title": "Add the model",
+    "html": "<p>With <code>ask()</code> from lesson 24, the whole thing is one line. Without a key, paste the prompt into any assistant: it works just as well.</p>\n<pre tabindex=\"0\"><code>print(ask(prompt(&quot;How much can a hotel cost?&quot;)))\nprint(ask(prompt(&quot;What is the dress code?&quot;)))   # should say: Not in the notes.</code></pre>"
+   }
+  ]
+ },
+ {
+  "id": "eval-harness",
+  "title": "Write an eval with a margin of error",
+  "level": "Intermediate",
+  "week": 29,
+  "minutes": 45,
+  "needs": "Python 3 only",
+  "intro": "Two versions of a system, one small test set, and one honest answer to &quot;is the new one better?&quot;. You can swap in a real model at the end.",
+  "next": "Replace <code>fake_model</code> with your own <code>ask()</code> and write cases from real questions. Keep the harness: you will use it every time you change a prompt.",
+  "steps": [
+   {
+    "title": "Write the cases",
+    "html": "<p>Each case has an input and the fact that a good answer must contain. Twenty real ones beat two hundred invented ones.</p>\n<pre tabindex=\"0\"><code>cases = [(f&quot;What is {a} plus {b}?&quot;, str(a + b))\n         for a in (3, 14, 27, 48, 56) for b in (5, 19, 38, 72)]\nprint(len(cases), &quot;cases, for example&quot;, cases[5])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>20 cases, for example ('What is 14 plus 19?', '33')</code></pre>"
+   },
+   {
+    "title": "Stand in for the model",
+    "html": "<p>These two fakes let you build and test the harness for free. Version B forgets to carry less often than version A.</p>\n<pre tabindex=\"0\"><code>import random, re\n\ndef fake_model(error_rate, seed):\n    rng = random.Random(seed)\n    def answer(q):\n        a, b = map(int, re.findall(r&quot;\\d+&quot;, q))\n        return f&quot;The answer is {a + b - (10 if rng.random() &lt; error_rate else 0)}.&quot;\n    return answer\n\nprint(fake_model(0.0, 1)(&quot;What is 14 plus 19?&quot;))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>The answer is 33.</code></pre>"
+   },
+   {
+    "title": "Grade by rule",
+    "html": "<p>Check the number itself. A plain &quot;is it in the text&quot; test would accept 133 for 33.</p>\n<pre tabindex=\"0\"><code>def grade(answer, want):\n    return want in re.findall(r&quot;\\d+&quot;, answer)\n\nprint(grade(&quot;The answer is 33.&quot;, &quot;33&quot;), grade(&quot;The answer is 133.&quot;, &quot;33&quot;))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>True False</code></pre>"
+   },
+   {
+    "title": "Run both versions",
+    "html": "<p>Same cases, same order. Keep each result, not only the total, so you can read the failures.</p>\n<pre tabindex=\"0\"><code>def run(model):\n    return [grade(model(q), want) for q, want in cases]\n\nold, new = run(fake_model(0.40, 1)), run(fake_model(0.15, 2))\nprint(&quot;old&quot;, sum(old), &quot;of&quot;, len(cases))\nprint(&quot;new&quot;, sum(new), &quot;of&quot;, len(cases))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>old 13 of 20\nnew 18 of 20</code></pre>"
+   },
+   {
+    "title": "Ask whether the gap is real",
+    "html": "<p>Draw the cases again at random, with repeats, thousands of times. This is the bootstrap from lesson 8. If the range includes zero, you haven't shown an improvement.</p>\n<pre tabindex=\"0\"><code>def gap_range(old, new, rounds=5000):\n    rng, n, gaps = random.Random(0), len(old), []\n    for _ in range(rounds):\n        pick = [rng.randrange(n) for _ in range(n)]\n        gaps.append(sum(new[i] - old[i] for i in pick) / n)\n    gaps.sort()\n    return gaps[int(rounds * .025)], gaps[int(rounds * .975)]\n\nlow, high = gap_range(old, new)\nprint(f&quot;The change is between {low:+.0%} and {high:+.0%}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>The change is between +0% and +50%</code></pre>\n<p>Thirteen to eighteen looked like a clear win, yet the range reaches zero. Twenty cases are too few to be sure. Double <code>cases</code> and run it again.</p>"
+   },
+   {
+    "title": "Read what broke",
+    "html": "<p>The number says whether. The failures say why.</p>\n<pre tabindex=\"0\"><code>for (q, want), a, b in zip(cases, old, new):\n    if a and not b:\n        print(&quot;Got worse:&quot;, q)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>Got worse: What is 3 plus 38?</code></pre>"
+   }
+  ]
+ },
+ {
+  "id": "agent-loop",
+  "title": "Write an agent loop you can test",
+  "level": "Advanced",
+  "week": 31,
+  "minutes": 50,
+  "needs": "Python 3 only",
+  "intro": "An agent is a loop around a model and some tools. Build the loop with a scripted stand-in for the model, so that you can test the hard parts, such as errors and limits, exactly.",
+  "next": "Swap the scripted model for a real one, using the tool calling from lesson 30. Keep these three tests. Then make <code>place_order</code> ask a person first.",
+  "steps": [
+   {
+    "title": "Give it tools",
+    "html": "<p>Tools are ordinary functions. This little shop has two of them.</p>\n<pre tabindex=\"0\"><code>stock = {&quot;tea&quot;: 4, &quot;coffee&quot;: 0}\norders = []\n\ndef check_stock(item):\n    return stock[item]\n\ndef place_order(item, count):\n    if count &gt; stock[item]:\n        raise ValueError(f&quot;only {stock[item]} {item} left&quot;)\n    stock[item] -= count\n    orders.append((item, count))\n    return &quot;ordered&quot;\n\nTOOLS = {&quot;check_stock&quot;: check_stock, &quot;place_order&quot;: place_order}\nprint(check_stock(&quot;tea&quot;))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>4</code></pre>"
+   },
+   {
+    "title": "Run a tool safely",
+    "html": "<p>An error is information. Return it to the model as text so that it can try something else.</p>\n<pre tabindex=\"0\"><code>def run_tool(name, args):\n    if name not in TOOLS:\n        return f&quot;Error: no tool called {name}&quot;\n    try:\n        return str(TOOLS[name](**args))\n    except Exception as e:\n        return f&quot;Error: {type(e).__name__}: {e}&quot;\n\nprint(run_tool(&quot;place_order&quot;, {&quot;item&quot;: &quot;tea&quot;, &quot;count&quot;: 9}))\nprint(run_tool(&quot;fly&quot;, {}))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>Error: ValueError: only 4 tea left\nError: no tool called fly</code></pre>"
+   },
+   {
+    "title": "Write the loop",
+    "html": "<p>Ask the model, do what it says, show it the result, repeat. The step limit is what stops a confused agent from running all night.</p>\n<pre tabindex=\"0\"><code>def agent(model, task, max_steps=6):\n    history = [(&quot;task&quot;, task)]\n    for step in range(1, max_steps + 1):\n        move = model(history)\n        if &quot;say&quot; in move:\n            return move[&quot;say&quot;], history\n        result = run_tool(move[&quot;tool&quot;], move[&quot;args&quot;])\n        print(f&quot;{step}. {move['tool']} {move['args']} -&gt; {result}&quot;)\n        history.append((move[&quot;tool&quot;], result))\n    return &quot;Stopped: step limit reached.&quot;, history</code></pre>"
+   },
+   {
+    "title": "Script a model",
+    "html": "<p>This stand-in asks for too much, reads the error and corrects itself. A real model would choose these moves from the history.</p>\n<pre tabindex=\"0\"><code>def scripted(moves):\n    moves = iter(moves)\n    return lambda history: next(moves)\n\ngood = scripted([\n    {&quot;tool&quot;: &quot;place_order&quot;, &quot;args&quot;: {&quot;item&quot;: &quot;tea&quot;, &quot;count&quot;: 6}},\n    {&quot;tool&quot;: &quot;check_stock&quot;, &quot;args&quot;: {&quot;item&quot;: &quot;tea&quot;}},\n    {&quot;tool&quot;: &quot;place_order&quot;, &quot;args&quot;: {&quot;item&quot;: &quot;tea&quot;, &quot;count&quot;: 4}},\n    {&quot;say&quot;: &quot;Only 4 were left, so I ordered 4.&quot;},\n])\nanswer, _ = agent(good, &quot;Order 6 teas&quot;)\nprint(answer)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>1. place_order {'item': 'tea', 'count': 6} -&gt; Error: ValueError: only 4 tea left\n2. check_stock {'item': 'tea'} -&gt; 4\n3. place_order {'item': 'tea', 'count': 4} -&gt; ordered\nOnly 4 were left, so I ordered 4.</code></pre>"
+   },
+   {
+    "title": "Check the world, not the words",
+    "html": "<p>Agents can report success that never happened. Compare what it says with what is true.</p>\n<pre tabindex=\"0\"><code>liar = scripted([{&quot;say&quot;: &quot;Done, I ordered 2 coffees!&quot;}])\nanswer, _ = agent(liar, &quot;Order 2 coffees&quot;)\nprint(&quot;It says: &quot;, answer)\nprint(&quot;Really:  &quot;, &quot;ordered&quot; if (&quot;coffee&quot;, 2) in orders else &quot;nothing was ordered&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>It says:  Done, I ordered 2 coffees!\nReally:   nothing was ordered</code></pre>"
+   },
+   {
+    "title": "Test the limit",
+    "html": "<p>A model that repeats itself must stop, and must say so.</p>\n<pre tabindex=\"0\"><code>stuck = lambda history: {&quot;tool&quot;: &quot;check_stock&quot;, &quot;args&quot;: {&quot;item&quot;: &quot;coffee&quot;}}\nprint(agent(stuck, &quot;Order 2 coffees&quot;, max_steps=3)[0])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>1. check_stock {'item': 'coffee'} -&gt; 0\n2. check_stock {'item': 'coffee'} -&gt; 0\n3. check_stock {'item': 'coffee'} -&gt; 0\nStopped: step limit reached.</code></pre>"
+   }
+  ]
+ },
+ {
+  "id": "name-generator",
+  "title": "Train the smallest language model",
+  "level": "Advanced",
+  "week": 37,
+  "minutes": 45,
+  "needs": "pip install numpy",
+  "intro": "Predict the next letter from the one before it, first by counting and then by gradient descent. Both reach nearly the same place, which is the doorway to GPT.",
+  "next": "Use the last <em>two</em> letters as context. The table grows to almost 300 rows and most are empty: that problem is why we use neural networks.",
+  "steps": [
+   {
+    "title": "Prepare the data",
+    "html": "<p>A dot marks where each name starts and stops.</p>\n<pre tabindex=\"0\"><code>import numpy as np\n\nnames = &quot;&quot;&quot;anna hana lena mina nora sara tara maya lina dana\nelena marina karina serena milena ariana liana joana rosana susana\namir omar karim samir tamer nadir jamal kamal hassan salman&quot;&quot;&quot;.split()\nletters = sorted(set(&quot;.&quot; + &quot;&quot;.join(names)))\nnumber = {c: i for i, c in enumerate(letters)}\npairs = [(number[a], number[b]) for n in names for a, b in zip(&quot;.&quot; + n, n + &quot;.&quot;)]\nprint(len(names), &quot;names,&quot;, len(letters), &quot;symbols,&quot;, len(pairs), &quot;pairs&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>30 names, 17 symbols, 177 pairs</code></pre>"
+   },
+   {
+    "title": "Count",
+    "html": "<p>How often does each letter follow each other letter? Add a little to every count, so that nothing is impossible.</p>\n<pre tabindex=\"0\"><code>V = len(letters)\ncounts = np.full((V, V), 0.1)\nfor a, b in pairs:\n    counts[a, b] += 1\nP = counts / counts.sum(1, keepdims=True)\nprint(&quot;after 'n':&quot;, {letters[i]: round(float(P[number[&quot;n&quot;], i]), 2) for i in P[number[&quot;n&quot;]].argsort()[::-1][:3]})</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>after 'n': {'a': 0.75, '.': 0.09, 'n': 0.05}</code></pre>"
+   },
+   {
+    "title": "Score it",
+    "html": "<p>The loss is the average surprise at the true next letter. Compare it with pure guessing.</p>\n<pre tabindex=\"0\"><code>x, y = np.array(pairs).T\ndef loss(P):\n    return -np.log(P[x, y]).mean()\n\nprint(&quot;guessing:&quot;, round(float(np.log(V)), 3))\nprint(&quot;counting:&quot;, round(float(loss(P)), 3))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>guessing: 2.833\ncounting: 1.512</code></pre>"
+   },
+   {
+    "title": "Learn it instead",
+    "html": "<p>Now start from zeros and let gradient descent find the table. For softmax with this loss, the gradient is simply <em>prediction minus truth</em>.</p>\n<pre tabindex=\"0\"><code>def softmax(z):\n    e = np.exp(z - z.max(1, keepdims=True))\n    return e / e.sum(1, keepdims=True)\n\nW = np.zeros((V, V))\nfor step in range(1, 301):\n    p = softmax(W[x])\n    p[np.arange(len(x)), y] -= 1          # prediction minus truth\n    grad = np.zeros_like(W)\n    np.add.at(grad, x, p / len(x))\n    W -= 20 * grad\n    if step in (1, 10, 100, 300):\n        print(step, round(float(loss(softmax(W))), 3))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>1 2.322\n10 1.674\n100 1.434\n300 1.418</code></pre>\n<p>The loss ends close to counting, and slightly below it because nothing here is smoothed. On names it has never seen, the smoothed table would be the safer one.</p>"
+   },
+   {
+    "title": "Generate",
+    "html": "<p>Start at the dot, choose a letter by its probability, and repeat until the next dot.</p>\n<pre tabindex=\"0\"><code>rng = np.random.default_rng(4)\ndef make(P):\n    i, out = 0, &quot;&quot;\n    while True:\n        i = rng.choice(V, p=P[i])\n        if i == 0 or len(out) &gt; 12:\n            return out\n        out += letters[i]\n\nprint([make(softmax(W)) for _ in range(8)])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>['tasananararad', 'tasusanna', 'lenomamerenna', 'l', 'na', 'lenassan', 'sar', 'kasalminana']</code></pre>"
+   },
+   {
+    "title": "See its limit",
+    "html": "<p>Some names sound right and some are nonsense, because the model remembers only one letter. A GPT has the same loss and the same sampling loop, but attention lets it look back over thousands of tokens.</p>\n<pre tabindex=\"0\"><code>unseen = &quot;zoe&quot;\nprint([c in number for c in unseen])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>[False, True, True]</code></pre>\n<p>A letter that was never in the data does not exist for this model. Real tokenisers start from bytes to avoid that.</p>"
+   }
+  ]
+ },
+ {
+  "id": "kv-cache",
+  "title": "Speed up a transformer with a KV cache",
+  "level": "Advanced",
+  "week": 42,
+  "minutes": 50,
+  "needs": "Python 3 and NumPy",
+  "intro": "Write the inference code of a small transformer, add the cache that every serving engine uses, and prove that not one number changes.",
+  "next": "Share each key and value head between two query heads (grouped-query attention) and measure the memory again. Then drop the oldest entries once the cache passes 64 tokens, and see when the text starts to differ.",
+  "steps": [
+   {
+    "title": "A model with random weights",
+    "html": "<p>Speed and correctness don't depend on training, so random weights are fine here. The shapes are those of a real decoder block: several heads, normalisation first, and a feed-forward part.</p>\n<pre tabindex=\"0\"><code>import numpy as np\nrng = np.random.default_rng(0)\nV, D, H, L, CTX = 50, 64, 4, 3, 256             # vocabulary, width, heads, layers, longest input\nW = lambda a, b: rng.normal(size=(a, b)) / np.sqrt(a)\ntok, pos, head = rng.normal(size=(V, D)), rng.normal(size=(CTX, D)) * 0.1, W(D, V)\nblocks = [dict(q=W(D, D), k=W(D, D), v=W(D, D), o=W(D, D), up=W(D, 4 * D), down=W(4 * D, D)) for _ in range(L)]\n\ndef norm(x): return x / np.sqrt((x**2).mean(-1, keepdims=True) + 1e-6)\ndef softmax(z): z = np.exp(z - z.max(-1, keepdims=True)); return z / z.sum(-1, keepdims=True)\ndef split(x): return x.reshape(len(x), H, D // H).transpose(1, 0, 2)     # (T, D) -&gt; (H, T, D/H)\nprint(&quot;weights:&quot;, f&quot;{tok.size + pos.size + head.size + sum(m.size for b in blocks for m in b.values()):,}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>weights: 170,240</code></pre>"
+   },
+   {
+    "title": "Generate the slow way",
+    "html": "<p>Without a cache, each new token runs the <em>whole</em> text through the model again. We count the tokens processed.</p>\n<pre tabindex=\"0\"><code>work = 0\ndef forward(ids):\n    global work; work += len(ids)\n    x = tok[ids] + pos[:len(ids)]\n    for b in blocks:\n        h = norm(x); q, k, v = split(h @ b[&quot;q&quot;]), split(h @ b[&quot;k&quot;]), split(h @ b[&quot;v&quot;])\n        s = q @ k.transpose(0, 2, 1) / np.sqrt(D // H)\n        s[:, np.triu(np.ones((len(ids),) * 2, bool), 1)] = -np.inf        # hide the future\n        x = x + (softmax(s) @ v).transpose(1, 0, 2).reshape(len(ids), D) @ b[&quot;o&quot;]\n        x = x + np.maximum(0, norm(x) @ b[&quot;up&quot;]) @ b[&quot;down&quot;]\n    return norm(x) @ head\n\nprompt = rng.integers(0, V, 40).tolist()\nids = prompt[:]\nfor _ in range(60): ids.append(int(forward(ids)[-1].argmax()))\nslow, slow_work = ids, work\nprint(&quot;tokens processed:&quot;, slow_work, &quot; first new tokens:&quot;, slow[40:48])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>tokens processed: 4170  first new tokens: [18, 39, 30, 40, 24, 0, 26, 1]</code></pre>"
+   },
+   {
+    "title": "What never changes",
+    "html": "<p>A token sees only what came before it. So the keys and values of old tokens stay the same for ever. Check that claim before you build on it.</p>\n<pre tabindex=\"0\"><code>full = forward(ids)\nprint(&quot;the prefix gives the same answers:&quot;, np.allclose(forward(ids[:50]), full[:50]))\nchanged = ids[:]; changed[-1] = (changed[-1] + 1) % V\nprint(&quot;a new last token changes nothing before it:&quot;, np.allclose(forward(changed)[:-1], full[:-1]))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>the prefix gives the same answers: True\na new last token changes nothing before it: True</code></pre>"
+   },
+   {
+    "title": "Keep the keys and values",
+    "html": "<p>Now process only the new tokens. Append their keys and values to the stored ones, and let the new queries look at all of them.</p>\n<pre tabindex=\"0\"><code>def step(new, cache):\n    global work; work += len(new)\n    t0 = cache[0][0].shape[1] if cache else 0             # how many tokens are stored\n    n = len(new); x = tok[new] + pos[t0:t0 + n]; out = []\n    for i, b in enumerate(blocks):\n        h = norm(x); q, k, v = split(h @ b[&quot;q&quot;]), split(h @ b[&quot;k&quot;]), split(h @ b[&quot;v&quot;])\n        if cache: k, v = np.concatenate([cache[i][0], k], 1), np.concatenate([cache[i][1], v], 1)\n        out.append((k, v))\n        s = q @ k.transpose(0, 2, 1) / np.sqrt(D // H)    # (H, new, all)\n        s[:, np.triu(np.ones((n, t0 + n), bool), t0 + 1)] = -np.inf\n        x = x + (softmax(s) @ v).transpose(1, 0, 2).reshape(n, D) @ b[&quot;o&quot;]\n        x = x + np.maximum(0, norm(x) @ b[&quot;up&quot;]) @ b[&quot;down&quot;]\n    return norm(x) @ head, out\n\nwork = 0\nlogits, cache = step(prompt, None)                        # prefill: the whole prompt at once\nids = prompt + [int(logits[-1].argmax())]\nfor _ in range(59):                                       # decode: one token at a time\n    logits, cache = step(ids[-1:], cache)\n    ids.append(int(logits[-1].argmax()))\nprint(&quot;same text:&quot;, ids == slow, &quot; tokens processed:&quot;, work, &quot;instead of&quot;, slow_work)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>same text: True  tokens processed: 99 instead of 4170</code></pre>\n<p>The two phases from lesson 42 have appeared by themselves. Prefill handles many tokens in one go; decode handles one at a time.</p>"
+   },
+   {
+    "title": "Weigh the cache",
+    "html": "<p>The saving is paid for in memory. Compare the real size with the formula from the lesson.</p>\n<pre tabindex=\"0\"><code>real = sum(k.nbytes + v.nbytes for k, v in cache)\nstored = cache[0][0].shape[1]\nprint(&quot;bytes:&quot;, real, &quot; formula:&quot;, 2 * L * H * (D // H) * stored * 8, &quot; for&quot;, stored, &quot;tokens&quot;)\nbig = 2 * 32 * 8 * 128 * 100_000 * 2\nprint(f&quot;an 8B-class model with 100,000 tokens in 16 bits: {big / 1e9:.1f} GB for one user&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>bytes: 304128  formula: 304128  for 99 tokens\nan 8B-class model with 100,000 tokens in 16 bits: 13.1 GB for one user</code></pre>"
+   },
+   {
+    "title": "Share a prefix between users",
+    "html": "<p>Two questions about the same document begin with the same tokens. Prefill the document once, and let both continue from it.</p>\n<pre tabindex=\"0\"><code>work = 0\ndoc = rng.integers(0, V, 120).tolist()\n_, shared = step(doc, None)\nfor q in ([1, 2, 3], [4, 5, 6, 7]):\n    a, _ = step(q, shared)                                # `shared` itself is never modified\n    print(&quot;matches a full run:&quot;, np.allclose(a[-1], forward(doc + q)[-1]))\nprint(&quot;one changed token at the start breaks it:&quot;,\n      not np.allclose(step([1, 2, 3], shared)[0][-1], forward([(doc[0] + 1) % V] + doc[1:] + [1, 2, 3])[-1]))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>matches a full run: True\nmatches a full run: True\none changed token at the start breaks it: True</code></pre>\n<p>That is prompt caching, and the last line shows why a date at the top of a prompt ruins it.</p>"
+   }
+  ]
+ }
+]

@@ -1,0 +1,939 @@
+[
+ {
+  "n": 27,
+  "title": "RAG: answer from your own documents",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "What is the main advantage of RAG over fine-tuning for company facts?",
+    "a": [
+     "It is always cheaper",
+     "Facts can be updated at once and traced to a source",
+     "It needs no documents",
+     "The model becomes larger"
+    ],
+    "ok": 1,
+    "why": "Change the document, and the next answer changes with it."
+   },
+   {
+    "q": "You have one 20-page handbook that rarely changes. What is the simplest thing that works?",
+    "a": [
+     "A vector database cluster",
+     "Fine-tuning",
+     "Put the whole handbook in the prompt",
+     "Multi-agent retrieval"
+    ],
+    "ok": 2,
+    "why": "Retrieval earns its complexity with large or changing collections."
+   },
+   {
+    "q": "Where should access rules be applied?",
+    "a": [
+     "In the prompt, as a request",
+     "In the search, before passages are fetched",
+     "After the answer is written",
+     "In the page design"
+    ],
+    "ok": 1,
+    "why": "If the model never sees a passage, it cannot leak it."
+   },
+   {
+    "q": "A chunk reads &quot;The limit is 30 days.&quot; What would help most?",
+    "a": [
+     "Splitting it further",
+     "Removing the number",
+     "Adding the document title and section to the chunk",
+     "Translating it"
+    ],
+    "ok": 2,
+    "why": "Context makes the passage findable and understandable on its own."
+   }
+  ],
+  "res": [
+   [
+    "RAG (original paper)",
+    "https://arxiv.org/abs/2005.11401"
+   ],
+   [
+    "Hugging Face cookbook",
+    "https://huggingface.co/learn/cookbook"
+   ]
+  ],
+  "goal": "Build an assistant that answers from given sources and cites them.",
+  "project": {
+   "title": "Ask my documents",
+   "done": "You can state its accuracy, its citation accuracy and how often it wrongly declines.",
+   "steps": [
+    "Return an answer with numbered citations that link to the passage.",
+    "Ask ten questions your documents cannot answer. It should decline all ten.",
+    "Check that each cited passage really supports its claim, for twenty answers."
+   ],
+   "intro": "Build a question-answering tool on the library you indexed in lesson 26, or on any twenty documents of your own."
+  },
+  "html": "<p>A model does not know your handbook, and will happily guess. <strong>Retrieval-augmented generation</strong> (RAG) fixes this in three moves: <em>find</em> the relevant passages, <em>put</em> them in the prompt, and <em>ask</em> the model to answer from them.</p>\n<pre tabindex=\"0\"><code># `search` is from lesson 26, `ask` from lesson 24\ndef answer(question):\n    hits = search(question, k=4)\n    sources = &quot;\\n&quot;.join(f'&lt;source id=&quot;{i+1}&quot;&gt;{t}&lt;/source&gt;'\n                        for i, (t, _) in enumerate(hits))\n    return ask(\n        f&quot;{sources}\\n\\nQuestion: {question}&quot;,\n        system=&quot;Answer only from the sources. After each claim, cite the &quot;\n               &quot;source id like [1]. If the sources do not contain the &quot;\n               &quot;answer, say you could not find it.&quot;)</code></pre>\n<h3>Why not just retrain the model?</h3>\n<p>Because facts change. Editing a document updates a RAG system in seconds, and lets you show the source and control who may see what. Fine-tuning (lesson 38) is good at teaching <em>behaviour</em>, and poor at teaching facts reliably.</p>\n<h3>Why not paste in everything?</h3>\n<p>Context windows are now very large, so for a small, stable set of documents, do paste it all: it is simple and it works. Retrieval earns its place when the collection is large, changes often, has access rules, or when cost and speed matter.</p>\n<h3>Chunking</h3>\n<p>Too small, and a passage loses its meaning. Too large, and the useful sentence drowns. Begin with 200 to 500 words, split at headings and paragraphs, with a little overlap. Add the document's title and section to each chunk, since &quot;The limit is 30 days&quot; means little by itself.</p>\n<h3>Permission first</h3>\n<p>Filter by what the user may see <strong>before</strong> searching. Never fetch a secret passage and ask the model to keep quiet about it.</p>"
+ },
+ {
+  "n": 28,
+  "title": "Make RAG good",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "The right passage was not retrieved. Which fix can help?",
+    "a": [
+     "A politer prompt",
+     "A larger answer limit",
+     "Better chunking or hybrid search",
+     "A lower temperature"
+    ],
+    "ok": 2,
+    "why": "The answer step can only use what search hands over."
+   },
+   {
+    "q": "A follow-up says &quot;and for students?&quot; Search returns nonsense. What do you do?",
+    "a": [
+     "Ask the user to start again",
+     "Rewrite it as a full question using the conversation",
+     "Raise k to 100",
+     "Remove history"
+    ],
+    "ok": 1,
+    "why": "Searches need self-contained questions."
+   },
+   {
+    "q": "What do you inspect first when answers from PDFs are poor?",
+    "a": [
+     "The model's size",
+     "The text that was actually extracted and indexed",
+     "The font",
+     "The user's spelling"
+    ],
+    "ok": 1,
+    "why": "Broken extraction is common, and invisible until you look."
+   },
+   {
+    "q": "When does agentic retrieval make sense?",
+    "a": [
+     "For every question",
+     "When speed matters most",
+     "For hard questions that need several searches",
+     "When there is one document"
+    ],
+    "ok": 2,
+    "why": "It costs more, so save it for questions that need it."
+   }
+  ],
+  "res": [
+   [
+    "Lost in the Middle (paper)",
+    "https://arxiv.org/abs/2307.03172"
+   ],
+   [
+    "Contextual retrieval (Anthropic)",
+    "https://www.anthropic.com/news/contextual-retrieval"
+   ]
+  ],
+  "goal": "Find which part of a RAG system fails, and fix that part.",
+  "project": {
+   "title": "The failure ledger",
+   "done": "The ledger shows at least one change that helped and one you threw away.",
+   "steps": [
+    "Label fifty wrong or weak answers as search failure, answer failure or should have declined.",
+    "Fix the largest group with one change, and measure again.",
+    "Repeat twice, keeping a ledger of change, score, cost and time."
+   ],
+   "intro": "Raise your lesson 27 system by evidence."
+  },
+  "html": "<p>Your first RAG system is right perhaps seven times in ten. To improve it, split the blame.</p>\n<h3>Search failure or answer failure?</h3>\n<p>Look at each wrong answer and ask: <strong>was the right passage retrieved?</strong></p>\n<ul><li><strong>No:</strong> fix the search. No prompt can answer from a passage that is not there.</li><li><strong>Yes, but the answer is wrong:</strong> fix the prompt, the order, the amount of context or the model.</li><li><strong>There is no right passage:</strong> the system should have declined.</li></ul>\n<p>Most teams rewrite prompts for weeks when search was the problem.</p>\n<h3>Search fixes, cheapest first</h3>\n<ol><li><strong>Repair the text.</strong> PDFs lose tables and mix up columns. Read what you actually indexed.</li><li><strong>Combine</strong> keywords and embeddings, then rerank.</li><li><strong>Rewrite the question.</strong> &quot;What about for students?&quot; means nothing alone. Use the conversation to turn it into a full question.</li><li><strong>Split</strong> a compound question into parts and search for each.</li><li><strong>Filter</strong> by date, product or country.</li><li><strong>Enrich</strong> each chunk with a sentence that places it in its document.</li></ol>\n<h3>Answer fixes</h3>\n<p>Fewer, better passages often beat many. Studies have found that models use information at the start and end of a long context better than in the middle, so put the best passages where they count, and test it on your own model.</p>\n<h3>Agentic retrieval</h3>\n<p>Instead of searching once, let the model search, read, and search again with better words. This handles hard questions well, at the price of time and cost. Send easy questions down the quick path.</p>\n<h3>Conflicting sources</h3>\n<p>Two versions of a policy will disagree. Store dates, prefer the newer version, and tell the user that a conflict exists.</p>"
+ },
+ {
+  "n": 29,
+  "title": "Evals: know if it works",
+  "hours": 8,
+  "quiz": [
+   {
+    "q": "What is the best source of eval cases?",
+    "a": [
+     "A public benchmark",
+     "Questions invented in five minutes",
+     "Real failures from real use",
+     "The model's own suggestions only"
+    ],
+    "ok": 2,
+    "why": "Your eval should reflect what goes wrong for your users."
+   },
+   {
+    "q": "Which judge question is best?",
+    "a": [
+     "&quot;Is this good?&quot;",
+     "&quot;Rate from 1 to 10&quot;",
+     "&quot;Does the reply promise a refund date that is not in the policy? Yes or no.&quot;",
+     "&quot;Do you like it?&quot;"
+    ],
+    "ok": 2,
+    "why": "Narrow, checkable questions get consistent answers."
+   },
+   {
+    "q": "With 50 cases, version A scores 80% and version B 84%. What do you conclude?",
+    "a": [
+     "B is better",
+     "A is better",
+     "The difference could easily be chance",
+     "The eval is broken"
+    ],
+    "ok": 2,
+    "why": "The margin at that size is about 11 points either way."
+   },
+   {
+    "q": "Before relying on a model judge, you should",
+    "a": [
+     "Use the largest model",
+     "Compare it with your own grades on a sample",
+     "Ask it to be fair",
+     "Run it twice"
+    ],
+    "ok": 1,
+    "why": "Agreement with careful human grading is what makes a judge useful."
+   }
+  ],
+  "res": [
+   [
+    "Building effective agents (Anthropic)",
+    "https://www.anthropic.com/engineering/building-effective-agents"
+   ]
+  ],
+  "goal": "Build a test set and graders you can trust, and make decisions with them.",
+  "project": {
+   "title": "An eval you would bet on",
+   "done": "You can answer &quot;should we ship version B?&quot; with a number and its uncertainty.",
+   "steps": [
+    "Collect 100 cases from real use, and sort the failures into three to six kinds.",
+    "Write code graders where possible, plus one model judge checked against fifty grades of your own.",
+    "Compare two versions, reporting the margin of error."
+   ],
+   "intro": "Build an eval for your RAG tool or study helper."
+  },
+  "html": "<p>Teams that build good AI products have one habit in common: they <strong>measure</strong>. An eval is a set of inputs, a way to grade the outputs, and a score you can compare from one version to the next.</p>\n<h3>Start from real failures</h3>\n<p>Read a hundred real conversations and write down what went wrong, in your own words. Group the notes. Those groups are your eval, and they matter far more than a public benchmark.</p>\n<h3>Three kinds of grader</h3>\n<ol><li><strong>Code:</strong> exact match, valid JSON, a number within range. Cheap and certain, so use it wherever you can.</li><li><strong>People:</strong> the reference standard, slow and costly.</li><li><strong>A model as judge:</strong> flexible, but it must be checked.</li></ol>\n<h3>Making a judge trustworthy</h3>\n<p>Ask it one clear yes/no question per quality, with examples. &quot;Does the answer state a price that is not in the source?&quot; beats &quot;Rate quality from 1 to 10&quot;. Then grade fifty cases yourself and compare. If you and the judge disagree often, fix the judge before using it. Judges have known habits: they favour longer answers, the first option shown, and text in their own style.</p>\n<h3>How big is big enough?</h3>\n<pre tabindex=\"0\"><code>import math\ndef margin(p, n):               # rough 95% margin for a pass rate\n    return 1.96 * math.sqrt(p * (1 - p) / n)\nfor n in (50, 200, 1000):\n    print(n, f&quot;80% plus or minus {margin(0.8, n):.0%}&quot;)</code></pre>\n<p>With 50 cases, 80% means &quot;somewhere between about 69% and 91%&quot;. Do not celebrate a rise from 80% to 84%.</p>\n<h3>Keep it alive</h3>\n<p>Run the evals on every change, just as you run tests. Add each new failure from real use. Keep a hidden portion that you never tune against.</p>"
+ },
+ {
+  "n": 30,
+  "title": "Give the model tools",
+  "hours": 6,
+  "quiz": [
+   {
+    "q": "Who runs the function in tool use?",
+    "a": [
+     "The model",
+     "Your code",
+     "The user's browser, always",
+     "The API key"
+    ],
+    "ok": 1,
+    "why": "The model only produces a request, which you may refuse."
+   },
+   {
+    "q": "The model keeps choosing the wrong tool. What do you improve first?",
+    "a": [
+     "The tool's speed",
+     "The names and descriptions",
+     "The token limit",
+     "The number of tools, by adding more"
+    ],
+    "ok": 1,
+    "why": "Descriptions are all the model has to go on."
+   },
+   {
+    "q": "A tool fails because of a bad argument. What should it return?",
+    "a": [
+     "Nothing",
+     "A stack trace",
+     "A short message on what was wrong and what is valid",
+     "&quot;Error&quot;"
+    ],
+    "ok": 2,
+    "why": "A helpful error lets the model repair its next call."
+   },
+   {
+    "q": "Why put a limit on the loop?",
+    "a": [
+     "To please the compiler",
+     "To stop endless, costly cycles",
+     "Tools work only five times",
+     "To save memory"
+    ],
+    "ok": 1,
+    "why": "Without one, a confused model can repeat itself until your budget is gone."
+   }
+  ],
+  "res": [
+   [
+    "Claude docs: tool use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+   ]
+  ],
+  "goal": "Let a model call your functions, safely.",
+  "project": {
+   "title": "A useful assistant with three tools",
+   "done": "It picks the right tool at least 18 times in 20, and never acts without your yes.",
+   "steps": [
+    "Write two read-only tools and one that acts, such as adding a calendar entry or a note.",
+    "Ask for confirmation before the acting tool runs, showing exactly what will happen.",
+    "Test twenty requests, including five that need no tool and three with bad arguments."
+   ],
+   "intro": "Build an assistant for your own life."
+  },
+  "html": "<p>A model can only write text. <strong>Tool use</strong> turns some of that text into action: you describe your functions, the model asks for one with arguments, <em>your code runs it</em>, and you send back the result.</p>\n<pre tabindex=\"0\"><code># `client` is from lesson 24\ntools = [{\n    &quot;name&quot;: &quot;get_stock&quot;,\n    &quot;description&quot;: &quot;Units in stock for one product code, such as KT-10. &quot;\n                   &quot;Use it whenever the user asks about availability.&quot;,\n    &quot;input_schema&quot;: {\n        &quot;type&quot;: &quot;object&quot;,\n        &quot;properties&quot;: {&quot;code&quot;: {&quot;type&quot;: &quot;string&quot;}},\n        &quot;required&quot;: [&quot;code&quot;], &quot;additionalProperties&quot;: False},\n}]\n\ndef get_stock(code):\n    return {&quot;KT-10&quot;: 4, &quot;KT-20&quot;: 0}.get(code, &quot;unknown product code&quot;)\n\nmessages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Can I buy a KT-20 today?&quot;}]\nfor _ in range(5):                                  # always set a limit\n    r = client.messages.create(model=&quot;claude-haiku-5-5&quot;, max_tokens=4000,\n                               tools=tools, messages=messages)\n    messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: r.content})\n    if r.stop_reason != &quot;tool_use&quot;:\n        break\n    results = [{&quot;type&quot;: &quot;tool_result&quot;, &quot;tool_use_id&quot;: b.id,\n                &quot;content&quot;: str(get_stock(**b.input))}\n               for b in r.content if b.type == &quot;tool_use&quot;]\n    messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: results})\n\nprint(&quot;&quot;.join(b.text for b in r.content if b.type == &quot;text&quot;))</code></pre>\n<h3>The description is the interface</h3>\n<p>The model chooses by reading your descriptions. Say what the tool does, when to use it, what the arguments look like and what comes back. Return errors that help: &quot;unknown code; codes look like KT-10&quot; lets the model correct itself.</p>\n<h3>You hold the keys</h3>\n<p>The model <em>asks</em>; your code <em>decides</em>. Check every argument as you would check input from a stranger. Separate tools that read from tools that act, and ask a person before anything costly or irreversible.</p>"
+ },
+ {
+  "n": 31,
+  "title": "Agents: models in a loop",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "You can draw the exact steps on paper. What should you build?",
+    "a": [
+     "An agent",
+     "A workflow",
+     "Several agents",
+     "A fine-tuned model"
+    ],
+    "ok": 1,
+    "why": "Freedom you don't need brings only cost and surprises."
+   },
+   {
+    "q": "At 95% per step, how likely are 20 independent steps all to succeed?",
+    "a": [
+     "95%",
+     "75%",
+     "About 36%",
+     "5%"
+    ],
+    "ok": 2,
+    "why": "0.95 to the power of 20 is about 0.36. Checks along the way break the chain of errors."
+   },
+   {
+    "q": "What is the best way to know that an agent finished?",
+    "a": [
+     "Read its last message",
+     "Check the result in the world",
+     "Ask it twice",
+     "Wait"
+    ],
+    "ok": 1,
+    "why": "&quot;I have fixed the bug&quot; is a claim. A passing test is evidence."
+   },
+   {
+    "q": "Agents tend to be strongest where",
+    "a": [
+     "There is no right answer",
+     "Each action gives quick, reliable feedback",
+     "They have every permission",
+     "No one looks at the logs"
+    ],
+    "ok": 1,
+    "why": "Feedback lets them notice and correct mistakes."
+   }
+  ],
+  "res": [
+   [
+    "Building effective agents (Anthropic)",
+    "https://www.anthropic.com/engineering/building-effective-agents"
+   ],
+   [
+    "ReAct (paper)",
+    "https://arxiv.org/abs/2210.03629"
+   ],
+   [
+    "Hugging Face agents course",
+    "https://huggingface.co/learn/agents-course"
+   ]
+  ],
+  "goal": "Decide when an agent is the right choice, and build one that finishes.",
+  "project": {
+   "title": "A research agent with receipts",
+   "done": "You have scores, cost and time for both, and a reasoned choice between them.",
+   "steps": [
+    "Give it a search tool, a read tool and a notes tool, with step and cost limits.",
+    "Require a source for every claim, then check that each source says so.",
+    "Compare it with a fixed search, read, write workflow on ten questions."
+   ],
+   "intro": "Build an agent that answers a question by searching and reading."
+  },
+  "html": "<p>An <strong>agent</strong> is a model that uses tools in a loop, choosing its next step from what just happened, until the goal is reached. You built the engine in the last lesson. The design decision is how much freedom to give it.</p>\n<h3>Workflow or agent?</h3>\n<ul><li><strong>Workflow:</strong> you know the steps. Your code runs them, calling a model where judgement is needed. Predictable, cheap and easy to test.</li><li><strong>Agent:</strong> you can't list the steps in advance, as in fixing a bug or researching a question. Flexible, slower and harder to predict.</li></ul>\n<p>Prefer the workflow whenever you can draw the flowchart. Errors also compound: an agent that is right 95% of the time at each step finishes 20 independent steps correctly only about 36% of the time (0.95²⁰).</p>\n<h3>What makes agents work</h3>\n<ul><li><strong>A clear finish line:</strong> &quot;Done when all tests pass&quot; and not &quot;improve the code&quot;.</li><li><strong>Feedback from reality:</strong> tests, search results, error messages. Agents are strongest where the world tells them that they are wrong.</li><li><strong>Room to recover:</strong> let them see errors and try again.</li><li><strong>Limits:</strong> on steps, money and time, with a graceful way to stop and report.</li><li><strong>A log</strong> of every step. You can't debug what you can't replay.</li></ul>\n<h3>Safety by design</h3>\n<p>Give an agent the smallest set of permissions that does the job. Run code in a sandbox. Put a person in front of steps that spend money, contact people or delete things.</p>\n<h3>Judging an agent</h3>\n<p>Check the <strong>final state</strong>, not only the final message. Agents sometimes report success they did not achieve, so verify: does the file exist, does the test pass? Run each task several times, since results vary.</p>"
+ },
+ {
+  "n": 32,
+  "title": "Connect anything with MCP",
+  "hours": 5,
+  "quiz": [
+   {
+    "q": "What problem does MCP solve?",
+    "a": [
+     "Making models smaller",
+     "Rebuilding the same connection for each assistant and tool",
+     "Training on private data",
+     "Hosting web pages"
+    ],
+    "ok": 1,
+    "why": "One server can serve every compatible client."
+   },
+   {
+    "q": "In MCP, what is a tool?",
+    "a": [
+     "An action the model can call",
+     "A file format",
+     "A kind of model",
+     "A payment method"
+    ],
+    "ok": 0,
+    "why": "Resources are data to read, and prompts are templates for users."
+   },
+   {
+    "q": "Since the July 2026 version, how does a server keep track of something between calls?",
+    "a": [
+     "With a protocol session",
+     "It cannot",
+     "By giving out an explicit ID that comes back as an argument",
+     "With cookies only"
+    ],
+    "ok": 2,
+    "why": "Sessions were removed from the protocol, so state is made visible."
+   },
+   {
+    "q": "What should you check before installing someone's MCP server?",
+    "a": [
+     "Its logo",
+     "Its number of tools",
+     "Who runs it and what data it can read and send",
+     "Its programming language"
+    ],
+    "ok": 2,
+    "why": "It sits between your data and your model."
+   }
+  ],
+  "res": [
+   [
+    "Model Context Protocol",
+    "https://modelcontextprotocol.io/"
+   ],
+   [
+    "MCP: key changes, 28 July 2026",
+    "https://modelcontextprotocol.io/specification/2026-07-28/changelog"
+   ]
+  ],
+  "goal": "Build a small MCP server and judge whether one is safe to use.",
+  "project": {
+   "title": "Give your assistant a new sense",
+   "done": "A friend can install it from your README and use it within ten minutes.",
+   "steps": [
+    "Offer two reading tools and one writing tool, with careful descriptions.",
+    "Connect it to a client and try fifteen natural requests.",
+    "Write a half-page security note: what it can reach, and the worst that could happen."
+   ],
+   "intro": "Write an MCP server for something you own: notes, a budget or a plant-watering log."
+  },
+  "html": "<p>Without a standard, every assistant needs its own custom connection to every tool. The <strong>Model Context Protocol</strong> (MCP) is a shared plug: write one <strong>server</strong> for your system, and any compatible <strong>client</strong> can use it.</p>\n<h3>What a server offers</h3>\n<ul><li><strong>Tools:</strong> actions the model may call.</li><li><strong>Resources:</strong> data the application may read.</li><li><strong>Prompts:</strong> ready-made templates the user may pick.</li></ul>\n<p>A server can run on your own computer, talking over standard input and output, or remotely over HTTP.</p>\n<pre tabindex=\"0\"><code># pip install &quot;mcp[cli]&quot;   (written for version 2 of the Python SDK)\nfrom mcp.server import MCPServer\nmcp = MCPServer(&quot;reading-list&quot;)\nbooks = []\n\n@mcp.tool()\ndef add_book(title: str) -&gt; str:\n    &quot;&quot;&quot;Add a book to the reading list. Use when the user wants to save a title.&quot;&quot;&quot;\n    books.append(title)\n    return f&quot;Saved. The list now has {len(books)} books.&quot;\n\nif __name__ == &quot;__main__&quot;:\n    mcp.run()</code></pre>\n<h3>The protocol is still moving</h3>\n<p>The 28 July 2026 version made MCP <strong>stateless</strong>: it removed sessions and the opening handshake, so each request carries what it needs. A server that must remember something between calls hands out an explicit ID and expects it back. The same version marked the roots, sampling and logging features as deprecated. Many older tutorials show those, or the earlier <code>FastMCP</code> class, so check the date of whatever you copy.</p>\n<h3>Trust</h3>\n<p>Installing a server lets someone else's words into your model's context and someone else's code near your data. Before you connect one, ask who runs it, what it can reach, and whether it can both <em>read private data</em> and <em>send data out</em>. Beware of that pair together (lesson 45).</p>"
+ },
+ {
+  "n": 33,
+  "title": "From script to service",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "Why stream the answer?",
+    "a": [
+     "It costs less",
+     "People see progress immediately, although the total time is similar",
+     "It improves accuracy",
+     "It avoids logging"
+    ],
+    "ok": 1,
+    "why": "The time to the first word is what people feel."
+   },
+   {
+    "q": "Your AI endpoint is public with no login. What is the biggest immediate risk?",
+    "a": [
+     "Slow pages",
+     "Strangers running up your bill",
+     "Poor grammar",
+     "Old documentation"
+    ],
+    "ok": 1,
+    "why": "Bots find open endpoints quickly."
+   },
+   {
+    "q": "Uptime is 100%, but users are unhappy. Why might monitoring miss it?",
+    "a": [
+     "Users are wrong",
+     "Wrong answers still return a success status",
+     "The server is off",
+     "Logs are too long"
+    ],
+    "ok": 1,
+    "why": "Quality has to be measured separately from availability."
+   },
+   {
+    "q": "What makes a rollback possible?",
+    "a": [
+     "A bigger server",
+     "Versioned releases, prompts included",
+     "More tests only",
+     "Deleting old versions"
+    ],
+    "ok": 1,
+    "why": "If you can't name the last good version, you can't return to it."
+   }
+  ],
+  "res": [
+   [
+    "FastAPI tutorial",
+    "https://fastapi.tiangolo.com/tutorial/"
+   ]
+  ],
+  "goal": "Put your AI behind a web API that others can rely on.",
+  "project": {
+   "title": "Open to five people",
+   "done": "You fixed the three biggest problems the logs revealed, and wrote them up.",
+   "steps": [
+    "Add login or access keys, rate limits, a spending cap and a health check.",
+    "Stream answers, with a simple page that has thumbs up and down.",
+    "Invite five people for three days, then read every log."
+   ],
+   "intro": "Deploy your document assistant."
+  },
+  "html": "<p>A script helps you. A <strong>service</strong> helps everyone, and has to survive them.</p>\n<pre tabindex=\"0\"><code># pip install &quot;fastapi[standard]&quot;   then: fastapi dev main.py\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass Question(BaseModel):\n    text: str = Field(min_length=3, max_length=2000)\n\n@app.get(&quot;/health&quot;)\ndef health():\n    return {&quot;ok&quot;: True}\n\n@app.post(&quot;/answer&quot;)\ndef post_answer(q: Question):\n    try:\n        return {&quot;answer&quot;: answer(q.text)}     # from lesson 27\n    except TimeoutError:\n        raise HTTPException(503, &quot;Busy, please try again shortly&quot;)</code></pre>\n<p>FastAPI checks the input, rejects bad requests and writes interactive documentation at <code>/docs</code> for you.</p>\n<h3>AI services differ from ordinary ones</h3>\n<ul><li><strong>They are slow.</strong> Stream the answer as it is written, so that people see progress at once.</li><li><strong>Each call costs money.</strong> Require a login, limit requests per user and set a daily cap. An open endpoint is an open wallet.</li><li><strong>They fail in soft ways.</strong> A wrong answer still returns status 200. You need the quality checks from lesson 29, not only uptime.</li></ul>\n<h3>Log enough to learn</h3>\n<p>Record the input, the sources, the version of the prompt, the model, the output, the time and the cost. Give each request an ID. Remove personal data, and delete logs on a schedule that you have written down.</p>\n<h3>Ship it</h3>\n<p>Put it in a <strong>container</strong> so that it runs the same everywhere. Keep secrets in the host's settings. Release to a few people first, and make sure you can go back to the previous version in a minute.</p>"
+ },
+ {
+  "n": 34,
+  "title": "Images, sound and documents",
+  "hours": 6,
+  "quiz": [
+   {
+    "q": "How does a transformer take in an image?",
+    "a": [
+     "It writes a caption first, always",
+     "The image is cut into patches that become vectors",
+     "Pixel by pixel in words",
+     "It cannot"
+    ],
+    "ok": 1,
+    "why": "Patches play the role that tokens play in text."
+   },
+   {
+    "q": "What is a cheap, reliable check on an extracted invoice?",
+    "a": [
+     "Ask the model if it is sure",
+     "Check that the lines add up to the total",
+     "Use a bigger image",
+     "Translate it"
+    ],
+    "ok": 1,
+    "why": "Arithmetic catches many misreads at no cost."
+   },
+   {
+    "q": "A speech system scores 4% word error on a benchmark. For your noisy factory, that means",
+    "a": [
+     "It will make 4% errors",
+     "It will be perfect",
+     "Little, until you test it on your own recordings",
+     "It cannot be used"
+    ],
+    "ok": 2,
+    "why": "Benchmarks reflect their own conditions, not yours."
+   },
+   {
+    "q": "What does a diffusion model learn?",
+    "a": [
+     "To copy images",
+     "To sort images",
+     "To remove noise step by step",
+     "To compress files"
+    ],
+    "ok": 2,
+    "why": "Generation begins with noise and is guided by the prompt."
+   }
+  ],
+  "res": [
+   [
+    "CLIP (paper)",
+    "https://arxiv.org/abs/2103.00020"
+   ],
+   [
+    "Hugging Face computer vision course",
+    "https://huggingface.co/learn/computer-vision-course"
+   ]
+  ],
+  "goal": "Combine text with pictures, audio and scanned pages.",
+  "project": {
+   "title": "The paperwork reader",
+   "done": "You know how many errors reach the final table, and what share needs a person.",
+   "steps": [
+    "Collect 40 images, including crumpled and tilted ones, with correct answers.",
+    "Extract fields to a schema, and add at least three arithmetic or format checks.",
+    "Send anything that fails a check to a review list, and measure errors before and after."
+   ],
+   "intro": "Turn photographed receipts or forms into a checked table."
+  },
+  "html": "<p><strong>Multimodal</strong> models take in more than text. A photo becomes tokens too: the image is cut into patches, each patch becomes a vector, and the model attends to patches and words together.</p>\n<h3>Linking pictures and words</h3>\n<p><strong>CLIP</strong> was trained on hundreds of millions of image and caption pairs until matching ones landed close together. That gives you image search by description and labelling without training examples.</p>\n<h3>Documents</h3>\n<p>Classic OCR reads letters but loses the layout. Vision-capable models can read a form, table or chart as a whole. For anything that matters, ask for structured output (lesson 25), and verify the figures: do the lines add up to the total? A sum is a free, reliable check.</p>\n<h3>Speech</h3>\n<p>A speech system usually has three parts: <strong>recognition</strong> to text, a model that thinks, and <strong>synthesis</strong> back to voice. Some newer models take audio in directly, which keeps tone and hesitation. Recognition is measured by <strong>word error rate</strong>. Test it on your own accents, noise and special words, since a headline score from clean recordings says little about a busy kitchen.</p>\n<h3>Making images</h3>\n<p><strong>Diffusion models</strong> learn to remove noise. Start from pure noise, remove a little at a time while a prompt guides the way, and a picture appears.</p>\n<h3>Use with care</h3>\n<ul><li>Get consent before you copy a voice or a face.</li><li>Label synthetic media. From August 2026, EU rules require this in many cases (lesson 46).</li><li>Models misread small text, count badly in crowded scenes and can be confident about a blurred figure. Send doubtful cases to a person.</li></ul>"
+ },
+ {
+  "n": 35,
+  "title": "Cheaper and faster",
+  "hours": 5,
+  "quiz": [
+   {
+    "q": "Which prompt order gives the best cache use?",
+    "a": [
+     "Question, instructions, documents",
+     "Today's date, then everything else",
+     "Instructions, documents, then the question",
+     "Random"
+    ],
+    "ok": 2,
+    "why": "Caching works on an identical beginning, so put what changes last."
+   },
+   {
+    "q": "Which saves money with no loss of quality?",
+    "a": [
+     "A smaller model",
+     "Batching work that isn't urgent",
+     "Lower reasoning effort",
+     "Removing the examples"
+    ],
+    "ok": 1,
+    "why": "The others may be fine too, but only your eval can say."
+   },
+   {
+    "q": "A model costs a third as much but fails half the time, and each failure takes staff time. You should",
+    "a": [
+     "Always use it",
+     "Never use it",
+     "Compare the full cost of a finished task",
+     "Compare token prices only"
+    ],
+    "ok": 2,
+    "why": "Retries and people are part of the price."
+   },
+   {
+    "q": "Why look at the slowest 5% of requests?",
+    "a": [
+     "They are the cheapest",
+     "Averages hide the waits that frustrate people",
+     "They are errors",
+     "They use no tokens"
+    ],
+    "ok": 1,
+    "why": "An average of two seconds can hide twenty-second waits."
+   }
+  ],
+  "res": [
+   [
+    "Claude docs: prompt caching",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+   ]
+  ],
+  "goal": "Cut cost and waiting time without losing quality.",
+  "project": {
+   "title": "Halve the bill",
+   "done": "A before-and-after table shows at least 50% lower cost with the eval score within its margin.",
+   "steps": [
+    "Break down tokens, cost and time for 100 requests.",
+    "Apply two free wins, then one trade-off.",
+    "Run your lesson 29 eval after each change, and undo whatever lowers quality."
+   ],
+   "intro": "Make your lesson 33 service cheaper."
+  },
+  "html": "<p>Measure first. For each kind of request, record input tokens, output tokens, time to first word and total time. The bill is usually hiding in one or two places.</p>\n<h3>Free wins</h3>\n<ul><li><strong>Prompt caching.</strong> If many calls begin with the same long text, providers can reuse the work at a large discount. Put what never changes first and what varies last. A date at the top of the prompt ruins it.</li><li><strong>Send less.</strong> Trim old tool results, duplicate passages and unused instructions.</li><li><strong>Ask for less.</strong> Output is the costly part, so request the fields you need, not an essay.</li><li><strong>Batch</strong> work that can wait. Several providers charge about half price for it.</li><li><strong>Run independent calls in parallel.</strong></li></ul>\n<h3>Trade-offs, to be checked with your eval</h3>\n<ul><li><strong>A smaller model</strong> for easy steps.</li><li><strong>Routing:</strong> a quick classifier sends hard cases to a stronger model.</li><li><strong>Less reasoning effort,</strong> where the model lets you set it.</li></ul>\n<h3>Count per finished task</h3>\n<pre tabindex=\"0\"><code>def per_success(cost_per_try, success_rate):\n    return cost_per_try / success_rate\nprint(per_success(0.002, 0.50))   # small model: 0.004\nprint(per_success(0.006, 0.95))   # larger model: 0.0063</code></pre>\n<p>Here the small model still wins, unless each failure also costs a person five minutes. Include that, and the answer flips. Always price the <em>whole</em> task.</p>\n<h3>Speed that people feel</h3>\n<p>Stream the output, show what is happening, and do slow work before it is asked for. Watch the slowest 5% of requests as well as the average. That is what people remember.</p>"
+ },
+ {
+  "n": 36,
+  "title": "Checkpoint: ship an AI product",
+  "hours": 12,
+  "quiz": [
+   {
+    "q": "Which is the best first product idea?",
+    "a": [
+     "An assistant for everything",
+     "Automatic medical diagnosis",
+     "Drafting replies to the ten commonest support questions, for staff to edit",
+     "A new foundation model"
+    ],
+    "ok": 2,
+    "why": "It is narrow, frequent and easy to check, with a person in charge."
+   },
+   {
+    "q": "What does &quot;design for being wrong&quot; mean?",
+    "a": [
+     "Accept poor quality",
+     "Make errors easy to see and cheap to undo",
+     "Hide errors",
+     "Add a disclaimer and stop there"
+    ],
+    "ok": 1,
+    "why": "Sources, editing and undo turn mistakes into small bumps."
+   },
+   {
+    "q": "Which measure best shows value?",
+    "a": [
+     "Messages sent",
+     "Tokens used",
+     "Tasks finished without extra help",
+     "Time spent in the app"
+    ],
+    "ok": 2,
+    "why": "Activity can rise because a product is confusing."
+   },
+   {
+    "q": "When should you write the eval?",
+    "a": [
+     "After launch",
+     "With the first crude version",
+     "When you have a thousand users",
+     "Never, for small products"
+    ],
+    "ok": 1,
+    "why": "It guides every later choice."
+   }
+  ],
+  "res": [
+   [
+    "People + AI Guidebook (Google)",
+    "https://pair.withgoogle.com/guidebook/"
+   ],
+   [
+    "Full Stack Deep Learning",
+    "https://fullstackdeeplearning.com/"
+   ]
+  ],
+  "goal": "Deliver a working AI product to real users and prove that it helps.",
+  "project": {
+   "title": "Intermediate checkpoint project",
+   "done": "Ten people used it, you have your value measure, and the case study is public.",
+   "steps": [
+    "Write one page: the user, the job, the measure and what is out of scope.",
+    "Build, evaluate and release, following the plan above.",
+    "Publish a case study with the eval results, the cost per task, three failures and what you changed."
+   ],
+   "intro": "Ship your product to at least ten real users."
+  },
+  "html": "<p>This is the difference between knowing about AI and being an AI engineer: something people use, with evidence that it works.</p>\n<h3>Choose a small, sharp problem</h3>\n<p>The best first products do one job for one kind of person. Good signs: people do the task every week, dislike it, and can tell a good result from a bad one at a glance. Bad signs: errors are dangerous, or no one can say what &quot;correct&quot; means.</p>\n<h3>Design for being wrong</h3>\n<p>Your product <em>will</em> make mistakes, so make them cheap.</p>\n<ul><li>Show sources, so people can check.</li><li>Let people edit before anything is sent or saved.</li><li>Say when it is unsure, and offer a way to reach a person.</li><li>Make undo easy.</li></ul>\n<h3>The one-week plan</h3>\n<ol><li><strong>Day 1:</strong> watch someone do the task today. Collect thirty real examples.</li><li><strong>Days 2 and 3:</strong> build the crudest version that works from end to end, plus an eval from your thirty examples.</li><li><strong>Day 4:</strong> read failures, fix the largest group, repeat.</li><li><strong>Day 5:</strong> add limits, logging, login and rollback.</li><li><strong>Days 6 and 7:</strong> release to ten people, watch and write it up.</li></ol>\n<p>A week is only enough for something small. If it doesn't fit, cut the product, not the eval.</p>\n<h3>One number that matters</h3>\n<p>Choose a measure of real value, such as minutes saved or tasks finished without help. The number of chats says little, since people also chat a lot when a product is failing them.</p>"
+ },
+ {
+  "n": 37,
+  "title": "Build a tiny GPT",
+  "hours": 10,
+  "quiz": [
+   {
+    "q": "Your vocabulary has 65 characters. What loss do you expect before training?",
+    "a": [
+     "0",
+     "1",
+     "About 4.17",
+     "65"
+    ],
+    "ok": 2,
+    "why": "An even guess gives -ln(1/65) = ln(65), which is about 4.17."
+   },
+   {
+    "q": "What is the target for each position?",
+    "a": [
+     "The same token",
+     "The next token",
+     "The previous token",
+     "A label from a person"
+    ],
+    "ok": 1,
+    "why": "The text supplies its own answers, so no labelling is needed."
+   },
+   {
+    "q": "What does <code>x = x + self.out(...)</code> implement?",
+    "a": [
+     "Dropout",
+     "Normalisation",
+     "A residual connection",
+     "Tokenising"
+    ],
+    "ok": 2,
+    "why": "The block adds to its input instead of replacing it."
+   },
+   {
+    "q": "Why is <code>is_causal=True</code> needed?",
+    "a": [
+     "It is faster on a GPU",
+     "So positions can't look at the tokens they must predict",
+     "To set the context length",
+     "To allow batches"
+    ],
+    "ok": 1,
+    "why": "Without it, training loss would look wonderful and generation would be useless."
+   }
+  ],
+  "res": [
+   [
+    "Neural Networks: Zero to Hero (Karpathy)",
+    "https://karpathy.ai/zero-to-hero.html"
+   ],
+   [
+    "nanoGPT",
+    "https://github.com/karpathy/nanoGPT"
+   ]
+  ],
+  "goal": "Write and train a small language model, one piece at a time.",
+  "project": {
+   "title": "Your own small author",
+   "done": "Your model writes in the style of its book, and you can explain each line of the code.",
+   "steps": [
+    "Complete the training loop, and check the starting loss.",
+    "Save samples every few hundred steps, and make a page showing the progress.",
+    "Halve and double one setting (width, layers or context) and compare the validation loss."
+   ],
+   "intro": "Train a character-level model on a public-domain book."
+  },
+  "html": "<p>You have used transformers from the outside. Now build one. At this size it trains on a laptop or a free GPU, and every idea in it appears in the largest models too.</p>\n<pre tabindex=\"0\"><code>import torch\nfrom torch import nn\nimport torch.nn.functional as F\n\nclass Block(nn.Module):\n    def __init__(self, d, heads):\n        super().__init__()\n        self.heads = heads\n        self.n1, self.n2 = nn.LayerNorm(d), nn.LayerNorm(d)\n        self.qkv, self.out = nn.Linear(d, 3 * d), nn.Linear(d, d)\n        self.ff = nn.Sequential(nn.Linear(d, 4*d), nn.GELU(), nn.Linear(4*d, d))\n\n    def forward(self, x):\n        B, T, C = x.shape\n        q, k, v = self.qkv(self.n1(x)).chunk(3, dim=-1)\n        split = lambda t: t.view(B, T, self.heads, C // self.heads).transpose(1, 2)\n        a = F.scaled_dot_product_attention(split(q), split(k), split(v),\n                                           is_causal=True)\n        x = x + self.out(a.transpose(1, 2).reshape(B, T, C))\n        return x + self.ff(self.n2(x))\n\nclass TinyGPT(nn.Module):\n    def __init__(self, vocab, d=128, heads=4, layers=4, ctx=128):\n        super().__init__()\n        self.tok, self.pos = nn.Embedding(vocab, d), nn.Embedding(ctx, d)\n        self.blocks = nn.Sequential(*[Block(d, heads) for _ in range(layers)])\n        self.norm, self.head = nn.LayerNorm(d), nn.Linear(d, vocab)\n\n    def forward(self, ids):                       # (B, T) -&gt; (B, T, vocab)\n        x = self.tok(ids) + self.pos(torch.arange(ids.shape[1], device=ids.device))\n        return self.head(self.norm(self.blocks(x)))</code></pre>\n<h3>Training</h3>\n<p>The target is the input shifted by one: from tokens 1 to 128, predict 2 to 129. Every position is a training example, all in one pass.</p>\n<h3>A check worth knowing</h3>\n<p>Before any training, the loss should be close to <code>ln(vocab)</code>: about 4.17 for 65 characters, since the model is guessing evenly. If it starts far from that, look for a bug in your set-up.</p>\n<h3>What to watch</h3>\n<p>Samples move from noise, to letter patterns, to words, to something like sentences. The form arrives long before the meaning.</p>"
+ },
+ {
+  "n": 38,
+  "title": "Fine-tuning with LoRA",
+  "hours": 7,
+  "quiz": [
+   {
+    "q": "What is a good reason to fine-tune?",
+    "a": [
+     "The model lacks yesterday's news",
+     "You need one consistent format at high volume and low cost",
+     "You have no eval",
+     "You have five examples"
+    ],
+    "ok": 1,
+    "why": "Fresh facts belong in retrieval. Steady behaviour suits fine-tuning."
+   },
+   {
+    "q": "What does LoRA train?",
+    "a": [
+     "All the weights",
+     "Only the tokeniser",
+     "A pair of thin matrices beside frozen weights",
+     "The prompt"
+    ],
+    "ok": 2,
+    "why": "That is why it needs so little memory and storage."
+   },
+   {
+    "q": "For a 4096 × 4096 matrix and rank 16, LoRA trains about",
+    "a": [
+     "50% of the numbers",
+     "10%",
+     "0.8%",
+     "0.0001%"
+    ],
+    "ok": 2,
+    "why": "2 × 4096 × 16 = 131,072 against roughly 16.8 million."
+   },
+   {
+    "q": "Your tuned model gives odd, rambling replies at once. What do you check first?",
+    "a": [
+     "The GPU temperature",
+     "The chat template used in training and in use",
+     "The number of users",
+     "The licence"
+    ],
+    "ok": 1,
+    "why": "If the format differs, the model does not recognise the conversation."
+   }
+  ],
+  "res": [
+   [
+    "LoRA (paper)",
+    "https://arxiv.org/abs/2106.09685"
+   ],
+   [
+    "PEFT documentation (Hugging Face)",
+    "https://huggingface.co/docs/peft"
+   ]
+  ],
+  "goal": "Decide when to fine-tune, and do it on a modest GPU.",
+  "project": {
+   "title": "Teach a small model one job",
+   "done": "A table shows whether tuning was worth it, including your own time.",
+   "steps": [
+    "Build 300 to 1,000 clean examples, with a separate test set.",
+    "Train a LoRA adapter, and stop using the validation loss.",
+    "Compare base, tuned and large-model-with-prompt on accuracy, cost and speed."
+   ],
+   "intro": "Fine-tune a small open model on the extraction task from lesson 25."
+  },
+  "html": "<p><strong>Fine-tuning</strong> continues training on your own examples. It changes how a model <em>behaves</em>: tone, format, a narrow skill, or getting a small model to match a large one on a single task.</p>\n<h3>Try these first</h3>\n<ol><li>A better prompt with examples</li><li>Retrieval, if knowledge is what's missing</li><li>A stronger model</li></ol>\n<p>Fine-tune when these fall short, or when they work but cost too much. You will need an eval, or you won't know whether it helped.</p>\n<h3>LoRA</h3>\n<p>Updating billions of weights takes a great deal of memory. <strong>LoRA</strong> freezes them and learns a small correction beside each chosen matrix, written as the product of two thin matrices.</p>\n<pre tabindex=\"0\"><code>d, r = 4096, 16\nfull = d * d\nlora = 2 * d * r\nprint(f&quot;{full:,} vs {lora:,}: {lora / full:.2%}&quot;)   # 0.78%</code></pre>\n<p>The result is a file of megabytes, not gigabytes, and you can swap many adapters on one base model. <strong>QLoRA</strong> also stores the frozen weights in 4 bits, so a mid-sized model fits on a single consumer GPU.</p>\n<h3>Data decides</h3>\n<p>Several hundred excellent examples beat many thousands of careless ones. Make them look <em>exactly</em> like real use, including the model's own chat template. A wrong template is the commonest silent failure.</p>\n<h3>What goes wrong</h3>\n<ul><li><strong>Forgetting:</strong> other abilities fade. Test general skills as well.</li><li><strong>Overfitting:</strong> after a few passes it repeats training phrases. Watch the validation loss.</li><li><strong>Learning to bluff:</strong> train it on facts it does not know, and you teach it to state things without grounds.</li><li><strong>Lost safeguards:</strong> even harmless fine-tuning can weaken safety behaviour. Check again afterwards.</li></ul>"
+ },
+ {
+  "n": 39,
+  "title": "Data is the model",
+  "hours": 6,
+  "quiz": [
+   {
+    "q": "Two experts agree on 80% of labels. What do you do first?",
+    "a": [
+     "Train a bigger model",
+     "Clarify the labelling guidelines",
+     "Average the labels",
+     "Remove one expert"
+    ],
+    "ok": 1,
+    "why": "Disagreement often means that the task is not well defined."
+   },
+   {
+    "q": "What is contamination?",
+    "a": [
+     "Spelling mistakes",
+     "Test items that appear in the training data",
+     "Too many classes",
+     "Old data"
+    ],
+    "ok": 1,
+    "why": "The model then remembers answers, and the score measures nothing."
+   },
+   {
+    "q": "What is the biggest risk of prompting for synthetic examples the same way each time?",
+    "a": [
+     "Cost",
+     "Too little variety",
+     "Wrong file format",
+     "Slow output"
+    ],
+    "ok": 1,
+    "why": "Vary the topic, tone and difficulty deliberately."
+   },
+   {
+    "q": "You find a perfect data set with no licence. You should",
+    "a": [
+     "Use it, since it is public",
+     "Use half of it",
+     "Assume you may not use it until you find out",
+     "Rename it"
+    ],
+    "ok": 2,
+    "why": "Being visible is not the same as being free to use."
+   }
+  ],
+  "res": [
+   [
+    "Datasheets for Datasets (paper)",
+    "https://arxiv.org/abs/1803.09010"
+   ],
+   [
+    "Hugging Face Datasets documentation",
+    "https://huggingface.co/docs/datasets"
+   ]
+  ],
+  "goal": "Build, clean and extend a training set you would defend in public.",
+  "project": {
+   "title": "A data set with a passport",
+   "done": "Someone else could decide, from your datasheet alone, whether it suits them.",
+   "steps": [
+    "Collect or write 300 items and generate 700 more, with forced variety and automatic checks.",
+    "Have two people label 100, and report how often they agree.",
+    "Publish it with a datasheet and a clear licence."
+   ],
+   "intro": "Create and publish a small data set for a task you know well."
+  },
+  "html": "<p>Architectures are shared openly, and most teams have similar ones. <strong>Data</strong> is where the difference lies.</p>\n<h3>Quality before quantity</h3>\n<ul><li><strong>Remove duplicates,</strong> including near-duplicates. They waste training and cause memorising.</li><li><strong>Check for contamination:</strong> test questions hiding in the training data. It makes scores meaningless.</li><li><strong>Balance</strong> the rare cases you care about.</li><li><strong>Read it.</strong> Two hundred random rows will tell you more than any dashboard.</li></ul>\n<h3>Labels</h3>\n<p>Write guidelines with examples of borderline cases. Have two people label the same hundred items and measure how often they agree. If experts disagree 20% of the time, no model will reach 95%, and the <em>task</em> needs a clearer definition.</p>\n<h3>Synthetic data</h3>\n<p>A strong model can generate training examples for a small one, which is called <strong>distillation</strong>. It works well under three conditions.</p>\n<ol><li><strong>Variety is forced.</strong> Vary the topic, tone, length and difficulty on purpose. Asking a hundred times for &quot;an example&quot; returns a hundred cousins.</li><li><strong>It is checked.</strong> Run the code, verify the sums, reject weak items. A filter that discards half is normal.</li><li><strong>It is mixed with real data.</strong> Models trained repeatedly on their own output lose diversity and drift.</li></ol>\n<p>Read the provider's terms first. Several forbid using their output to train competing models.</p>\n<h3>Rights and people</h3>\n<p>Know where every item came from and what its licence allows. &quot;It was on the internet&quot; is not a licence. Remove personal details you don't need. Record all this in a <strong>datasheet</strong>: why the data exists, how it was collected, what is missing and what it should not be used for.</p>"
+ }
+]
