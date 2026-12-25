@@ -46,5 +46,4 @@ The Claude page can't reach other services, so a second copy of the site runs on
     python3 -m http.server 8000 --directory dist
 
 - `web/config.js`: the project's address and publishable key. Both may be public.
-- `web/connection.html`: a page that reads one test table.
 - `supabase/migrations/`: every change to the database, in order. Nothing reaches the hosted project without the owner's go-ahead.
