@@ -1,0 +1,1533 @@
+{
+ "title": "AI for hardware design",
+ "intro": "Where AI helps with signal and power integrity, layout, thermal design, x86 platforms, validation and edge devices, how far to trust it, and real projects to try it on.",
+ "checked": "2026-12-25",
+ "short": "<p><strong>AI is good at drafts and at guessing what to try next. It is poor at knowing when it is wrong.</strong> So the areas where it helps most today are the ones where a machine can check the answer: a simulator, a compiler, a rule check, or a quote you can find on the page.</p>\n<p>That gives you one working pattern for the whole field. AI proposes, a tool that isn't AI checks, and an engineer decides. Every project in this chapter follows it.</p>",
+ "start": "<ol><li><strong>Datasheets and reviews.</strong> Let AI read, and make it quote. You risk little, you save time on the first day, and the checks are simple. Begin with <a href=\"#hw-datasheet-check\">project 4</a>.</li><li><strong>Logs, test plans and scripts.</strong> Boot logs, error registers, bring-up scripts and small tools. Mistakes show quickly, if you test the test. Begin with <a href=\"#hw-pc-boot\">project 13</a> or <a href=\"#hw-reboot-proof\">project 14</a>.</li><li><strong>Searches around a simulator you already trust.</strong> Let a model choose what to try next. Begin with <a href=\"#hw-decoupling-search\">project 6</a> for power, or <a href=\"#hw-eye-channel\">project 5</a> for fast links.</li></ol>\n<p>Leave whole boards, whole chips and anything about safety until your checks are strong. A draft that looks finished is the most expensive kind of mistake.</p>",
+ "rules": "<ul><li><strong>Keep a simple rival.</strong> Compare with a formula, a random search or the old way. In project 2 the textbook formula wins, and we show it.</li><li><strong>Plant mistakes on purpose.</strong> A check that has never caught an error has not been tested.</li><li><strong>Ask who may see the design.</strong> Customer drawings, foundry design kits and files under export control often may not leave your company. Read the contract and ask before you paste anything into an online service. A model on your own computer is one way round it.</li><li><strong>Never let the same AI write the design and be its only judge.</strong> It repeats its own misunderstanding.</li><li><strong>Write down what was checked, with which tool version.</strong> You will need it when the board comes back.</li></ul>",
+ "quiz": [
+  {
+   "q": "An AI writes both a serial port and its testbench, and every test passes. What do you know?",
+   "a": [
+    "The serial port is correct",
+    "The two agree with each other, which may include a shared misunderstanding",
+    "The testbench covers every case",
+    "The AI has seen this design before"
+   ],
+   "ok": 1,
+   "why": "Both came from one reading of the specification. Write the reference yourself, and plant bugs to see whether the test catches them."
+  },
+  {
+   "q": "Your search finds a filter with 0.016 dB error. Boards with real parts land within about 0.3 dB whichever good design you pick. What next?",
+   "a": [
+    "Run the search for longer",
+    "Use a larger model",
+    "Improve the parts or change the circuit, because tolerance now decides the result",
+    "Report 0.016 dB as the performance"
+   ],
+   "ok": 2,
+   "why": "Once the spread of the parts is larger than the difference between designs, more searching buys nothing."
+  },
+  {
+   "q": "A company says that its AI cut layout from 428 hours to 38.5. What do you ask first?",
+   "a": [
+    "Which programming language it uses",
+    "How large the company is",
+    "Where the 428 hours came from",
+    "Whether the boards were green"
+   ],
+   "ok": 2,
+   "why": "In that case the baseline was a quoted price for manual work, and the company measured itself. It may still be true, but it is not a controlled test."
+  },
+  {
+   "q": "Firmware from an AI compiles without a warning. What does the evidence say?",
+   "a": [
+    "It will work on the board",
+    "It still needs to run on a simulated or real chip, because about a fifth of the firmware that compiled in one benchmark failed when it ran",
+    "It is safe if the AI explains it well",
+    "Compiling proves the register addresses"
+   ],
+   "ok": 1,
+   "why": "In the EmbedGym benchmark, 99.7% of the firmware compiled, and 19.9% of what compiled failed when it ran."
+  },
+  {
+   "q": "A heat model trained on your simulator answers in a millisecond and matches it to within 1 K on average. What can you still not claim?",
+   "a": [
+    "That it is quick enough to explore many layouts",
+    "That it learned from the simulator's results",
+    "That the real board will be within 1 K",
+    "That the average error is small"
+   ],
+   "ok": 2,
+   "why": "The model copies the simulator, including everything the simulator leaves out. Only a measurement tests both."
+  }
+ ],
+ "fields": [
+  "Signal integrity",
+  "Power integrity",
+  "PCB layout",
+  "Thermal",
+  "x86 platform",
+  "Hardware validation",
+  "Edge design",
+  "Circuits and parts",
+  "Chips and FPGAs",
+  "Mechanical and production"
+ ],
+ "areas": [
+  {
+   "id": "signal",
+   "field": "Signal integrity",
+   "title": "Predict and tune fast links",
+   "what": "Replace slow field or eye-diagram simulations with a fast model while you explore, and suggest equaliser settings.",
+   "trust": "Try with care",
+   "proof": "One 2026 study learned a link with 44 parameters and then answered thousands of times faster than simulation. First it needed 120,000 simulations, which took 53 hours. In a second study by the same group, a trained model set nine equaliser values in 0.6 milliseconds. The best slow searches found about 10% more improvement.",
+   "check": "Simulate the final choice in full. Never use the model outside the ranges it was trained on.",
+   "by": "Withöft and others, two studies, 2026",
+   "src": [
+    "https://arxiv.org/abs/2605.18170",
+    "https://arxiv.org/abs/2606.07463"
+   ]
+  },
+  {
+   "id": "power",
+   "field": "Power integrity",
+   "title": "Shape the power network",
+   "what": "Suggest decoupling capacitors, copper and regulator settings for a target impedance.",
+   "trust": "Try with care",
+   "proof": "Look for a fair rival. In a 2026 study on chip power grids, a learning agent cut the metal area by 47% and was 26 times faster than simulated annealing. But annealing's grids were about 15% smaller still. The study is about chips. We found less public evidence for whole boards.",
+   "check": "Compute the impedance over the whole band, with aged capacitors and real mounting. Then measure a load step.",
+   "by": "Hayes and others, October 2026",
+   "src": [
+    "https://arxiv.org/abs/2610.06148"
+   ]
+  },
+  {
+   "id": "layout",
+   "field": "PCB layout",
+   "title": "Place and route boards",
+   "what": "Try many placements and routes in parallel, rank them, and look for broken return paths.",
+   "trust": "Try with care",
+   "proof": "PrimePCB, a benchmark from December 2026, asks AI agents to place and route real open-hardware boards. 17.2% of the tries passed every check. Of the boards that passed the manufacturing rules, 44.1% still failed on electrical or mechanical grounds, most often because a route cut the ground return path. A company, Quilter, reports 38.5 hours of cleanup for two boards with 843 parts, against 428 hours quoted for manual work.",
+   "check": "Rule check, return paths, power planes and assembly. Look at the critical nets yourself.",
+   "by": "PrimePCB, 2026, and Quilter, Project Speedrun",
+   "src": [
+    "https://arxiv.org/abs/2612.31262",
+    "https://www.quilter.ai/project-speedrun"
+   ]
+  },
+  {
+   "id": "physics",
+   "field": "Thermal",
+   "title": "Predict heat and airflow",
+   "what": "Train a fast model on a set of simulations or measurements, then explore with it.",
+   "trust": "Try with care",
+   "proof": "A model is good close to what it learned from. In OpenTherm, a 2026 benchmark for chip packages, the best average error grew 13.7 times on a kind of package that the model had not seen. Ten solved examples of the new package cut the error by 76 to 93%. Be careful with claims of huge speed too: a 2024 review of learned models for fluid equations found that 79% of the articles that claimed to win had used a weak rival.",
+   "check": "First check the simulator against a hand calculation. Then simulate the final design in full.",
+   "by": "OpenTherm, 2026, and McGreivy and Hakim, 2024",
+   "src": [
+    "https://arxiv.org/abs/2608.23977",
+    "https://arxiv.org/abs/2407.07218"
+   ]
+  },
+  {
+   "id": "platform",
+   "field": "x86 platform",
+   "title": "Bring up and support x86 platforms",
+   "what": "Read firmware logs and error registers, review firmware code, and predict failing memory.",
+   "trust": "Try with care",
+   "proof": "In a 2024 study of memory in large data centres, the best models reached an F1 score of 0.64 on one Intel server platform and 0.50 on a newer one, on a scale from 0 to 1. A 2026 study searched the open UEFI firmware code for four known kinds of security fault. It found every known case, but in the C code only 2 to 16% of its warnings were real.",
+   "check": "Decode by the manual and test the decoder. Move the suspect part and see whether the fault follows it.",
+   "by": "Yu and others, 2024, and Mastora and Sullivan, 2026",
+   "src": [
+    "https://arxiv.org/abs/2406.05354",
+    "https://arxiv.org/abs/2609.01769"
+   ]
+  },
+  {
+   "id": "bench",
+   "field": "Hardware validation",
+   "title": "Automate the test bench",
+   "what": "Drive instruments, map margins, and suggest the next measurement.",
+   "trust": "Mostly research",
+   "proof": "On four radio tasks, LoopHIL gave eleven models tools to drive and measure a real bench. They completed 82%, against 55% without those tools. Some models claimed success that the bench did not show.",
+   "check": "Put current, voltage and power limits in the script, not in the prompt.",
+   "by": "LoopHIL, October 2026",
+   "src": [
+    "https://arxiv.org/abs/2610.24231"
+   ]
+  },
+  {
+   "id": "logs",
+   "field": "Hardware validation",
+   "title": "Plan tests and read failures",
+   "what": "Turn a specification into tests, sort logs into a few faults, and judge whether a fix is proven.",
+   "trust": "Try with care",
+   "proof": "What you feed the model matters. In a 2026 test on 220 runs of two graphics processors, no method scored above 0.667 (F1, from 0 to 1) on logs that had been cleaned into templates. One language model reached 0.983 on the raw logs, at about nine times the cost for a run.",
+   "check": "Ask for the exact line that proves each claim, and find it yourself. Fix the number of test runs before you start.",
+   "by": "GF-Bench, October 2026",
+   "src": [
+    "https://arxiv.org/abs/2610.14009"
+   ]
+  },
+  {
+   "id": "edge",
+   "field": "Edge design",
+   "title": "Fit computing into a small, hot box",
+   "what": "Predict speed, power and temperature for many settings from a few measurements.",
+   "trust": "Use it now",
+   "proof": "Measure on the real device. One 2025 study of Jetson modules with thousands of power modes found that the maker's fastest mode was not the most efficient, and saved up to 15% of the energy with other settings. In 2026, a test of ten very small devices found that, on chips with an accelerator, speed followed memory traffic and not the number of calculations.",
+   "check": "Run the final setting in the closed box at the highest air temperature until nothing changes.",
+   "by": "Pagoda, 2025, and a ten-device benchmark, 2026",
+   "src": [
+    "https://arxiv.org/abs/2509.20189",
+    "https://arxiv.org/abs/2611.03392"
+   ]
+  },
+  {
+   "id": "firmware",
+   "field": "Edge design",
+   "title": "Write drivers and firmware",
+   "what": "Draft start-up code, peripheral drivers and tests from a datasheet.",
+   "trust": "Use it now",
+   "proof": "In EmbedGym, a benchmark of 598 tasks, 99.7% of the firmware compiled when agents could only see the compiler, and 19.9% of that failed when it ran. A virtual board to test on raised the pass rate by 5 to 15 points, depending on the model.",
+   "check": "Run it on a simulated chip, then on a real one with a logic analyser.",
+   "by": "EmbedGym, November 2026",
+   "src": [
+    "https://arxiv.org/abs/2611.21845"
+   ]
+  },
+  {
+   "id": "schematic",
+   "field": "Circuits and parts",
+   "title": "Draft and review schematics",
+   "what": "Turn a description into a first circuit, and look for missing pull-ups, wrong pins and swapped lines.",
+   "trust": "Try with care",
+   "proof": "Two tests from 2026 show how much the task matters. On 20 small circuits, pcbGPT's best model was right first time in 90% of tries, and in 72% on the hard ones. On 300 whole-board tasks, the best model in HWE-Bench passed 8.15%.",
+   "check": "Run the electrical rule check, then read every pin against the datasheet.",
+   "by": "pcbGPT and HWE-Bench, 2026",
+   "src": [
+    "https://arxiv.org/abs/2606.01188",
+    "https://arxiv.org/abs/2603.18102"
+   ]
+  },
+  {
+   "id": "size",
+   "field": "Circuits and parts",
+   "title": "Choose values and tune analog circuits",
+   "what": "Pick parts and transistor sizes for a target, with a simulator as judge.",
+   "trust": "Use it now",
+   "proof": "A 2025 review describes Bayesian optimisation, neural networks and reinforcement learning for sizing. It lists scarce data and weak explanations among the open problems.",
+   "check": "Compare with the textbook formula first. Then test tolerance and temperature.",
+   "by": "Analog design review, 2025",
+   "src": [
+    "https://doi.org/10.3390/electronics14173541"
+   ]
+  },
+  {
+   "id": "read",
+   "field": "Circuits and parts",
+   "title": "Read datasheets and standards",
+   "what": "Pull limits, pins and register maps out of long PDFs, answer questions, compare versions.",
+   "trust": "Use it now",
+   "proof": "In a study of 20 hardware datasheets, one pass by an AI gave 76.1% of facts faithful to the page. Working in small stages, with a source kept for each fact, reached 98.8%.",
+   "check": "Ask for a quote with each number, and check by program that the quote exists.",
+   "by": "Qiao and Dick, October 2026",
+   "src": [
+    "https://arxiv.org/abs/2610.12762"
+   ]
+  },
+  {
+   "id": "parts",
+   "field": "Circuits and parts",
+   "title": "Choose parts and foresee end of life",
+   "what": "Suggest replacements, match parameters, and estimate when a part will be discontinued.",
+   "trust": "Try with care",
+   "proof": "A 2022 study trained models on 2,366 Zener diodes that had already been discontinued. On its test set the predicted time was off by about 3.5% on average. New kinds of part have no such history.",
+   "check": "Compare every replacement on package, pinout and limits. Confirm the status with the maker.",
+   "by": "Moon and others, 2022",
+   "src": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9104162/"
+   ]
+  },
+  {
+   "id": "rtl",
+   "field": "Chips and FPGAs",
+   "title": "Write Verilog and VHDL",
+   "what": "Draft modules from a specification, and translate, explain and clean up old code.",
+   "trust": "Use it now",
+   "proof": "On CVDP, a benchmark of 783 problems, the best model in 2025 solved 34% at the first try. A 2026 system that gets five rounds of error messages reports 94.7% on a 302-problem part of it. Its authors warn that this doesn't show how it does on unseen industrial designs.",
+   "check": "Lint, simulate against your own reference, and look at the synthesis result.",
+   "by": "CVDP, 2025, and ChipCraftBrain, 2026",
+   "src": [
+    "https://arxiv.org/abs/2506.14074",
+    "https://arxiv.org/abs/2604.19856"
+   ]
+  },
+  {
+   "id": "verify",
+   "field": "Chips and FPGAs",
+   "title": "Verify a design",
+   "what": "Write testbenches, assertions and coverage plans, and sort failures.",
+   "trust": "Try with care",
+   "proof": "This is where the time goes: 49% of a chip project in a 2026 survey, and only 5% of chip teams there report first-silicon success. In the same survey 82.8% use AI beyond trials, but 9.0% call it broadly integrated. In CVDP's single-answer problems, writing test checkers was the hardest task: the best model managed 11%.",
+   "check": "Plant bugs and count how many the test catches. Prove assertions with a formal tool.",
+   "by": "Siemens EDA and Wilson Research Group, 2026",
+   "src": [
+    "https://verificationacademy.com/topics/planning-measurement-and-analysis/2026-siemens-eda-and-wilson-research-group-functional-verification-study/",
+    "https://arxiv.org/abs/2506.14074"
+   ]
+  },
+  {
+   "id": "implement",
+   "field": "Chips and FPGAs",
+   "title": "Floorplan and tune a chip",
+   "what": "Search tool settings, place large blocks, and trade speed against power and area.",
+   "trust": "Mostly research",
+   "proof": "The best-known result is disputed. Google's team says that AlphaChip's layouts were used in several generations of its chips. An independent group found that simulated annealing and human experts did better. Google replied in 2024 that the group had not run the method as described. In 2026 the group tested Google's released version too, and kept its conclusion.",
+   "check": "Judge by the final timing, power and area from your sign-off tool, with the same effort spent on the rival.",
+   "by": "Both sides of the AlphaChip debate",
+   "src": [
+    "https://arxiv.org/abs/2302.11014",
+    "https://arxiv.org/abs/2411.10053"
+   ]
+  },
+  {
+   "id": "cad",
+   "field": "Mechanical and production",
+   "title": "Draw parts from words or drawings",
+   "what": "Write parametric CAD scripts for brackets, boxes and fixtures.",
+   "trust": "Try with care",
+   "proof": "In a 2026 benchmark of 100 tasks, the best system scored 61% on average, and 30% of all runs scored zero. Copying a drawing went far better than editing a part.",
+   "check": "Measure the result: volume, holes, wall thickness and fit.",
+   "by": "Parametric CAD Bench v3, 2026",
+   "src": [
+    "https://arxiv.org/abs/2611.02659"
+   ]
+  },
+  {
+   "id": "shape",
+   "field": "Mechanical and production",
+   "title": "Find lighter shapes",
+   "what": "Give loads and forbidden zones, and let the computer grow a structure.",
+   "trust": "Use it now",
+   "proof": "A NASA Goddard engineer said in 2023 that such parts save up to two thirds of the weight of traditional ones, and that a person must still look, because the computer can make a structure too thin. The core is optimisation, with little learning in it.",
+   "check": "Check stress, buckling, vibration and whether it can be made.",
+   "by": "NASA Goddard, 2023",
+   "src": [
+    "https://www.nasa.gov/centers-and-facilities/goddard/nasa-turns-to-ai-to-design-mission-hardware/"
+   ]
+  },
+  {
+   "id": "inspect",
+   "field": "Mechanical and production",
+   "title": "Find defects in production",
+   "what": "Read inspection images and paste measurements, and cut false alarms.",
+   "trust": "Try with care",
+   "proof": "A 2023 study used paste measurements of 6 million pins on 15,387 boards to predict trouble later in production. On an F1 scale from 0 to 1, it scored about 0.5 for what the inspection machine would flag, and 0.8 for what an operator would confirm.",
+   "check": "Decide what a missed defect costs against a false alarm. Watch for new boards that the model has never seen.",
+   "by": "Solder paste inspection study, 2023",
+   "src": [
+    "https://arxiv.org/abs/2309.03113"
+   ]
+  }
+ ],
+ "plan": [
+  {
+   "no": 1,
+   "id": "fifo-testbench",
+   "field": "Chips and FPGAs",
+   "area": "verify",
+   "title": "Trust an AI-written FIFO only after you attack it"
+  },
+  {
+   "no": 2,
+   "id": "filter-parts",
+   "field": "Circuits and parts",
+   "area": "size",
+   "title": "Let a search pick real parts for a filter"
+  },
+  {
+   "no": 3,
+   "id": "hot-parts",
+   "field": "Thermal",
+   "area": "physics",
+   "title": "Place three hot parts with a model that learns from a few simulations"
+  },
+  {
+   "no": 4,
+   "id": "datasheet-check",
+   "field": "Circuits and parts",
+   "area": "read",
+   "title": "Check what an AI read in a datasheet"
+  },
+  {
+   "no": 5,
+   "id": "eye-channel",
+   "field": "Signal integrity",
+   "area": "signal",
+   "title": "Open a closed eye with a few well-chosen trials"
+  },
+  {
+   "no": 6,
+   "id": "decoupling-search",
+   "field": "Power integrity",
+   "area": "power",
+   "title": "Check an AI's choice of decoupling capacitors"
+  },
+  {
+   "no": 7,
+   "id": "return-path",
+   "field": "PCB layout",
+   "area": "layout",
+   "title": "Find fast traces that cross a gap in their ground"
+  },
+  {
+   "no": 8,
+   "id": "cpu-burst",
+   "field": "Thermal",
+   "area": "physics",
+   "title": "Find how long a processor may boost before it gets too hot"
+  },
+  {
+   "no": 9,
+   "id": "machine-check",
+   "field": "x86 platform",
+   "area": "platform",
+   "title": "Decode machine-check errors and find the weak memory channel"
+  },
+  {
+   "no": 10,
+   "id": "shmoo-map",
+   "field": "Hardware validation",
+   "area": "bench",
+   "title": "Map where a board passes with fewer tests"
+  },
+  {
+   "no": 11,
+   "id": "power-mode",
+   "field": "Edge design",
+   "area": "edge",
+   "title": "Find a power mode for an edge camera with few measurements"
+  },
+  {
+   "no": 12,
+   "id": "via-stub",
+   "field": "Signal integrity",
+   "area": "signal",
+   "title": "Decide which vias to back-drill on a fast link"
+  },
+  {
+   "no": 13,
+   "id": "pc-boot",
+   "field": "x86 platform",
+   "area": "platform",
+   "title": "Compare a good and a bad PC boot"
+  },
+  {
+   "no": 14,
+   "id": "reboot-proof",
+   "field": "Hardware validation",
+   "area": "logs",
+   "title": "Decide how many clean boots prove a fix"
+  },
+  {
+   "no": 15,
+   "id": "crosstalk-model",
+   "field": "Signal integrity",
+   "area": "signal",
+   "title": "Learn crosstalk from a field solver and check the edges"
+  },
+  {
+   "no": 16,
+   "id": "vr-droop",
+   "field": "Power integrity",
+   "area": "power",
+   "title": "Set the load line of a processor regulator and check the droop"
+  },
+  {
+   "no": 17,
+   "id": "length-match",
+   "field": "PCB layout",
+   "area": "layout",
+   "title": "Check length matching on a DDR byte lane"
+  },
+  {
+   "no": 18,
+   "id": "chassis-flow",
+   "field": "Thermal",
+   "area": "physics",
+   "title": "Balance the airflow in a small server"
+  },
+  {
+   "no": 19,
+   "id": "power-sequence",
+   "field": "x86 platform",
+   "area": "platform",
+   "title": "Check an x86 power-up sequence against its rules"
+  },
+  {
+   "no": 20,
+   "id": "log-triage",
+   "field": "Hardware validation",
+   "area": "logs",
+   "title": "Sort a thousand boot logs into a handful of faults"
+  },
+  {
+   "no": 21,
+   "id": "sealed-box",
+   "field": "Edge design",
+   "area": "edge",
+   "title": "Predict whether a sealed box will slow down in the sun"
+  },
+  {
+   "no": 22,
+   "id": "netlist-review",
+   "field": "Circuits and parts",
+   "area": "schematic",
+   "title": "Review a KiCad netlist for missing pull-ups and lonely pins"
+  },
+  {
+   "no": 23,
+   "id": "sparam-audit",
+   "field": "Signal integrity",
+   "area": "signal",
+   "title": "Check an S-parameter file before you trust it"
+  },
+  {
+   "no": 24,
+   "id": "plane-drop",
+   "field": "Power integrity",
+   "area": "power",
+   "title": "Find the voltage drop across a power plane"
+  },
+  {
+   "no": 25,
+   "id": "diff-pair-audit",
+   "field": "PCB layout",
+   "area": "layout",
+   "title": "Audit the differential pairs of a finished board"
+  },
+  {
+   "no": 26,
+   "id": "fan-curve",
+   "field": "Thermal",
+   "area": "physics",
+   "title": "Learn a fan curve that keeps chips cool and quiet"
+  },
+  {
+   "no": 27,
+   "id": "acpi-review",
+   "field": "x86 platform",
+   "area": "platform",
+   "title": "Review ACPI tables with the compiler as judge"
+  },
+  {
+   "no": 28,
+   "id": "spec-to-tests",
+   "field": "Hardware validation",
+   "area": "logs",
+   "title": "Turn a specification into a test list with no gaps"
+  },
+  {
+   "no": 29,
+   "id": "quantise-check",
+   "field": "Edge design",
+   "area": "edge",
+   "title": "Shrink a model to 8 bits and find what broke"
+  },
+  {
+   "no": 30,
+   "id": "uart-reference",
+   "field": "Chips and FPGAs",
+   "area": "rtl",
+   "title": "Check an AI-written serial port against a Python model"
+  },
+  {
+   "no": 31,
+   "id": "ddr-termination",
+   "field": "Signal integrity",
+   "area": "signal",
+   "title": "Choose the termination for a DDR memory bus"
+  },
+  {
+   "no": 32,
+   "id": "worst-load",
+   "field": "Power integrity",
+   "area": "power",
+   "title": "Search for the load pattern that hurts a rail most"
+  },
+  {
+   "no": 33,
+   "id": "bga-escape",
+   "field": "PCB layout",
+   "area": "layout",
+   "title": "Plan the way out of a BGA before you route it"
+  },
+  {
+   "no": 34,
+   "id": "thermal-paste",
+   "field": "Thermal",
+   "area": "physics",
+   "title": "See how much the thermal paste decides"
+  },
+  {
+   "no": 35,
+   "id": "pcie-lanes",
+   "field": "x86 platform",
+   "area": "platform",
+   "title": "Check a PCIe lane map for swaps and lost lanes"
+  },
+  {
+   "no": 36,
+   "id": "guard-band",
+   "field": "Hardware validation",
+   "area": "bench",
+   "title": "Set a test limit when the meter is not perfect"
+  },
+  {
+   "no": 37,
+   "id": "wide-input",
+   "field": "Edge design",
+   "area": "edge",
+   "title": "Survive a noisy 24 volt supply"
+  },
+  {
+   "no": 38,
+   "id": "errata-search",
+   "field": "Circuits and parts",
+   "area": "read",
+   "title": "Search errata by meaning and keep the page number"
+  },
+  {
+   "no": 39,
+   "id": "impedance-guess",
+   "field": "Signal integrity",
+   "area": "signal",
+   "title": "Predict trace impedance and compare with the formula"
+  },
+  {
+   "no": 40,
+   "id": "anti-resonance",
+   "field": "Power integrity",
+   "area": "power",
+   "title": "Find the two capacitors that fight each other"
+  },
+  {
+   "no": 41,
+   "id": "trace-width",
+   "field": "PCB layout",
+   "area": "layout",
+   "title": "Check trace widths against current across a whole board"
+  },
+  {
+   "no": 42,
+   "id": "fin-spacing",
+   "field": "Thermal",
+   "area": "physics",
+   "title": "Find the best fin spacing for a heat sink"
+  },
+  {
+   "no": 43,
+   "id": "spd-check",
+   "field": "x86 platform",
+   "area": "platform",
+   "title": "Read a memory module and prove every byte"
+  },
+  {
+   "no": 44,
+   "id": "corner-pick",
+   "field": "Hardware validation",
+   "area": "bench",
+   "title": "Choose which temperature and voltage corners to test first"
+  },
+  {
+   "no": 45,
+   "id": "camera-budget",
+   "field": "Edge design",
+   "area": "edge",
+   "title": "Fit an AI camera into ten watts"
+  },
+  {
+   "no": 46,
+   "id": "solder-paste",
+   "field": "Mechanical and production",
+   "area": "inspect",
+   "title": "Predict bad solder joints from paste measurements"
+  },
+  {
+   "no": 47,
+   "id": "clock-jitter",
+   "field": "Signal integrity",
+   "area": "signal",
+   "title": "Split clock jitter into its causes"
+  },
+  {
+   "no": 48,
+   "id": "via-current",
+   "field": "Power integrity",
+   "area": "power",
+   "title": "Count the vias that a power path needs"
+  },
+  {
+   "no": 49,
+   "id": "tiny-placer",
+   "field": "PCB layout",
+   "area": "layout",
+   "title": "Write a small placer and compare annealing with learning"
+  },
+  {
+   "no": 50,
+   "id": "thermal-camera",
+   "field": "Thermal",
+   "area": "physics",
+   "title": "Find the hot fault in a thermal picture"
+  },
+  {
+   "no": 51,
+   "id": "post-codes",
+   "field": "x86 platform",
+   "area": "platform",
+   "title": "Turn POST codes into a fault tree"
+  },
+  {
+   "no": 52,
+   "id": "scope-anomaly",
+   "field": "Hardware validation",
+   "area": "bench",
+   "title": "Spot the odd waveform among ten thousand"
+  },
+  {
+   "no": 53,
+   "id": "ota-update",
+   "field": "Edge design",
+   "area": "firmware",
+   "title": "Survive a power cut in the middle of an update"
+  },
+  {
+   "no": 54,
+   "id": "second-source",
+   "field": "Circuits and parts",
+   "area": "parts",
+   "title": "Rank replacement parts and refuse the ones that don't fit"
+  },
+  {
+   "no": 55,
+   "id": "eye-model",
+   "field": "Signal integrity",
+   "area": "signal",
+   "title": "Learn an eye diagram and test it outside its range"
+  },
+  {
+   "no": 56,
+   "id": "noise-budget",
+   "field": "Power integrity",
+   "area": "power",
+   "title": "Build a noise budget for a rail and find the loudest part"
+  },
+  {
+   "no": 57,
+   "id": "emc-check",
+   "field": "PCB layout",
+   "area": "layout",
+   "title": "Find loops that may radiate before you order the board"
+  },
+  {
+   "no": 58,
+   "id": "regulator-heat",
+   "field": "Thermal",
+   "area": "physics",
+   "title": "Check a regulator stage at every operating point"
+  },
+  {
+   "no": 59,
+   "id": "uefi-test",
+   "field": "x86 platform",
+   "area": "platform",
+   "title": "Write a small UEFI test and run it in QEMU"
+  },
+  {
+   "no": 60,
+   "id": "bench-limits",
+   "field": "Hardware validation",
+   "area": "bench",
+   "title": "Let an agent run a safe bench with hard limits"
+  },
+  {
+   "no": 61,
+   "id": "sleep-current",
+   "field": "Edge design",
+   "area": "edge",
+   "title": "Find what wakes the device from a current trace"
+  },
+  {
+   "no": 62,
+   "id": "arbiter-formal",
+   "field": "Chips and FPGAs",
+   "area": "verify",
+   "title": "Prove that an arbiter never grants two requests"
+  },
+  {
+   "no": 63,
+   "id": "skew-budget",
+   "field": "Signal integrity",
+   "area": "signal",
+   "title": "Find the skew that a differential pair can bear"
+  },
+  {
+   "no": 64,
+   "id": "cap-aging",
+   "field": "Power integrity",
+   "area": "power",
+   "title": "Pick capacitors that still work hot, old and under voltage"
+  },
+  {
+   "no": 65,
+   "id": "maze-router",
+   "field": "PCB layout",
+   "area": "layout",
+   "title": "Write a grid router and let a model choose the net order"
+  },
+  {
+   "no": 66,
+   "id": "solder-fatigue",
+   "field": "Thermal",
+   "area": "physics",
+   "title": "Estimate solder fatigue from temperature cycles"
+  },
+  {
+   "no": 67,
+   "id": "strap-check",
+   "field": "x86 platform",
+   "area": "platform",
+   "title": "Check boot straps and pull resistors on a PC board"
+  },
+  {
+   "no": 68,
+   "id": "requirement-trace",
+   "field": "Hardware validation",
+   "area": "logs",
+   "title": "Link requirements to tests and find the orphans"
+  },
+  {
+   "no": 69,
+   "id": "i2c-driver-sim",
+   "field": "Edge design",
+   "area": "firmware",
+   "title": "Run an AI-written sensor driver on a simulated chip"
+  },
+  {
+   "no": 70,
+   "id": "register-map",
+   "field": "Circuits and parts",
+   "area": "read",
+   "title": "Turn a register table into a C header and prove they agree"
+  }
+ ],
+ "projects": [
+  {
+   "id": "fifo-testbench",
+   "no": 1,
+   "title": "Trust an AI-written FIFO only after you attack it",
+   "field": "Chips and FPGAs",
+   "area": "verify",
+   "level": "Intermediate",
+   "minutes": 60,
+   "needs": "Python 3, NumPy and Icarus Verilog (<code>sudo apt install iverilog yosys</code> on Ubuntu)",
+   "intro": "An AI can write a small buffer in seconds. You build the test that decides whether it may go into your design, then prove that the test works by breaking the buffer on purpose.",
+   "ai": "Drafts the Verilog from a written specification.",
+   "check": "You own the specification, the reference model and the planted bugs. The AI must not write both the design and the only test of it.",
+   "next": "Give the same specification to an AI you use and run its answer through your test. Then ask for a version with separate read and write clocks. This test can't judge that one, because crossing clocks needs its own checks.",
+   "src": [
+    [
+     "Icarus Verilog documentation",
+     "https://steveicarus.github.io/iverilog/"
+    ],
+    [
+     "Yosys documentation",
+     "https://yosyshq.readthedocs.io/projects/yosys/en/latest/"
+    ],
+    [
+     "CVDP benchmark, where test writing is harder for AI than design",
+     "https://arxiv.org/abs/2506.14074"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Write the request like a specification",
+     "html": "<p>A vague request gets a plausible answer. Name the ports, the reset, the behaviour at both limits, and what must never happen. This is the request that Claude was given:</p>\n<ul><li>Write a synchronous FIFO in plain Verilog-2001, module <code>fifo</code>, parameters <code>W=8</code> and <code>A=3</code> (depth 2 to the power A).</li><li>Inputs <code>clk</code>, <code>rst</code> (synchronous, active high), <code>push</code>, <code>pop</code>, <code>din</code>. Outputs <code>dout</code>, <code>full</code>, <code>empty</code>.</li><li><code>dout</code> shows the oldest word whenever <code>empty</code> is 0.</li><li>A push while full is ignored, and so is a pop while empty. A push and a pop together both count if each is allowed.</li><li>All 8 places must be usable.</li></ul>\n<p>The answer, saved as it came:</p>\n<pre tabindex=\"0\"><code>from pathlib import Path\nimport subprocess, re\n\ngood = &quot;&quot;&quot;\nmodule fifo #(parameter W = 8, A = 3) (\n  input clk, input rst, input push, input pop, input [W-1:0] din,\n  output [W-1:0] dout, output full, output empty);\n  reg [W-1:0] mem [0:(1&lt;&lt;A)-1];\n  reg [A:0] wp, rp;                       // one extra bit tells full from empty\n  wire do_push = push &amp;&amp; !full;\n  wire do_pop  = pop &amp;&amp; !empty;\n  assign empty = (wp == rp);\n  assign full  = (wp[A] != rp[A]) &amp;&amp; (wp[A-1:0] == rp[A-1:0]);\n  assign dout  = mem[rp[A-1:0]];\n  always @(posedge clk)\n    if (rst) begin wp &lt;= 0; rp &lt;= 0; end\n    else begin\n      if (do_push) begin mem[wp[A-1:0]] &lt;= din; wp &lt;= wp + 1'b1; end\n      if (do_pop) rp &lt;= rp + 1'b1;\n    end\nendmodule\n&quot;&quot;&quot;\nPath(&quot;fifo.v&quot;).write_text(good)\nprint(len(good.strip().splitlines()), &quot;lines of Verilog&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>17 lines of Verilog</code></pre>"
+    },
+    {
+     "title": "Make the test inputs and the right answers in Python",
+     "html": "<p>The reference model is a plain Python list, so it is easy to believe. It follows the specification and never looks at the Verilog. The traffic changes mood every 50 cycles: mostly pushes, mostly pops, then balanced. Even coin flips would reach the limits far less often. Every 400 cycles there is a reset in the middle of the traffic.</p>\n<pre tabindex=\"0\"><code>import numpy as np\n\ndef traffic(cycles, seed):\n    rng, rows, model = np.random.default_rng(seed), [], []\n    for t in range(cycles):\n        p, q = [(0.9, 0.2), (0.2, 0.9), (0.6, 0.6)][(t // 50) % 3]\n        push, pop, din = int(rng.random() &lt; p), int(rng.random() &lt; q), int(rng.integers(256))\n        rst = int(t % 400 == 380)\n        full, empty = len(model) == 8, len(model) == 0\n        rows.append((rst, push, pop, din, int(full), int(empty), model[0] if model else 0))\n        if rst: model = []; continue\n        if pop and not empty: model.pop(0)\n        if push and not full: model.append(din)\n    return rows\n\nrows = traffic(3000, seed=1)\nprint(&quot;cycles full:&quot;, sum(r[4] for r in rows), &quot; cycles empty:&quot;, sum(r[5] for r in rows))\nprint(&quot;push while full:&quot;, sum(r[1] and r[4] for r in rows), &quot; pop while empty:&quot;, sum(r[2] and r[5] for r in rows))\nprint(&quot;resets with words waiting:&quot;, sum(r[0] and not r[5] for r in rows))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>cycles full: 691  cycles empty: 747\npush while full: 606  pop while empty: 649\nresets with words waiting: 4</code></pre>\n<p>These counts are your coverage. If one of them were 0, the test would pass without ever trying the hard cases.</p>"
+    },
+    {
+     "title": "Compare the design with the model on every cycle",
+     "html": "<p>The testbench reads the rows, drives the inputs just after a clock edge, and compares the outputs before the next one. <code>!==</code> also catches unknown values, which <code>!=</code> lets through.</p>\n<pre tabindex=\"0\"><code>bench = &quot;&quot;&quot;\nmodule tb;\n  reg clk = 0, rst = 1, push = 0, pop = 0; reg [7:0] din = 0;\n  wire [7:0] dout; wire full, empty;\n  fifo dut(.clk(clk), .rst(rst), .push(push), .pop(pop), .din(din), .dout(dout), .full(full), .empty(empty));\n  always #5 clk = ~clk;\n  integer f, n, t, bad; reg xfull, xempty; reg [7:0] xdout;\n  initial begin\n    bad = 0; t = 0; f = $fopen(&quot;rows.txt&quot;, &quot;r&quot;);\n    @(posedge clk); @(posedge clk); #1;\n    n = $fscanf(f, &quot;%b %b %b %h %b %b %h&quot;, rst, push, pop, din, xfull, xempty, xdout);\n    while (n == 7) begin\n      #1 if (full !== xfull || empty !== xempty || (!xempty &amp;&amp; dout !== xdout)) begin\n        if (bad == 0) $display(&quot;first mismatch at cycle %0d&quot;, t);\n        bad = bad + 1;\n      end\n      @(posedge clk); #1 t = t + 1;\n      n = $fscanf(f, &quot;%b %b %b %h %b %b %h&quot;, rst, push, pop, din, xfull, xempty, xdout);\n    end\n    $display(&quot;%0d cycles, %0d mismatches&quot;, t, bad); $finish;\n  end\nendmodule\n&quot;&quot;&quot;\nPath(&quot;tb.v&quot;).write_text(bench)\n\ndef simulate(verilog, rows):\n    Path(&quot;dut.v&quot;).write_text(verilog)\n    Path(&quot;rows.txt&quot;).write_text(&quot;\\n&quot;.join(&quot;%d %d %d %02x %d %d %02x&quot; % r for r in rows) + &quot;\\n&quot;)\n    subprocess.run([&quot;iverilog&quot;, &quot;-g2001&quot;, &quot;-o&quot;, &quot;sim&quot;, &quot;tb.v&quot;, &quot;dut.v&quot;], check=True)\n    out = subprocess.run([&quot;vvp&quot;, &quot;sim&quot;], capture_output=True, text=True, check=True).stdout\n    return [l for l in out.splitlines() if &quot;cycle&quot; in l]\n\nprint(*simulate(good, rows), sep=&quot;\\n&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>3000 cycles, 0 mismatches</code></pre>"
+    },
+    {
+     "title": "Test the test",
+     "html": "<p>A clean result can mean a good design or a blind test. Plant five believable bugs, one at a time. A useful test catches all of them.</p>\n<pre tabindex=\"0\"><code>bugs = {\n    &quot;accepts a push when full&quot;: (&quot;push &amp;&amp; !full&quot;, &quot;push&quot;),\n    &quot;accepts a pop when empty&quot;: (&quot;pop &amp;&amp; !empty&quot;, &quot;pop&quot;),\n    &quot;full one word early&quot;: (&quot;assign full  = (wp[A] != rp[A]) &amp;&amp; (wp[A-1:0] == rp[A-1:0]);&quot;, &quot;assign full  = ((wp - rp) &gt;= (1&lt;&lt;A) - 1);&quot;),\n    &quot;a pop blocks a push&quot;: (&quot;if (do_push)&quot;, &quot;if (do_push &amp;&amp; !do_pop)&quot;),\n    &quot;reset forgets the read pointer&quot;: (&quot;wp &lt;= 0; rp &lt;= 0;&quot;, &quot;wp &lt;= 0;&quot;),\n}\nfor name, (old, new) in bugs.items():\n    assert good.count(old) == 1\n    print(f&quot;{name:32}&quot;, &quot; / &quot;.join(simulate(good.replace(old, new), rows)))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>accepts a push when full         first mismatch at cycle 13 / 3000 cycles, 1087 mismatches\naccepts a pop when empty         first mismatch at cycle 61 / 3000 cycles, 2270 mismatches\nfull one word early              first mismatch at cycle 11 / 3000 cycles, 1480 mismatches\na pop blocks a push              first mismatch at cycle 7 / 3000 cycles, 1680 mismatches\nreset forgets the read pointer   first mismatch at cycle 0 / 3000 cycles, 3000 mismatches</code></pre>"
+    },
+    {
+     "title": "See what a lazy test would miss",
+     "html": "<p>Many first tests write a few words, read them back and stop. Run the same five bugs through that test.</p>\n<pre tabindex=\"0\"><code>lazy, model = [], []\nfor t in range(12):\n    push, pop, din = int(t &lt; 6), int(t &gt;= 6), 16 + t\n    lazy.append((0, push, pop, din, 0, int(not model), model[0] if model else 0))\n    if pop: model.pop(0)\n    if push: model.append(din)\n\nfor name, (old, new) in bugs.items():\n    caught = &quot;0 mismatches&quot; not in simulate(good.replace(old, new), lazy)[-1]\n    print(f&quot;{name:32}&quot;, &quot;caught&quot; if caught else &quot;MISSED&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>accepts a push when full         MISSED\naccepts a pop when empty         MISSED\nfull one word early              MISSED\na pop blocks a push              MISSED\nreset forgets the read pointer   caught</code></pre>\n<p>The last bug is caught by luck. The simulator starts every register as unknown, so a pointer without a reset shows at once. Many FPGAs start registers at 0, and there the bug would hide until the first reset in real use. That is why the full test resets in mid-traffic.</p>"
+    },
+    {
+     "title": "Ask what it costs",
+     "html": "<p>A design can be right and still not fit. Yosys turns the Verilog into generic cells, so you can count the storage and compare it with a sum on paper.</p>\n<pre tabindex=\"0\"><code>log = subprocess.run([&quot;yosys&quot;, &quot;-p&quot;, &quot;read_verilog fifo.v; synth -top fifo; stat&quot;], capture_output=True, text=True, check=True).stdout\ncells = {k: int(v) for k, v in re.findall(r&quot;\\$_(\\w+)_\\s+(\\d+)&quot;, log.split(&quot;Printing statistics&quot;)[-1])}\nflops = sum(v for k, v in cells.items() if &quot;DFF&quot; in k)\nprint(&quot;flip-flops:&quot;, flops, &quot; expected:&quot;, 8 * 8 + 2 * 4)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>flip-flops: 75  expected: 72</code></pre>\n<p>The sum is 8 words of 8 bits plus two 4-bit pointers. Yosys reports three more, and its log says why: it copied the three address bits of the read pointer into a register of their own beside the memory. That is harmless here. When a tool's number differs from your sum, find the reason before you go on.</p>"
+    }
+   ]
+  },
+  {
+   "id": "filter-parts",
+   "no": 2,
+   "title": "Let a search pick real parts for a filter",
+   "field": "Circuits and parts",
+   "area": "size",
+   "level": "Intermediate",
+   "minutes": 60,
+   "needs": "Python 3, NumPy, scikit-learn and ngspice (<code>sudo apt install ngspice</code> on Ubuntu)",
+   "intro": "Choose resistors and capacitors you can buy for a low-pass filter. A small learning model decides which circuit to simulate next, and SPICE has the last word.",
+   "ai": "A Gaussian process predicts which untested circuit is likely to be better, so you simulate a few dozen instead of thousands.",
+   "check": "You choose what &quot;better&quot; means, and you test the winner with real tolerances. The model knows nothing about your board.",
+   "next": "Search for the design with the smallest 95% figure instead of the smallest nominal error. Then replace the amplifier model with the SPICE model of a part you use.",
+   "src": [
+    [
+     "ngspice manual",
+     "https://ngspice.sourceforge.io/docs.html"
+    ],
+    [
+     "Gaussian processes in scikit-learn",
+     "https://scikit-learn.org/stable/modules/gaussian_process.html"
+    ],
+    [
+     "Analog Design and Machine Learning: A Review",
+     "https://doi.org/10.3390/electronics14173541"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Put the circuit in SPICE",
+     "html": "<p>This is a Sallen-Key low-pass filter with a gain of one: two resistors, two capacitors and an amplifier. Our amplifier is a simple model with a gain-bandwidth of 1 MHz, so it is not perfect either. We want 1 kHz at the minus 3 dB point and a flat passband.</p>\n<pre tabindex=\"0\"><code>import subprocess, numpy as np\nfrom pathlib import Path\n\ndef netlist(r1, r2, c1, c2):\n    return f&quot;&quot;&quot;sallen-key low-pass\nV1 in 0 AC 1\nR1 in a {r1}\nR2 a b {r2}\nC1 a out {c1}\nC2 b 0 {c2}\nGm 0 x b out 1m\nRx x 0 100meg\nCx x 0 159.155p\nEo o 0 x 0 1\nRo o out 50\n.control\nset wr_singlescale\nset wr_vecnames\nac dec 60 10 100k\nwrdata ac.txt vdb(out)\nquit\n.endc\n.end\n&quot;&quot;&quot;\n\ndef response(parts):\n    Path(&quot;f.cir&quot;).write_text(netlist(*parts))\n    subprocess.run([&quot;ngspice&quot;, &quot;-b&quot;, &quot;f.cir&quot;], capture_output=True)\n    return np.loadtxt(&quot;ac.txt&quot;, skiprows=1).T              # frequency, decibels\n\nf, db = response((10e3, 10e3, 22e-9, 10e-9))\nprint(&quot;points:&quot;, len(f), &quot; gain at 10 Hz:&quot;, round(db[0], 2), &quot;dB  at 1 kHz:&quot;, round(np.interp(3, np.log10(f), db), 2), &quot;dB&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>points: 241  gain at 10 Hz: -0.0 dB  at 1 kHz: -2.03 dB</code></pre>"
+    },
+    {
+     "title": "Say what better means",
+     "html": "<p>One number must hold everything you care about. Here it is the root-mean-square distance in decibels from the ideal curve, up to 4 kHz, where the curve matters most to us. The ideal is the second-order Butterworth, the flattest curve of its kind.</p>\n<pre tabindex=\"0\"><code>def error(parts):\n    f, db = response(parts)\n    ideal = -10 * np.log10(1 + (f / 1000) ** 4)\n    use = f &lt;= 4000\n    return np.sqrt(np.mean((db - ideal)[use] ** 2))\n\nprint(&quot;first guess:&quot;, round(error((10e3, 10e3, 22e-9, 10e-9)), 3), &quot;dB&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>first guess: 0.651 dB</code></pre>"
+    },
+    {
+     "title": "List only parts that exist",
+     "html": "<p>Formulas give values such as 11.254 kilohms. Shops sell the E24 series for resistors and, for good capacitors, often just E6. So we search the real list.</p>\n<pre tabindex=\"0\"><code>E24 = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1]\nE6 = [1.0, 1.5, 2.2, 3.3, 4.7, 6.8]\nR = [round(v * 10 ** k) for k in (3, 4) for v in E24]       # 1 k to 91 k\nC = [v * 10 ** k for k in (-9, -8) for v in E6]             # 1 nF to 68 nF\nevery = np.array([(a, b, c, d) for a in R for b in R for c in C for d in C])\nprint(&quot;possible circuits:&quot;, len(every))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>possible circuits: 331776</code></pre>"
+    },
+    {
+     "title": "Let the model choose what to try",
+     "html": "<p>Begin with 12 random circuits. The Gaussian process then predicts the error of every other circuit, with a measure of its doubt. We simulate the one with the greatest expected improvement, and repeat. The model works on logarithms, because parts go in ratios.</p>\n<pre tabindex=\"0\"><code>import warnings; warnings.filterwarnings(&quot;ignore&quot;)\nfrom scipy.stats import norm\nfrom sklearn.gaussian_process import GaussianProcessRegressor\nfrom sklearn.gaussian_process.kernels import Matern, WhiteKernel\n\nX = np.log10(every); X = (X - X.mean(0)) / X.std(0)\n\ndef search(seed, budget=60, start=12):\n    rng = np.random.default_rng(seed)\n    tried = list(rng.choice(len(every), start, replace=False))\n    y = [np.log(error(every[i])) for i in tried]\n    while len(tried) &lt; budget:\n        gp = GaussianProcessRegressor(Matern(length_scale=[1.0] * 4, nu=2.5) + WhiteKernel(1e-4, (1e-8, 1e-1)), normalize_y=True, random_state=0).fit(X[tried], y)\n        pool = rng.choice(len(every), 6000, replace=False)\n        mean, sd = gp.predict(X[pool], return_std=True)\n        z = (min(y) - mean) / sd\n        gain = sd * (z * norm.cdf(z) + norm.pdf(z)); gain[np.isin(pool, tried)] = -1\n        i = pool[gain.argmax()]; tried.append(i); y.append(np.log(error(every[i])))\n    return every[tried[int(np.argmin(y))]], np.exp(min(y))\n\ndef blind(seed, budget=60):\n    rng = np.random.default_rng(seed)\n    return min(error(every[i]) for i in rng.choice(len(every), budget, replace=False))\n\nruns, luck = [search(s) for s in range(10)], [blind(s) for s in range(10)]\nprint(&quot;60 simulations each, ten different starts, in dB&quot;)\nfor name, e in [(&quot;model chooses&quot;, [e for _, e in runs]), (&quot;random picks&quot;, luck)]:\n    print(f&quot;{name:14}&quot;, &quot; &quot;.join(f&quot;{v:.2f}&quot; for v in e), f&quot;  middle {np.median(e):.2f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>60 simulations each, ten different starts, in dB\nmodel chooses  0.09 0.22 0.71 0.02 0.09 0.75 1.00 0.50 0.98 0.47   middle 0.49\nrandom picks   1.22 1.34 1.31 0.90 1.99 1.67 1.64 0.21 1.10 0.89   middle 1.26</code></pre>"
+    },
+    {
+     "title": "Compare with the textbook",
+     "html": "<p>Never praise a search before you beat the simple way. For this filter there is a formula. Choose the capacitors, solve for the resistors, then round to E24.</p>\n<pre tabindex=\"0\"><code>def textbook(c1, c2):\n    w, q = 2 * np.pi * 1000, 1 / np.sqrt(2)\n    s, p = 1 / (q * w * c2), 1 / (w * w * c1 * c2)           # sum and product of the resistors\n    if s * s &lt; 4 * p: return None\n    d = np.sqrt(s * s - 4 * p); return (s + d) / 2, (s - d) / 2\n\nnear = lambda r: min(R, key=lambda v: abs(np.log(v / r)))\ntable = []\nfor c1 in C:\n    for c2 in C:\n        r = textbook(c1, c2)\n        if r and all(1e3 &lt;= v &lt;= 91e3 for v in r):\n            parts = (near(r[0]), near(r[1]), c1, c2); table.append((error(parts), parts))\nshow = lambda p: f&quot;R1 {p[0]/1e3:g}k  R2 {p[1]/1e3:g}k  C1 {p[2]*1e9:.3g}n  C2 {p[3]*1e9:.3g}n&quot;\nbest = min(runs, key=lambda r: r[1])\nprint(f&quot;formula, {len(table)} simulations: {min(table)[0]:.3f} dB  &quot;, show(min(table)[1]))\nprint(f&quot;model, {60 * len(runs)} simulations:   {best[1]:.3f} dB  &quot;, show(best[0]))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>formula, 31 simulations: 0.016 dB   R1 30k  R2 18k  C1 10n  C2 4.7n\nmodel, 600 simulations:   0.016 dB   R1 30k  R2 18k  C1 10n  C2 4.7n</code></pre>\n<p>The formula wins clearly. The model beats random picks, but most of its starts end far from the best circuit, and only one lucky start found it. When we tried 40 other starts, none did as well as the formula. Someone solved this circuit long ago, and a solved problem needs no search. Keep the search for circuits that no book covers, such as one with an awkward load, and always run it from many starts.</p>"
+    },
+    {
+     "title": "Test the winner like a factory",
+     "html": "<p>Resistors come within 1% and these capacitors within 5%. Build 100 virtual boards of the eight best formula designs, and judge each by its bad end, not by its perfect copy.</p>\n<pre tabindex=\"0\"><code>def factory(parts, n=100, seed=0):\n    rng = np.random.default_rng(seed)\n    spread = rng.uniform(-1, 1, (n, 4)) * [0.01, 0.01, 0.05, 0.05]\n    return np.quantile([error(np.array(parts) * (1 + s)) for s in spread], 0.95)\n\nfor e, parts in sorted(table)[:8]:\n    print(f&quot;{show(parts):40} perfect parts {e:.3f} dB   19 of 20 boards within {factory(parts):.3f} dB&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>R1 30k  R2 18k  C1 10n  C2 4.7n          perfect parts 0.016 dB   19 of 20 boards within 0.321 dB\nR1 12k  R2 3k  C1 47n  C2 15n            perfect parts 0.016 dB   19 of 20 boards within 0.314 dB\nR1 27k  R2 6.2k  C1 22n  C2 6.8n         perfect parts 0.022 dB   19 of 20 boards within 0.306 dB\nR1 10k  R2 5.1k  C1 33n  C2 15n          perfect parts 0.022 dB   19 of 20 boards within 0.317 dB\nR1 39k  R2 9.1k  C1 15n  C2 4.7n         perfect parts 0.025 dB   19 of 20 boards within 0.307 dB\nR1 62k  R2 5.6k  C1 22n  C2 3.3n         perfect parts 0.030 dB   19 of 20 boards within 0.307 dB\nR1 18k  R2 4.3k  C1 33n  C2 10n          perfect parts 0.041 dB   19 of 20 boards within 0.312 dB\nR1 20k  R2 2.7k  C1 47n  C2 10n          perfect parts 0.043 dB   19 of 20 boards within 0.326 dB</code></pre>\n<p>Read the two columns. The best design looks nearly three times better than the last one with perfect parts, and no better at all on real boards. The tolerance of the capacitors decides the result, so more searching buys nothing. Better capacitors would.</p>"
+    }
+   ]
+  },
+  {
+   "id": "hot-parts",
+   "no": 3,
+   "title": "Place three hot parts with a model that learns from a few simulations",
+   "field": "Thermal",
+   "area": "physics",
+   "level": "Advanced",
+   "minutes": 75,
+   "needs": "Python 3, NumPy, SciPy and scikit-learn",
+   "intro": "Three hot chips share one board. Write a small heat simulator, teach a model to imitate it, and let the model suggest where the chips should go. Then make it prove its answer.",
+   "ai": "A Gaussian process learns the hottest temperature from the positions and proposes the next layout to simulate.",
+   "check": "The simulator, not the model, signs off the final layout. The simulator itself must first agree with a case you can solve by hand.",
+   "next": "Add a part that must stay within 15 mm of the 4 W chip, as a decoupling capacitor would, and search again. Then double the air coefficient, as a fan might, and see whether the best layout moves.",
+   "src": [
+    [
+     "Gaussian processes in scikit-learn",
+     "https://scikit-learn.org/stable/modules/gaussian_process.html"
+    ],
+    [
+     "Weak baselines in machine learning for fluid equations",
+     "https://arxiv.org/abs/2407.07218"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Write a small heat simulator",
+     "html": "<p>The board is a thin plate, 100 mm by 80 mm. Heat spreads sideways through its copper and leaves both faces to the air. On a 2 mm grid, each cell balances the heat it makes, passes on and loses. That gives one sparse system of linear equations.</p>\n<pre tabindex=\"0\"><code>import numpy as np, scipy.sparse as sp\nfrom scipy.sparse.linalg import factorized\n\nW, H, STEP = 100, 80, 2                       # mm\nnx, ny = W // STEP, H // STEP\nSPREAD = 0.060                                # W/K, conductivity times thickness: about four solid 35 um copper planes\nAIR = 2 * 10.0                                # W/(m2 K), both faces, still air\ncell = (STEP / 1000) ** 2                     # m2\n\ndef chain(n):\n    d = np.full(n, 2.0); d[[0, -1]] = 1       # no heat leaves through the edges\n    return sp.diags([d, -np.ones(n - 1), -np.ones(n - 1)], [0, 1, -1])\n\nA = SPREAD * (sp.kron(chain(ny), sp.identity(nx)) + sp.kron(sp.identity(ny), chain(nx))) + AIR * cell * sp.identity(nx * ny)\nsolve = factorized(A.tocsc())\nrise = lambda heat: solve(heat.ravel()).reshape(ny, nx)     # degrees above the air\nprint(&quot;cells:&quot;, nx * ny)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>cells: 2000</code></pre>"
+    },
+    {
+     "title": "Check it against a sum you can do by hand",
+     "html": "<p>Spread 5 watts evenly over the whole board and no heat moves sideways. The rise must be power divided by surface and air coefficient. Also check that the heat going out equals the heat going in.</p>\n<pre tabindex=\"0\"><code>even = rise(np.full((ny, nx), 5 / (nx * ny)))\nprint(f&quot;simulator {even.max():.2f} K, by hand {5 / (AIR * W * H / 1e6):.2f} K&quot;)\nspot = np.zeros((ny, nx)); spot[10, 10] = 5\nprint(f&quot;heat in 5 W, heat out {(rise(spot) * AIR * cell).sum():.3f} W&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>simulator 31.25 K, by hand 31.25 K\nheat in 5 W, heat out 5.000 W</code></pre>\n<p>Do this before any AI. A model trained on a wrong simulator learns the mistake perfectly.</p>"
+    },
+    {
+     "title": "Describe a layout with six numbers",
+     "html": "<p>Each part has a power and a size. Parts must stay 4 mm from the edge and from one another. A layout that breaks the rule is never offered.</p>\n<pre tabindex=\"0\"><code>PARTS = [(4.0, 14), (2.5, 10), (1.5, 10)]                    # watts, side in mm\n\ndef allowed(p):\n    c = p.reshape(3, 2)\n    for i, (_, s) in enumerate(PARTS):\n        if not (s / 2 + 4 &lt;= c[i, 0] &lt;= W - s / 2 - 4 and s / 2 + 4 &lt;= c[i, 1] &lt;= H - s / 2 - 4): return False\n        for j in range(i):\n            if np.abs(c[i] - c[j]).max() &lt; (s + PARTS[j][1]) / 2 + 4: return False\n    return True\n\ndef hottest(p):\n    heat = np.zeros((ny, nx)); x = (np.arange(nx) + .5) * STEP; y = (np.arange(ny) + .5) * STEP\n    for (watts, s), (cx, cy) in zip(PARTS, p.reshape(3, 2)):\n        inside = np.outer(np.clip((s / 2 + 1 - np.abs(y - cy)) / STEP, 0, 1), np.clip((s / 2 + 1 - np.abs(x - cx)) / STEP, 0, 1))\n        heat += watts * inside / inside.sum()\n    return rise(heat).max()\n\ndef draw(rng, n):\n    out = []\n    while len(out) &lt; n:\n        p = rng.uniform([0, 0] * 3, [W, H] * 3)\n        if allowed(p): out.append(p)\n    return np.array(out)\n\nsample = draw(np.random.default_rng(0), 500); t = np.array([hottest(p) for p in sample])\nprint(f&quot;500 random layouts: best {t.min():.1f} K, middle {np.median(t):.1f} K, worst {t.max():.1f} K&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>500 random layouts: best 64.0 K, middle 70.8 K, worst 95.5 K</code></pre>"
+    },
+    {
+     "title": "Teach a model to imitate the simulator",
+     "html": "<p>Train on some layouts and test on 200 it has not seen. Always print the error in the unit you care about.</p>\n<pre tabindex=\"0\"><code>import warnings; warnings.filterwarnings(&quot;ignore&quot;)\nfrom sklearn.gaussian_process import GaussianProcessRegressor\nfrom sklearn.gaussian_process.kernels import RBF, WhiteKernel\n\nscale = np.array([W, H] * 3)\ndef fit(P, y):\n    k = RBF([0.5] * 6, (0.05, 20)) + WhiteKernel(1e-4, (1e-8, 1e-1))\n    return GaussianProcessRegressor(k, normalize_y=True, random_state=0).fit(P / scale, y)\n\nfor n in (20, 80, 300):\n    miss = np.abs(fit(sample[:n], t[:n]).predict(sample[300:] / scale) - t[300:])\n    print(f&quot;{n:3} simulations: average miss {miss.mean():.2f} K, largest miss {miss.max():.2f} K&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code> 20 simulations: average miss 3.46 K, largest miss 11.93 K\n 80 simulations: average miss 2.24 K, largest miss 10.66 K\n300 simulations: average miss 1.23 K, largest miss 14.52 K</code></pre>"
+    },
+    {
+     "title": "Let it search, with a fair rival",
+     "html": "<p>The model proposes, the simulator answers, and the model learns from the answer. Its rival spends the same 60 simulations on small random moves from the best layout so far. That rival is simple, cheap and often good enough.</p>\n<pre tabindex=\"0\"><code>from scipy.stats import norm\n\ndef model_search(seed, budget=60, start=15):\n    rng = np.random.default_rng(seed); P = draw(rng, start); y = np.array([hottest(p) for p in P])\n    while len(P) &lt; budget:\n        best = P[y.argmin()]; near = best + rng.normal(0, 6, (400, 6))\n        pool = np.vstack([draw(rng, 600), [p for p in near if allowed(p)] or best[None]])\n        m, s = fit(P, y).predict(pool / scale, return_std=True); z = (y.min() - m) / s\n        p = pool[(s * (z * norm.cdf(z) + norm.pdf(z))).argmax()]\n        P, y = np.vstack([P, p]), np.append(y, hottest(p))\n    return y.min(), P[y.argmin()]\n\ndef climb(seed, budget=60, start=15):\n    rng = np.random.default_rng(seed); P = draw(rng, start); y = [hottest(p) for p in P]; b, top = P[int(np.argmin(y))], min(y)\n    for _ in range(budget - start):\n        while True:\n            q = b + rng.normal(0, 6, 6)\n            if allowed(q): break\n        v = hottest(q)\n        if v &lt; top: b, top = q, v\n    return top, b\n\nA1, B1 = [model_search(s) for s in range(8)], [climb(s) for s in range(8)]\nprint(&quot;model, 60 simulations:       &quot;, &quot; &quot;.join(f&quot;{v:.1f}&quot; for v, _ in A1), &quot;K&quot;)\nprint(&quot;random moves, 60 simulations:&quot;, &quot; &quot;.join(f&quot;{v:.1f}&quot; for v, _ in B1), &quot;K&quot;)\nprint(f&quot;averages: {np.mean([v for v, _ in A1]):.2f} K and {np.mean([v for v, _ in B1]):.2f} K&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>model, 60 simulations:        62.6 63.2 62.9 62.0 62.5 62.9 62.5 62.6 K\nrandom moves, 60 simulations: 62.4 62.5 63.5 62.4 62.6 63.2 64.4 62.7 K\naverages: 62.65 K and 62.96 K</code></pre>\n<p>On average, both do about as well as the best of 500 random layouts, with an eighth of the simulations. The model's average is about 0.3 K better, which hardly matters on a real board. Here each simulation takes milliseconds, so the simple rival is the better tool. The model earns its place when one simulation takes an hour.</p>"
+    },
+    {
+     "title": "Look at the answer as an engineer",
+     "html": "<p>Print the winning layout and round it to whole millimetres. Then ask whether it makes sense, and what it ignores.</p>\n<pre tabindex=\"0\"><code>v, p = min(A1, key=lambda r: r[0]); q = np.round(p)\nfor (watts, s), (x, y) in zip(PARTS, q.reshape(3, 2)): print(f&quot;{watts} W part, {s} mm: centre at x {x:.0f}, y {y:.0f} mm&quot;)\nprint(f&quot;after rounding: {hottest(q):.1f} K, allowed: {allowed(q)}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>4.0 W part, 14 mm: centre at x 30, y 36 mm\n2.5 W part, 10 mm: centre at x 82, y 55 mm\n1.5 W part, 10 mm: centre at x 91, y 14 mm\nafter rounding: 61.9 K, allowed: True</code></pre>\n<p>The strongest part gets the widest open space, and the weaker two share the far side. That makes sense. The simulator leaves out the resistance between chip and board, the wake of warm air, the enclosure and every wire between the parts. A real layout must also satisfy the signals. Use this to choose between ideas, then measure a board.</p>"
+    }
+   ]
+  },
+  {
+   "id": "datasheet-check",
+   "no": 4,
+   "title": "Check what an AI read in a datasheet",
+   "field": "Circuits and parts",
+   "area": "read",
+   "level": "Beginner",
+   "minutes": 40,
+   "needs": "Python 3, and one file, <code>check.py</code>. Add each step below the last and run <code>python3 check.py</code>",
+   "intro": "AI reads datasheets quickly and gets some facts wrong. Make it give its evidence, then let a short program refuse every number that the page does not support.",
+   "ai": "Finds the limits on a datasheet page and copies the line that each number came from.",
+   "check": "You decide which facts you need and which row of which table they must come from. That list is your engineering judgement, and the program holds the AI to it.",
+   "next": "Paste one page of a real datasheet that you are allowed to share. Put a colon after each heading, write your own <code>want</code> list, and run the check on an AI's answer. Real tables are messier than this page, so expect refusals, and read those lines yourself.",
+   "src": [
+    [
+     "DS2Agent, agents built from device datasheets",
+     "https://arxiv.org/abs/2611.25774"
+    ],
+    [
+     "Extraction in stages against one pass, a study of 20 datasheets",
+     "https://arxiv.org/abs/2610.12762"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Start with a page you can check by eye",
+     "html": "<p>This part is invented, so that you can see every line and nothing here goes out of date. The traps are real ones: a limit for survival beside a limit for use, a typical value beside a maximum, and two units for current. Each heading ends with a colon, so that the program can find it.</p>\n<pre tabindex=\"0\"><code>page = &quot;&quot;&quot;ABSOLUTE MAXIMUM RATINGS:\nInput voltage VIN to GND: -0.3 V to 20 V\nJunction temperature: 150 C\nRECOMMENDED OPERATING CONDITIONS:\nInput voltage VIN: 4.5 V to 17 V\nOutput current: 0 A to 3 A\nJunction temperature: -40 C to 125 C\nELECTRICAL CHARACTERISTICS:\nFeedback voltage VFB: min 0.788 V, typ 0.800 V, max 0.812 V\nQuiescent current: typ 190 uA, max 280 uA\nSwitching frequency: typ 500 kHz&quot;&quot;&quot;\n\nsections = {}\nfor line in page.splitlines():\n    if line.endswith(&quot;:&quot;): now = line[:-1]; sections[now] = []\n    else: sections[now].append(line)\nfor name, lines in sections.items(): print(name, len(lines), &quot;lines&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>ABSOLUTE MAXIMUM RATINGS 2 lines\nRECOMMENDED OPERATING CONDITIONS 3 lines\nELECTRICAL CHARACTERISTICS 3 lines</code></pre>\n<p>On a real datasheet, print this list first. If a heading is missing, its lines land in the wrong section.</p>"
+    },
+    {
+     "title": "Write down what you need, and where it must come from",
+     "html": "<p>For each fact, name the section, the words that begin the row, and which number in the row you want. In a range such as &quot;4.5 V to 17 V&quot;, the first is the minimum and the second the maximum.</p>\n<pre tabindex=\"0\"><code>OP, EL = &quot;RECOMMENDED OPERATING CONDITIONS&quot;, &quot;ELECTRICAL CHARACTERISTICS&quot;\nwant = {\n    &quot;vin_max&quot;:  (OP, &quot;Input voltage VIN&quot;, &quot;max&quot;),\n    &quot;iout_max&quot;: (OP, &quot;Output current&quot;, &quot;max&quot;),\n    &quot;tj_max&quot;:   (OP, &quot;Junction temperature&quot;, &quot;max&quot;),\n    &quot;vfb_typ&quot;:  (EL, &quot;Feedback voltage VFB&quot;, &quot;typ&quot;),\n    &quot;iq_typ&quot;:   (EL, &quot;Quiescent current&quot;, &quot;typ&quot;),\n    &quot;iq_max&quot;:   (EL, &quot;Quiescent current&quot;, &quot;max&quot;),\n    &quot;fsw_typ&quot;:  (EL, &quot;Switching frequency&quot;, &quot;typ&quot;),\n    &quot;soft_start_typ&quot;: (EL, &quot;Soft-start time&quot;, &quot;typ&quot;),\n}\nprint(&quot;Read the datasheet page below. Answer in JSON only: a list with one object for each fact,&quot;)\nprint(&quot;with name, value, unit and quote. Copy the quote exactly, as one whole line of the page.&quot;)\nprint(&quot;If the page doesn't give a fact, set value, unit and quote to null.&quot;)\nfor name, (section, row, which) in want.items(): print(f&quot;- {name}: {which} of {row}, from {section}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>Read the datasheet page below. Answer in JSON only: a list with one object for each fact,\nwith name, value, unit and quote. Copy the quote exactly, as one whole line of the page.\nIf the page doesn't give a fact, set value, unit and quote to null.\n- vin_max: max of Input voltage VIN, from RECOMMENDED OPERATING CONDITIONS\n- iout_max: max of Output current, from RECOMMENDED OPERATING CONDITIONS\n- tj_max: max of Junction temperature, from RECOMMENDED OPERATING CONDITIONS\n- vfb_typ: typ of Feedback voltage VFB, from ELECTRICAL CHARACTERISTICS\n- iq_typ: typ of Quiescent current, from ELECTRICAL CHARACTERISTICS\n- iq_max: max of Quiescent current, from ELECTRICAL CHARACTERISTICS\n- fsw_typ: typ of Switching frequency, from ELECTRICAL CHARACTERISTICS\n- soft_start_typ: typ of Soft-start time, from ELECTRICAL CHARACTERISTICS</code></pre>\n<p>What this prints is the request. Send it to an AI with the page below it.</p>"
+    },
+    {
+     "title": "Load the answer",
+     "html": "<p>AI answers in JSON, which Python reads with <code>json.loads</code>. The answer below is an example that we wrote, with four typical mistakes in it. Try to find them before you run the next step.</p>\n<pre tabindex=\"0\"><code>import json\nanswer = json.loads(&quot;&quot;&quot;[\n {&quot;name&quot;: &quot;vin_max&quot;,  &quot;value&quot;: 20,   &quot;unit&quot;: &quot;V&quot;,   &quot;quote&quot;: &quot;Input voltage VIN to GND: -0.3 V to 20 V&quot;},\n {&quot;name&quot;: &quot;iout_max&quot;, &quot;value&quot;: 3,    &quot;unit&quot;: &quot;A&quot;,   &quot;quote&quot;: &quot;Output current: 0 A to 3 A&quot;},\n {&quot;name&quot;: &quot;tj_max&quot;,   &quot;value&quot;: 17,   &quot;unit&quot;: &quot;V&quot;,   &quot;quote&quot;: &quot;Input voltage VIN: 4.5 V to 17 V&quot;},\n {&quot;name&quot;: &quot;vfb_typ&quot;,  &quot;value&quot;: 0.8,  &quot;unit&quot;: &quot;V&quot;,   &quot;quote&quot;: &quot;Feedback voltage VFB: min 0.788 V, typ 0.800 V, max 0.812 V&quot;},\n {&quot;name&quot;: &quot;iq_typ&quot;,   &quot;value&quot;: 280,  &quot;unit&quot;: &quot;uA&quot;,  &quot;quote&quot;: &quot;Quiescent current: typ 190 uA, max 280 uA&quot;},\n {&quot;name&quot;: &quot;iq_max&quot;,   &quot;value&quot;: 280,  &quot;unit&quot;: &quot;mA&quot;,  &quot;quote&quot;: &quot;Quiescent current: typ 190 uA, max 280 uA&quot;},\n {&quot;name&quot;: &quot;fsw_typ&quot;,  &quot;value&quot;: 500,  &quot;unit&quot;: &quot;kHz&quot;, &quot;quote&quot;: &quot;Switching frequency: typ 500 kHz&quot;},\n {&quot;name&quot;: &quot;soft_start_typ&quot;, &quot;value&quot;: null, &quot;unit&quot;: null, &quot;quote&quot;: null}\n]&quot;&quot;&quot;)\nprint(len(answer), &quot;facts&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>8 facts</code></pre>"
+    },
+    {
+     "title": "Refuse what the page does not support",
+     "html": "<p>The program asks plain questions in order, and the first &quot;no&quot; ends the matter.</p>\n<pre tabindex=\"0\"><code>import re\n\ndef numbers(line):                                   # {&quot;min&quot;: (4.5, &quot;V&quot;), &quot;max&quot;: (17.0, &quot;V&quot;)}\n    text = line.split(&quot;:&quot;)[1].replace(&quot;\\u2212&quot;, &quot;-&quot;)               # many PDFs use a long minus sign\n    labels = [&quot;min&quot;, &quot;max&quot;] if &quot; to &quot; in text else re.findall(r&quot;\\b(min|typ|max)\\b&quot;, text)\n    pairs = re.findall(r&quot;(-?\\d+(?:\\.\\d+)?) ([A-Za-zµΩ%]+)&quot;, text)  # every number with its unit\n    if len(re.findall(r&quot;\\d[\\d.,]*&quot;, text)) != len(labels) or len(pairs) != len(labels) or re.search(r&quot;\\d,\\d|±&quot;, text): return {}\n    return {w: (float(v), u) for w, (v, u) in zip(labels, pairs)}\n\ndef problem(fact):\n    section, row, which = want[fact[&quot;name&quot;]]\n    if fact[&quot;value&quot;] is None: return &quot;the AI says that the page doesn't give it&quot;\n    if fact[&quot;quote&quot;] not in sections[section]: return &quot;that line is not in &quot; + section.lower()\n    if fact[&quot;quote&quot;].split(&quot;:&quot;)[0] != row: return &quot;that is the row for &quot; + fact[&quot;quote&quot;].split(&quot;:&quot;)[0].lower()\n    right = numbers(fact[&quot;quote&quot;]).get(which)\n    if right != (fact[&quot;value&quot;], fact[&quot;unit&quot;]): return f&quot;the {which} in that line is {right[0]:g} {right[1]}&quot; if right else f&quot;can't read the {which} in that line, look yourself&quot;\n\nfor f in answer: print(f&quot;{f['name']:15}&quot;, f&quot;{f['value']} {f['unit']}&quot;.ljust(10), problem(f) or &quot;ok&quot;)\nmissing = set(want) - {f[&quot;name&quot;] for f in answer}\nprint(&quot;facts that the AI left out:&quot;, missing or &quot;none&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>vin_max         20 V       that line is not in recommended operating conditions\niout_max        3 A        ok\ntj_max          17 V       that is the row for input voltage vin\nvfb_typ         0.8 V      ok\niq_typ          280 uA     the typ in that line is 190 uA\niq_max          280 mA     the max in that line is 280 uA\nfsw_typ         500 kHz    ok\nsoft_start_typ  None None  the AI says that the page doesn't give it\nfacts that the AI left out: none</code></pre>"
+    },
+    {
+     "title": "Try the lines that real datasheets have",
+     "html": "<p><code>numbers</code> gives up, and returns nothing, when a line has more numbers than labels, a comma inside a number or a value still to come. Refusing is safe, and a wrong guess is not. Test that before you rely on it.</p>\n<pre tabindex=\"0\"><code>for line in [&quot;VIN: −0.3 V to 20 V&quot;, &quot;IQ: typ 190 uA at 25 C, max 280 uA&quot;, &quot;IQ: max 1,500 uA&quot;, &quot;IQ: typ TBD, max 280 uA&quot;, &quot;VREF: typ 1.2 V ±2 %&quot;]:\n    print(f&quot;{line:38}&quot;, numbers(line) or &quot;refused&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>VIN: −0.3 V to 20 V                    {'min': (-0.3, 'V'), 'max': (20.0, 'V')}\nIQ: typ 190 uA at 25 C, max 280 uA     refused\nIQ: max 1,500 uA                       refused\nIQ: typ TBD, max 280 uA                refused\nVREF: typ 1.2 V ±2 %                   refused</code></pre>"
+    },
+    {
+     "title": "Use the numbers only after they pass",
+     "html": "<p>Now a design rule can use the facts. The board has a 12 V supply that can rise by 10%, and needs 3.3 V at 2.4 A. The rule refuses to guess about a fact that failed. The last line uses the usual formula for two feedback resistors: output = feedback voltage × (1 + upper / lower).</p>\n<pre tabindex=\"0\"><code>def trusted(): return {f[&quot;name&quot;]: f[&quot;value&quot;] for f in answer if not problem(f)}\n\ndef rule(text, name, test):\n    facts = trusted()\n    print(f&quot;{text:36}&quot;, (&quot;pass&quot; if test(facts[name]) else &quot;FAIL&quot;) if name in facts else f&quot;can't say, no trusted value for {name}&quot;)\n\nrule(&quot;13.2 V is within the operating limit&quot;, &quot;vin_max&quot;, lambda v: 13.2 &lt;= v)\nrule(&quot;2.4 A leaves 20% of current spare&quot;, &quot;iout_max&quot;, lambda i: 2.4 &lt;= 0.8 * i)\nlower = 10.0\nprint(f&quot;resistors for 3.3 V: {lower * (3.3 / trusted()['vfb_typ'] - 1):.2f}k above {lower:.0f}k&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>13.2 V is within the operating limit can't say, no trusted value for vin_max\n2.4 A leaves 20% of current spare    pass\nresistors for 3.3 V: 31.25k above 10k</code></pre>"
+    },
+    {
+     "title": "Repair one fact and run it again",
+     "html": "<p>Send only the failed facts back, with the reason. That is cheaper than asking for everything again, and leaves the good answers alone. Here is a corrected first fact.</p>\n<pre tabindex=\"0\"><code>answer[0] = {&quot;name&quot;: &quot;vin_max&quot;, &quot;value&quot;: 17, &quot;unit&quot;: &quot;V&quot;, &quot;quote&quot;: &quot;Input voltage VIN: 4.5 V to 17 V&quot;}\nrule(&quot;13.2 V is within the operating limit&quot;, &quot;vin_max&quot;, lambda v: 13.2 &lt;= v)\nprint(&quot;still to settle:&quot;, [f[&quot;name&quot;] for f in answer if problem(f)])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>13.2 V is within the operating limit pass\nstill to settle: ['tj_max', 'iq_typ', 'iq_max', 'soft_start_typ']</code></pre>\n<p>The check has limits too. It trusts your list, so a wrong row in <code>want</code> gives a wrong fact that passes. It doesn't read footnotes or test conditions, and it can't tell that the page belongs to another version of the part. Read those yourself.</p>"
+    }
+   ]
+  },
+  {
+   "id": "eye-channel",
+   "no": 5,
+   "title": "Open a closed eye with a few well-chosen trials",
+   "field": "Signal integrity",
+   "area": "signal",
+   "level": "Advanced",
+   "minutes": 70,
+   "needs": "Python 3, NumPy and scikit-learn",
+   "intro": "A 16 Gb/s signal crosses 20 inches of board and its eye closes. Compute the eye from the channel, let a model choose which transmitter settings to try, and see whether it earns its place against a fair rival.",
+   "ai": "A Gaussian process learns the eye height from the settings tried so far and proposes the next one.",
+   "check": "You check the eye calculation against a long run of random bits before any search. You also decide how much margin is enough, and whether the setting still works on the next board.",
+   "next": "Add a small reflection to <code>pulse</code>, such as 5% of the pulse arriving 6 bits late, and see which tap can still help. Then load a real S-parameter file from a connector maker and use it in place of <code>loss_db</code>.",
+   "src": [
+    [
+     "Learned equaliser settings for DDR5 and SerDes links, 2026",
+     "https://arxiv.org/abs/2606.07463"
+    ],
+    [
+     "Gaussian processes in scikit-learn",
+     "https://scikit-learn.org/stable/modules/gaussian_process.html"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Describe the loss of the trace",
+     "html": "<p>A trace loses more at high frequency, because of its skin and its dielectric. This model gives a loss in dB for each inch. The numbers are invented, but they are typical of a mid-loss board material. At this bit rate, the frequency to look at first is 8 GHz, half the bit rate.</p>\n<pre tabindex=\"0\"><code>import numpy as np\nRATE = 16e9; OS = 32; N = 2 ** 14                 # bits per second, samples per bit, samples in all\nf = np.fft.rfftfreq(N, 1 / RATE / OS)\n\ndef loss_db(inches):\n    g = f / 1e9\n    return inches * (0.10 * np.sqrt(g) + 0.045 * g)\n\ndef channel(inches):                              # a real trace can't answer before it is driven: build the phase that goes with this loss\n    half = -loss_db(inches) / 20 * np.log(10)\n    c = np.fft.ifft(np.concatenate([half, half[-2:0:-1]])).real\n    c[1:N // 2] *= 2; c[N // 2 + 1:] = 0\n    return np.exp(np.fft.fft(c))[:N // 2 + 1]\n\ndef pulse(inches):                                # what one lonely 1 looks like at the far end\n    x = np.zeros(N); x[OS:2 * OS] = 1\n    return np.fft.irfft(np.fft.rfft(x) * channel(inches), N)\n\nat8 = np.argmin(abs(f - RATE / 2))\nfor inches in (4, 12, 20): print(f&quot;{inches:2} inches: loss at 8 GHz {loss_db(inches)[at8]:4.1f} dB, one bit arrives at {pulse(inches).max():.0%} of its height&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code> 4 inches: loss at 8 GHz  2.6 dB, one bit arrives at 90% of its height\n12 inches: loss at 8 GHz  7.7 dB, one bit arrives at 65% of its height\n20 inches: loss at 8 GHz 12.9 dB, one bit arrives at 46% of its height</code></pre>"
+    },
+    {
+     "title": "Turn one pulse into the worst eye",
+     "html": "<p>Every bit leaves a tail that lands on its neighbours. The worst pattern is the one where every tail pushes the wrong way. So the worst eye opening is the main sample minus the size of all the others. This is called peak distortion analysis. Ours counts the 60 bits after the pulse, in a link with no noise, jitter or crosstalk.</p>\n<pre tabindex=\"0\"><code>def height(p):                                    # worst opening at the best moment to sample. 1 is a perfect eye, below 0 it is closed\n    peak = p.argmax(); best = -1\n    for k in range(peak - OS // 2, peak + OS // 2):\n        s = p[k % OS::OS][:60]; best = max(best, 2 * s[k // OS] - np.abs(s).sum())\n    return best\n\nfor inches in (4, 12, 20): print(f&quot;{inches:2} inches: worst eye {height(pulse(inches)):+.3f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code> 4 inches: worst eye +0.800\n12 inches: worst eye +0.333\n20 inches: worst eye -0.042</code></pre>"
+    },
+    {
+     "title": "Check the shortcut with random bits",
+     "html": "<p>Send 200,000 random bits through the same channel and measure the real opening. It must never be smaller than the worst case, and it should come close to it.</p>\n<pre tabindex=\"0\"><code>rng = np.random.default_rng(1); bits = rng.choice([-1, 1], 200_000)\nfor inches in (4, 12, 20):\n    p = pulse(inches); peak = p.argmax(); found = -9\n    for k in range(peak - OS // 2, peak + OS // 2):\n        s = p[k % OS::OS][:60]; m = k // OS\n        y = np.convolve(bits, s)[m:m + len(bits)] * bits\n        found = max(found, y[100:-100].min())\n    print(f&quot;{inches:2} inches: random bits {found:+.3f}, worst case {height(p):+.3f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code> 4 inches: random bits +0.808, worst case +0.800\n12 inches: random bits +0.358, worst case +0.333\n20 inches: random bits +0.001, worst case -0.042</code></pre>"
+    },
+    {
+     "title": "Add an equaliser and sweep everything",
+     "html": "<p>A transmitter can fight the loss by driving a little of the opposite bit just before and just after each one. That gives three settings, called taps. The total drive is fixed, so every bit of correction costs height. Sweeping all of them is slow on a real simulator, but cheap here, so we can know the true best.</p>\n<pre tabindex=\"0\"><code>base = pulse(20)\ndef trial(t):                                     # t = one bit before, one after, two after\n    main = 1 - np.abs(t).sum()\n    return height(main * base + t[0] * np.roll(base, -OS) + t[1] * np.roll(base, OS) + t[2] * np.roll(base, 2 * OS))\n\nLOW, HIGH = np.array([-0.2, -0.4, -0.1]), np.array([0, 0, 0.1])\ngrid = np.array([[a, b, c] for a in np.arange(-10, 1) for b in np.arange(-20, 1) for c in np.arange(-5, 6)]) * 0.02\nfull = np.array([trial(t) for t in grid]); top = full.max()\nprint(f&quot;no equaliser: {trial(np.zeros(3)):+.3f}&quot;)\nprint(f&quot;full sweep of {len(grid)} settings: best {top:+.3f} at&quot;, grid[full.argmax()].round(2))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>no equaliser: -0.042\nfull sweep of 2541 settings: best +0.240 at [ 0.  -0.3  0. ]</code></pre>"
+    },
+    {
+     "title": "Give the model and its rival 20 trials",
+     "html": "<p>The model starts with 8 random settings and chooses 12 more. One rival draws all 20 at random. The other is what many engineers do by hand: start from zero, move one tap at a time, and keep what helps. We run ten starts, because one lucky start proves nothing.</p>\n<pre tabindex=\"0\"><code>import warnings; warnings.filterwarnings(&quot;ignore&quot;)\nfrom sklearn.gaussian_process import GaussianProcessRegressor\nfrom sklearn.gaussian_process.kernels import RBF, WhiteKernel\n\ndef model(seed):\n    r = np.random.default_rng(seed); tried = list(r.choice(len(grid), 8, replace=False))\n    while len(tried) &lt; 20:\n        gp = GaussianProcessRegressor(RBF([.5] * 3, (.05, 10)) + WhiteKernel(1e-4, (1e-8, 1e-1)), normalize_y=True, random_state=0)\n        gp.fit((grid[tried] - LOW) / (HIGH - LOW), full[tried])\n        m, s = gp.predict((grid - LOW) / (HIGH - LOW), return_std=True); m = m + s; m[tried] = -9; tried.append(int(m.argmax()))\n    return full[tried].max()\n\ndef by_hand(budget=20):\n    t, best, step, used = np.zeros(3), trial(np.zeros(3)), 0.08, 1\n    while True:\n        better = False\n        for i in (1, 0, 2):\n            for d in (-step, step):\n                q = t.copy(); q[i] += d\n                if (q &lt; LOW - 1e-9).any() or (q &gt; HIGH + 1e-9).any(): continue\n                if used == budget: return best, t\n                used += 1; v = trial(q)\n                if v &gt; best: t, best, better = q, v, True; break\n        if not better: step /= 2\n\nm = [model(s) for s in range(10)]; r = [full[np.random.default_rng(s).choice(len(grid), 20, replace=False)].max() for s in range(10)]\nhand, taps = by_hand()\nprint(&quot;model: &quot;, &quot; &quot;.join(f&quot;{v:.3f}&quot; for v in m)); print(&quot;random:&quot;, &quot; &quot;.join(f&quot;{v:.3f}&quot; for v in r))\nprint(f&quot;averages: model {np.mean(m):.3f}, random {np.mean(r):.3f}. By hand {hand:.3f}. Full sweep {top:.3f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>model:  0.236 0.240 0.232 0.240 0.240 0.230 0.240 0.240 0.215 0.232\nrandom: 0.183 0.203 0.175 0.156 0.232 0.160 0.225 0.209 0.194 0.213\naverages: model 0.235, random 0.195. By hand 0.227. Full sweep 0.240</code></pre>\n<p>The model gets within about 2% of the best on average, with 20 trials instead of 2,541, and it beat the random choice in all ten starts. Over 60 starts it won 53. Moving one tap at a time does almost as well. It is simple, and you can explain every step to a colleague. A model may pay more when there are more settings. Test that before you believe it.</p>"
+    },
+    {
+     "title": "Take the setting to another board",
+     "html": "<p>A setting is tuned for one length. Try the best one on shorter and longer traces before you freeze it in firmware.</p>\n<pre tabindex=\"0\"><code>best = grid[full.argmax()]\nfor inches in (4, 12, 16, 20, 24):\n    base = pulse(inches); print(f&quot;{inches:2} inches: without {trial(np.zeros(3)):+.3f}, with the 20 inch setting {trial(best):+.3f}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code> 4 inches: without +0.800, with the 20 inch setting +0.374\n12 inches: without +0.333, with the 20 inch setting +0.320\n16 inches: without +0.128, with the 20 inch setting +0.291\n20 inches: without -0.042, with the 20 inch setting +0.240\n24 inches: without -0.177, with the 20 inch setting +0.143</code></pre>\n<p>The strong setting rescues the long traces and halves the eye of the 4 inch one. That is why real links train their equaliser at every start. This model has no noise, jitter, crosstalk or connectors, so treat the heights as a way to compare settings, not as a promise.</p>"
+    }
+   ]
+  },
+  {
+   "id": "decoupling-search",
+   "no": 6,
+   "title": "Check an AI's choice of decoupling capacitors",
+   "field": "Power integrity",
+   "area": "power",
+   "level": "Intermediate",
+   "minutes": 60,
+   "needs": "Python 3 and NumPy",
+   "intro": "Ask an AI for the capacitors on a processor rail and you get a neat list in seconds. Compute the impedance that the chip will see, find where the list fails, and let a simple search repair it.",
+   "ai": "Claude proposes a set of capacitors from a short description of the rail.",
+   "check": "You set the target impedance and the limits of the model. The calculation, not the list, decides. You also ask whether the capacitors are the right place to fix the problem.",
+   "next": "Give the first result back to Claude, with the frequency where it fails, and ask for a second list. Count how many rounds it needs. Then change the mounting coil of every 0402 from 0.6 to 1.0 nH, as longer vias would, and run the search again.",
+   "src": [
+    [
+     "Capacitor optimisation for power networks by numerical computation, 2023",
+     "https://arxiv.org/abs/2305.01540"
+    ],
+    [
+     "Learning against annealing on chip power grids, 2026",
+     "https://arxiv.org/abs/2610.06148"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Set the target",
+     "html": "<p>The rail is 1.0 V, may move by 3%, and the current can jump by 10 A. By Ohm's law, the supply must look like less than 3 milliohms wherever the chip can demand that jump. We ask for that from 10 kHz to 20 MHz. Above that, the package and the chip's own capacitance take over.</p>\n<pre tabindex=\"0\"><code>import numpy as np\ntarget = 1.0 * 0.03 / 10\nf = np.logspace(4, np.log10(20e6), 600); w = 2j * np.pi * f\nprint(f&quot;target {target * 1000:.1f} milliohm&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>target 3.0 milliohm</code></pre>"
+    },
+    {
+     "title": "Model the parts honestly",
+     "html": "<p>A real capacitor is a capacitor, a resistor and a small coil in series. The coil includes the vias and pads that connect it. The regulator is a small resistance with a coil, because its control loop is slow. These values are invented, but typical.</p>\n<pre tabindex=\"0\"><code>PARTS = {               # farads, ohms, henries with mounting, area in mm2\n    &quot;470u polymer&quot;: (470e-6, 5e-3, 2.0e-9, 32), &quot;47u 0805&quot;: (47e-6, 3e-3, 0.9e-9, 4.0), &quot;22u 0603&quot;: (22e-6, 3e-3, 0.8e-9, 2.4),\n    &quot;4.7u 0402&quot;: (4.7e-6, 5e-3, 0.6e-9, 1.2), &quot;1u 0402&quot;: (1e-6, 8e-3, 0.6e-9, 1.2), &quot;100n 0402&quot;: (100e-9, 20e-3, 0.6e-9, 1.2)}\n\ndef seen(counts, keep=None):\n    y = 1 / (0.5e-3 + w * 15e-9)                                   # the regulator\n    for name, n in counts.items():\n        c, r, l, _ = PARTS[name]; c = c * (keep or {}).get(name, 1)\n        y = y + n / (r + w * l + 1 / (w * c))\n    return np.abs(1 / y)\n\ndef report(title, counts, keep=None):\n    z = seen(counts, keep); k = z.argmax(); area = sum(PARTS[p][3] * n for p, n in counts.items())\n    print(f&quot;{title}: {sum(counts.values())} parts, {area:.0f} mm2, worst {z[k] * 1000:.2f} milliohm at {f[k] / 1e6:.2f} MHz, {'ok' if z[k] &lt;= target else 'TOO HIGH'}&quot;)\n\none = {&quot;22u 0603&quot;: 1}; c, r, l, _ = PARTS[&quot;22u 0603&quot;]\nalone = np.abs(r + w * l + 1 / (w * c)); print(f&quot;22u alone is lowest at {f[alone.argmin()] / 1e6:.2f} MHz, by hand {1 / (2 * np.pi * np.sqrt(l * c)) / 1e6:.2f} MHz&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>22u alone is lowest at 1.20 MHz, by hand 1.20 MHz</code></pre>"
+    },
+    {
+     "title": "Ask, and keep the first answer",
+     "html": "<p>This is the request that Claude was given:</p>\n<pre tabindex=\"0\"><code>A 1.0 V processor rail needs 3 milliohms or less from 10 kHz to 20 MHz.\nChoose decoupling capacitors from: 470u polymer, 47u 0805, 22u 0603, 4.7u 0402, 1u 0402, 100n 0402.\nUse as little board area as you can. Answer with a Python dictionary of counts.</code></pre>\n<p>And this is its first answer, unchanged. It follows a habit seen on many boards: a few of every size, one decade apart.</p>\n<pre tabindex=\"0\"><code>claude = {&quot;470u polymer&quot;: 2, &quot;47u 0805&quot;: 4, &quot;22u 0603&quot;: 6, &quot;4.7u 0402&quot;: 8, &quot;1u 0402&quot;: 10, &quot;100n 0402&quot;: 20}\nreport(&quot;Claude's list&quot;, claude)\nz = seen(claude)\nedges = np.flatnonzero(np.diff(np.r_[0, z &gt; target, 0]))\nfor a, b in edges.reshape(-1, 2): print(f&quot;  too high from {f[a] / 1e6:.2f} to {f[b - 1] / 1e6:.2f} MHz&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>Claude's list: 50 parts, 140 mm2, worst 6.97 milliohm at 0.04 MHz, TOO HIGH\n  too high from 0.02 to 0.07 MHz\n  too high from 13.50 to 16.74 MHz</code></pre>\n<p>The list fails twice. Near 40 kHz there is too little large capacitance to carry the rail until the regulator reacts. Near 15 MHz the 100 nF parts and the larger ones fight each other: one group acts as a coil, the other as a capacitor, and together they ring. Many values in one list do not make it safe. We did not tell Claude about the regulator or the mounting coils. The search below knows both, so this is not a contest. It shows what a short question leaves out.</p>"
+    },
+    {
+     "title": "Let a plain search try",
+     "html": "<p>Start with nothing. At each step, add the one part that lowers the excess most for its area. When the target is met, try to take parts away again. There is no learning here, only the calculation and a loop.</p>\n<pre tabindex=\"0\"><code>def excess(counts, keep=None): return np.clip(np.log(seen(counts, keep) / target), 0, None).sum()\n\ndef search(keep=None, limit=200):\n    counts = {p: 0 for p in PARTS}\n    while excess(counts, keep) &gt; 0 and sum(counts.values()) &lt; limit:\n        now = excess(counts, keep)\n        gain = {p: (now - excess({**counts, p: counts[p] + 1}, keep)) / PARTS[p][3] for p in PARTS}\n        counts[max(gain, key=gain.get)] += 1\n    for p in sorted(PARTS, key=lambda p: -PARTS[p][3]):\n        while counts[p] and excess({**counts, p: counts[p] - 1}, keep) == 0: counts[p] -= 1\n    return {p: n for p, n in counts.items() if n}\n\nplain = search(); report(&quot;plain search&quot;, plain); print(plain)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>plain search: 37 parts, 470 mm2, worst 2.98 milliohm at 20.00 MHz, ok\n{'470u polymer': 13, '47u 0805': 8, '22u 0603': 2, '4.7u 0402': 11, '1u 0402': 3}</code></pre>\n<p>The search meets the target, with fewer parts but more than three times the area. It uses no 100 nF at all.</p>"
+    },
+    {
+     "title": "Age the capacitors",
+     "html": "<p>A capacitor rarely gives the value printed on the reel. Tolerance, temperature, age and the voltage across it all take a share. Read the maker's curves for your exact part. We assume that the polymer parts keep 80%, the large ceramics 70% and the small ones 90%. Judge both lists again.</p>\n<pre tabindex=\"0\"><code>keep = {&quot;470u polymer&quot;: 0.8, &quot;47u 0805&quot;: 0.7, &quot;22u 0603&quot;: 0.7, &quot;4.7u 0402&quot;: 0.7, &quot;1u 0402&quot;: 0.9, &quot;100n 0402&quot;: 0.9}\nreport(&quot;Claude's list, aged&quot;, claude, keep)\nreport(&quot;plain search, aged&quot;, plain, keep)\naged = search(keep); report(&quot;search again with aged parts&quot;, aged, keep); print(aged)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>Claude's list, aged: 50 parts, 140 mm2, worst 8.38 milliohm at 0.04 MHz, TOO HIGH\nplain search, aged: 37 parts, 470 mm2, worst 3.62 milliohm at 0.02 MHz, TOO HIGH\nsearch again with aged parts: 40 parts, 625 mm2, worst 3.00 milliohm at 0.02 MHz, ok\n{'470u polymer': 18, '47u 0805': 8, '4.7u 0402': 12, '1u 0402': 2}</code></pre>\n<p>The search's list fails near 20 kHz, because the search stopped as soon as the target was met and left no margin. The large polymer parts decide this, so their tolerance matters most. Search with the aged values from the start. That costs five more polymer parts.</p>"
+    },
+    {
+     "title": "Question the regulator",
+     "html": "<p>Eighteen large capacitors is a warning. They are there because our regulator reacts slowly. Before you buy them, ask what a faster one would save. Here its coil falls from 15 to 5 nanohenries.</p>\n<pre tabindex=\"0\"><code>def seen(counts, keep=None, coil=5e-9):\n    y = 1 / (0.5e-3 + w * coil)\n    for name, n in counts.items():\n        c, r, l, _ = PARTS[name]; c = c * (keep or {}).get(name, 1)\n        y = y + n / (r + w * l + 1 / (w * c))\n    return np.abs(1 / y)\nfast = search(keep); report(&quot;faster regulator, aged parts&quot;, fast, keep); print(fast)\nreport(&quot;Claude's list, faster regulator, aged&quot;, claude, keep)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>faster regulator, aged parts: 29 parts, 146 mm2, worst 2.94 milliohm at 20.00 MHz, ok\n{'470u polymer': 3, '47u 0805': 6, '22u 0603': 2, '4.7u 0402': 12, '1u 0402': 6}\nClaude's list, faster regulator, aged: 50 parts, 140 mm2, worst 4.50 milliohm at 16.12 MHz, TOO HIGH</code></pre>\n<p>With the faster regulator, the area falls from 625 to 146 mm2, for the same aged parts. That is about the area of Claude's list, which still fails at 16 MHz. The best answer was outside the question that we asked. The model leaves out the planes, the distance between parts, and the capacitance in the chip, so check the final board with a proper tool.</p>"
+    }
+   ]
+  },
+  {
+   "id": "return-path",
+   "no": 7,
+   "title": "Find fast traces that cross a gap in their ground",
+   "field": "PCB layout",
+   "area": "layout",
+   "level": "Intermediate",
+   "minutes": 60,
+   "needs": "Python 3 only. The board is text in the format of a KiCad file",
+   "intro": "A rule check can pass while a fast trace crosses a slot in the plane below it. Build a small check that reads the board file and finds those places, and see how an easy version of it misses the worst one.",
+   "ai": "Claude drafts the reader for the board file and the checks.",
+   "check": "You say which nets are fast and which layer carries their return current. You plant faults whose answer you know, and count how many the check finds.",
+   "next": "Save a board of your own as a <code>.kicad_pcb</code> file, read it with <code>open(...).read()</code>, and list your own fast nets. Fill all zones in KiCad before you save. Set <code>REF</code> to the plane under your top layer. We tested the reader on this small board only, so compare a few of its tracks with KiCad first. Then add the bottom layer with its own plane.",
+   "src": [
+    [
+     "The KiCad board file format",
+     "https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/"
+    ],
+    [
+     "PrimePCB: boards that pass the rule check and still fail, 2026",
+     "https://arxiv.org/abs/2612.31262"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Start with a board that has known faults",
+     "html": "<p>At high speed, the return current flows in the plane right under the trace. If the plane has a slot there, the current must go round it. That makes a loop, which radiates and picks up noise. This invented board has a slot from x = 48 to 52 mm that splits the plane at the top but not at the bottom. Four fast traces run on it. You can see the right answers from the numbers.</p>\n<pre tabindex=\"0\"><code>BOARD = &quot;&quot;&quot;(kicad_pcb (version 20221018)\n (net 0 &quot;&quot;) (net 1 &quot;GND&quot;) (net 2 &quot;PCIE_TX&quot;) (net 3 &quot;USB_DP&quot;) (net 4 &quot;CLK100&quot;) (net 5 &quot;LED&quot;) (net 6 &quot;SATA_RX&quot;)\n (zone (net 1) (layer &quot;In1.Cu&quot;) (polygon (pts (xy 0 0) (xy 100 0) (xy 100 80) (xy 0 80))) (filled_polygon (layer &quot;In1.Cu&quot;)\n   (pts (xy 0 0) (xy 48 0) (xy 48 60) (xy 52 60) (xy 52 0) (xy 100 0) (xy 100 80) (xy 0 80))))\n (segment (start 10 20) (end 90 20) (width 0.15) (layer &quot;F.Cu&quot;) (net 2))\n (segment (start 10 70) (end 90 70) (width 0.15) (layer &quot;F.Cu&quot;) (net 3))\n (segment (start 20 10) (end 50 40) (width 0.15) (layer &quot;F.Cu&quot;) (net 4)) (segment (start 50 40) (end 50 58) (width 0.15) (layer &quot;F.Cu&quot;) (net 4))\n (segment (start 10 30) (end 90 30) (width 0.25) (layer &quot;F.Cu&quot;) (net 5))\n (segment (start 60 50) (end 80 50) (width 0.15) (layer &quot;F.Cu&quot;) (net 6)) (via (at 80 50) (size 0.5) (drill 0.25) (layers &quot;F.Cu&quot; &quot;B.Cu&quot;) (net 6))\n (segment (start 80 50) (end 95 50) (width 0.15) (layer &quot;B.Cu&quot;) (net 6))\n (via (at 20 72) (size 0.5) (drill 0.25) (layers &quot;F.Cu&quot; &quot;B.Cu&quot;) (net 1)))&quot;&quot;&quot;\nFAST = {&quot;PCIE_TX&quot;, &quot;USB_DP&quot;, &quot;CLK100&quot;, &quot;SATA_RX&quot;}\nprint(len(BOARD.splitlines()), &quot;lines of board file&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>11 lines of board file</code></pre>\n<p>PCIE_TX crosses the slot. CLK100 runs along inside it. USB_DP passes below its end, so it is fine. LED crosses too, but it is slow. SATA_RX changes layer with no ground via near it.</p>"
+    },
+    {
+     "title": "Read the file",
+     "html": "<p>KiCad files are nested brackets. This reader turns them into nested lists. It was drafted by Claude and needs nothing outside Python.</p>\n<pre tabindex=\"0\"><code>import re, math\n\ndef parse(text):\n    stack = [[]]\n    for quoted, bracket, word in re.findall(r'&quot;([^&quot;]*)&quot;|([()])|([^\\s()&quot;]+)', text):\n        if bracket == &quot;(&quot;: stack.append([])\n        elif bracket == &quot;)&quot;: done = stack.pop(); stack[-1].append(done)\n        else: stack[-1].append(word or quoted)\n    return stack[0][0]\n\npick = lambda node, name: [x for x in node if isinstance(x, list) and x and x[0] == name]\none = lambda node, name: pick(node, name)[0][1:]\nxy = lambda v: tuple(map(float, v[:2]))\n\nboard = parse(BOARD)\nnets = {n[1]: n[2] for n in pick(board, &quot;net&quot;)}; name = lambda v: nets.get(v, v)          # newer files give the name itself\nREF = &quot;In1.Cu&quot;                                          # the layer that carries the return current of the top layer\ntracks = [(name(one(s, &quot;net&quot;)[0]), one(s, &quot;layer&quot;)[0], xy(one(s, &quot;start&quot;)), xy(one(s, &quot;end&quot;))) for s in pick(board, &quot;segment&quot;)]\nvias = [(name(one(v, &quot;net&quot;)[0]), xy(one(v, &quot;at&quot;))) for v in pick(board, &quot;via&quot;)]\ndef ground(b): return [[xy(p[1:]) for p in pick(pick(fill, &quot;pts&quot;)[0], &quot;xy&quot;)] for z in pick(b, &quot;zone&quot;) if name(one(z, &quot;net&quot;)[0]) == &quot;GND&quot;\n                       for fill in pick(z, &quot;filled_polygon&quot;) if one(fill, &quot;layer&quot;)[0] == REF]\nplanes = ground(board)\nprint(f&quot;{len(nets) - 1} nets, {len(tracks)} track pieces, {len(vias)} vias, {len(planes)} filled plane&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>6 nets, 7 track pieces, 2 vias, 1 filled plane</code></pre>\n<p>Notice <code>filled_polygon</code>. The outline that the designer drew has no slot in it. Only the filled copper does. A check that reads the outline finds nothing. Notice <code>REF</code> too. Most boards also have ground copper on the outer layers, and that must not hide a slot in the plane.</p>"
+    },
+    {
+     "title": "Try the easy check first",
+     "html": "<p>The easy check asks whether both ends of each piece have copper below. It looks reasonable.</p>\n<pre tabindex=\"0\"><code>def inside(p, poly):                                    # count how often a line to the right crosses the edge\n    x, y = p; hit = False\n    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):\n        if (y1 &gt; y) != (y2 &gt; y) and x &lt; (x2 - x1) * (y - y1) / (y2 - y1) + x1: hit = not hit\n    return hit\n\ncopper = lambda p: any(inside(p, poly) for poly in planes)\nfast = [t for t in tracks if t[0] in FAST]\nprint(&quot;ends only:&quot;, sorted({n for n, _, a, b in fast if not (copper(a) and copper(b))}))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>ends only: ['CLK100']</code></pre>\n<p>It finds the clock and misses PCIE_TX, the clearest fault on the board. Both of that trace's ends are on solid ground.</p>"
+    },
+    {
+     "title": "Walk along the trace",
+     "html": "<p>Test a point every 0.1 mm and add up the length without copper below. Leave out pieces on the bottom layer, because their nearest plane is a different one.</p>\n<pre tabindex=\"0\"><code>def gap(a, b, step=0.1):\n    d = math.dist(a, b); n = max(1, round(d / step))\n    return sum(not copper((a[0] + (b[0] - a[0]) * (i + .5) / n, a[1] + (b[1] - a[1]) * (i + .5) / n)) for i in range(n)) * d / n\n\nfound = {}\nfor net, layer, a, b in fast:\n    if layer == &quot;F.Cu&quot;: found[net] = found.get(net, 0) + gap(a, b)\nfor net, mm in sorted(found.items(), key=lambda r: -r[1]): print(f&quot;{net:8} {mm:5.1f} mm without ground below&quot;, &quot;FAULT&quot; if mm &gt; 0.5 else &quot;ok&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>CLK100    20.8 mm without ground below FAULT\nPCIE_TX    4.0 mm without ground below FAULT\nUSB_DP     0.0 mm without ground below ok\nSATA_RX    0.0 mm without ground below ok</code></pre>\n<p>By hand, PCIE_TX has 4 mm over the slot. CLK100 enters at x = 48 and has 2.8 mm on the slope plus 18 mm straight, which makes 20.8 mm.</p>"
+    },
+    {
+     "title": "Look at the layer changes",
+     "html": "<p>When a fast trace changes layer, its return current must change plane too. Without a ground via close by, it takes a long way round. A common rule asks for one within about 1 mm. Choose your own limit.</p>\n<pre tabindex=\"0\"><code>def nearest(net_at): return min(math.dist(net_at, p) for n, p in vias if n == &quot;GND&quot;)\nfor net, p in vias:\n    if net in FAST: print(f&quot;{net} changes layer at {p}: nearest ground via {nearest(p):.1f} mm away&quot;, &quot;FAULT&quot; if nearest(p) &gt; 1 else &quot;ok&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>SATA_RX changes layer at (80.0, 50.0): nearest ground via 63.9 mm away FAULT</code></pre>"
+    },
+    {
+     "title": "Test the test",
+     "html": "<p>Move the slot, and the answers must move with it. Close it, and the slot faults must go. Pour ground on the bottom layer, or make the plane a power plane, and the faults must not disappear.</p>\n<pre tabindex=\"0\"><code>def faults(text):\n    global planes\n    planes = ground(parse(text))\n    total = {}\n    for net, layer, p, q in fast:\n        if layer == &quot;F.Cu&quot;: total[net] = total.get(net, 0) + gap(p, q)\n    return sorted(n for n, mm in total.items() if mm &gt; 0.5)\n\nprint(&quot;as drawn:     &quot;, faults(BOARD))\nprint(&quot;slot closed:  &quot;, faults(BOARD.replace(&quot;(xy 48 0) (xy 48 60) (xy 52 60) (xy 52 0) &quot;, &quot;&quot;)))\nprint(&quot;slot longer:  &quot;, faults(BOARD.replace(&quot;48 60&quot;, &quot;48 75&quot;).replace(&quot;52 60&quot;, &quot;52 75&quot;)))\npour = ' (zone (net 1) (layer &quot;B.Cu&quot;) (filled_polygon (layer &quot;B.Cu&quot;) (pts (xy 0 0) (xy 100 0) (xy 100 80) (xy 0 80))))\\n (segment (start 10 20)'\nprint(&quot;ground pour:  &quot;, faults(BOARD.replace(&quot; (segment (start 10 20)&quot;, pour)))\nprint(&quot;not ground:   &quot;, faults(BOARD.replace(&quot;(zone (net 1)&quot;, &quot;(zone (net 5)&quot;)))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>as drawn:      ['CLK100', 'PCIE_TX']\nslot closed:   []\nslot longer:   ['CLK100', 'PCIE_TX', 'USB_DP']\nground pour:   ['CLK100', 'PCIE_TX']\nnot ground:    ['CLK100', 'PCIE_TX', 'SATA_RX', 'USB_DP']</code></pre>\n<p>This check knows only one plane, straight tracks and one layer above it. It ignores arcs, plane changes and the width of the return path. Use it to choose where to look. Then look.</p>"
+    }
+   ]
+  },
+  {
+   "id": "cpu-burst",
+   "no": 8,
+   "title": "Find how long a processor may boost before it gets too hot",
+   "field": "Thermal",
+   "area": "physics",
+   "level": "Intermediate",
+   "minutes": 55,
+   "needs": "Python 3, NumPy, SciPy and scikit-learn",
+   "intro": "A PC processor may draw far more than its rated power for a short time. Learn the cooler's behaviour from one heating curve, predict how long the burst can last, and see why a flexible model fails where a small physical one works.",
+   "ai": "Two learned models compete, a forest of decision trees and a small physical model whose numbers are fitted to the data.",
+   "check": "You hold back a test that the models never saw, at a power they never saw. You also decide the margin, because the sensor is not at the hottest spot.",
+   "next": "Block the airflow by raising the last resistance from 0.22 to 0.35 K/W, and see how the safe time changes. Then record a real curve from your own PC's temperature sensor and fit it. Fix the fan at one speed first, or the cooler changes while you measure, and leave the power limit at the maker's setting.",
+   "src": [
+    [
+     "Least squares fitting in SciPy",
+     "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html"
+    ],
+    [
+     "OpenTherm: learned thermal models on designs they have not seen, 2026",
+     "https://arxiv.org/abs/2608.23977"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Make a cooler to measure",
+     "html": "<p>We use an invented desktop cooler, so that we know the truth. Heat passes from the chip to its lid, from the lid to the heat sink, and from there to the air. Each has a heat capacity. The sensor adds noise of 0.5 degrees and reports whole degrees, as many do.</p>\n<pre tabindex=\"0\"><code>import numpy as np\nfrom scipy.optimize import least_squares\nR, C = np.array([0.10, 0.12, 0.22]), np.array([12.0, 90.0, 600.0])        # K/W and J/K, chip to lid, lid to sink, sink to air\nAIR = 30.0\n\ndef true_run(power, dt=0.05):                                             # power: watts for each second\n    t = np.full(3, AIR); out = []\n    for p in power:\n        for _ in range(int(1 / dt)):\n            flow = np.array([(t[0] - t[1]) / R[0], (t[1] - t[2]) / R[1], (t[2] - AIR) / R[2]])\n            t = t + dt * np.array([p - flow[0], flow[0] - flow[1], flow[1] - flow[2]]) / C\n        out.append(t[0])\n    return np.array(out)\n\nrng = np.random.default_rng(0)\nmeasure = lambda power: np.round(true_run(power) + rng.normal(0, 0.5, len(power)))\nsteady = true_run(np.full(3000, 65.0))[-1]\nprint(f&quot;65 W for a long time: {steady:.1f} C, by hand {AIR + 65 * R.sum():.1f} C&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>65 W for a long time: 58.6 C, by hand 58.6 C</code></pre>"
+    },
+    {
+     "title": "Take one heating curve",
+     "html": "<p>Run 65 W for ten minutes, then idle at 10 W for five. That is all the training data we allow.</p>\n<pre tabindex=\"0\"><code>train = np.r_[np.full(600, 65.0), np.full(300, 10.0)]; seen = measure(train)\nprint(&quot;after 1, 10, 60 and 600 seconds:&quot;, *seen[[0, 9, 59, 599]], &quot;C&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>after 1, 10, 60 and 600 seconds: 34.0 40.0 47.0 58.0 C</code></pre>"
+    },
+    {
+     "title": "Fit a small physical model",
+     "html": "<p>A sum of a few exponential terms describes any cooler of this kind, as long as the airflow stays the same. Each term has a size and a time. Fit one, two and three terms, and look at the error that is left.</p>\n<pre tabindex=\"0\"><code>def response(params, power):\n    size, tau = np.exp(params.reshape(2, -1)); out = np.zeros(len(power))\n    for r, s in zip(size, tau):\n        k, x = np.exp(-1 / s), 0.0\n        for i, p in enumerate(power): x = x * k + r * p * (1 - k); out[i] += x\n    return AIR + out\n\nfits = {}\nfor n in (1, 2, 3):\n    start = np.log(np.r_[np.full(n, 0.4 / n), np.geomspace(3, 200, n) if n &gt; 1 else [60]])\n    fits[n] = least_squares(lambda q: response(q, train) - seen, start).x\n    miss = response(fits[n], train) - seen\n    size, tau = np.exp(fits[n].reshape(2, -1)); print(f&quot;{n} terms: typical miss {np.sqrt((miss ** 2).mean()):.2f} K, times {np.sort(tau).round(1)} s, total {size.sum():.3f} K/W (true {R.sum():.2f})&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>1 terms: typical miss 2.11 K, times [77.5] s, total 0.419 K/W (true 0.44)\n2 terms: typical miss 0.59 K, times [  5.2 152.7] s, total 0.439 K/W (true 0.44)\n3 terms: typical miss 0.56 K, times [  0.6  10.  157.9] s, total 0.440 K/W (true 0.44)</code></pre>"
+    },
+    {
+     "title": "Give a flexible model the same data",
+     "html": "<p>A random forest knows nothing about heat. It gets the power now and the average power over the last 5, 30, 120 and 600 seconds.</p>\n<pre tabindex=\"0\"><code>from sklearn.ensemble import RandomForestRegressor\ndef features(power):\n    c = np.r_[0, np.cumsum(power)]; i = np.arange(1, len(power) + 1)\n    return np.c_[power, np.stack([(c[i] - c[np.maximum(i - k, 0)]) / k for k in (5, 30, 120, 600)], 1)]\nforest = RandomForestRegressor(300, random_state=0, n_jobs=1).fit(features(train), seen)\nmiss = forest.predict(features(train)) - seen; print(f&quot;forest, on the data it learned from: typical miss {np.sqrt((miss ** 2).mean()):.2f} K&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>forest, on the data it learned from: typical miss 0.25 K</code></pre>\n<p>The forest looks better. Don't believe it yet.</p>"
+    },
+    {
+     "title": "Ask about a burst that neither has seen",
+     "html": "<p>The new load idles at 20 W, bursts to 180 W for a minute, and then holds 65 W.</p>\n<pre tabindex=\"0\"><code>burst = np.r_[np.full(300, 20.0), np.full(60, 180.0), np.full(240, 65.0)]; truth = true_run(burst)\nfor name, guess in [(&quot;1 term&quot;, response(fits[1], burst)), (&quot;2 terms&quot;, response(fits[2], burst)), (&quot;3 terms&quot;, response(fits[3], burst)), (&quot;forest&quot;, forest.predict(features(burst)))]:\n    print(f&quot;{name:8} peak {guess.max():5.1f} C, largest miss {np.abs(guess - truth).max():5.1f} K&quot;)\nprint(f&quot;truth    peak {truth.max():5.1f} C&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>1 term   peak  74.4 C, largest miss  16.9 K\n2 terms  peak  79.9 C, largest miss   4.3 K\n3 terms  peak  80.4 C, largest miss   1.7 K\nforest   peak  58.7 C, largest miss  25.5 K\ntruth    peak  80.3 C</code></pre>"
+    },
+    {
+     "title": "Turn it into a limit",
+     "html": "<p>How long may 180 W last from idle before the chip reaches 95 C? Compare with the sum from the datasheet, which uses only the total resistance and has no time in it.</p>\n<pre tabindex=\"0\"><code>def seconds(run, limit=95.0):\n    t = run(np.r_[np.full(300, 20.0), np.full(400, 180.0)])[300:]; hot = np.flatnonzero(t &gt; limit)\n    return f&quot;{hot[0]} s&quot; if len(hot) else &quot;never&quot;\nprint(&quot;truth:&quot;, seconds(true_run))\nfor n in fits: print(f&quot;{n} terms:&quot;, seconds(lambda p: response(fits[n], p)))\nprint(&quot;with 5 K of margin, 3 terms:&quot;, seconds(lambda p: response(fits[3], p), 90.0))\nprint(&quot;forest:&quot;, seconds(lambda p: forest.predict(features(p))))\nprint(f&quot;total resistance only: {int((95 - AIR) / R.sum())} W is safe for ever, and nothing about 180 W&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>truth: 170 s\n1 terms: 145 s\n2 terms: 171 s\n3 terms: 171 s\nwith 5 K of margin, 3 terms: 124 s\nforest: never\ntotal resistance only: 147 W is safe for ever, and nothing about 180 W</code></pre>\n<p>The forest never reaches 95 C, because a forest can't answer above the highest temperature that it has seen. It had the smallest miss on its own data, and here it would let the chip run into its limit, where a real processor slows itself down or shuts off. The fitted cooler needs only three pairs of numbers, and they mean something. One term is too few: it would stop the burst 25 seconds early.</p>"
+    }
+   ]
+  },
+  {
+   "id": "machine-check",
+   "no": 9,
+   "title": "Decode machine-check errors and find the weak memory channel",
+   "field": "x86 platform",
+   "area": "platform",
+   "level": "Intermediate",
+   "minutes": 60,
+   "needs": "Python 3, NumPy and SciPy",
+   "intro": "An Intel processor reports memory and cache errors as 64-bit numbers. Let an AI draft the decoder, prove it bit by bit, and then decide from a log which memory channel deserves a new module.",
+   "ai": "Claude drafts the decoder from the layout in Intel's manual.",
+   "check": "You test the decoder on codes that you build by hand. You also decide what counts as evidence, because the channel with the most errors is not always the broken one.",
+   "next": "Add uncorrected errors to the log and make them stop the machine in your report, whatever the count says. Then read the errors of a Linux machine with an Intel processor that you look after, with <code>rasdaemon</code>, and compare its words with your decoder's.",
+   "src": [
+    [
+     "Intel Software Developer's Manual, volume 3B, machine-check chapters",
+     "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html"
+    ],
+    [
+     "Memory failure prediction on x86 and ARM servers, 2024",
+     "https://arxiv.org/abs/2406.05354"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Know the layout",
+     "html": "<p>Each error bank has a status register. Intel's Software Developer's Manual, volume 3B, gives the layout. We use a small part of it.</p>\n<pre tabindex=\"0\"><code>bit 63      the entry is valid\nbit 62      another error came while this entry was still full, so one was lost (overflow)\nbit 61      the error was not corrected\nbit 58      the address register holds an address\nbit 57      the processor's state may be damaged\nbits 52-38  number of corrected errors, if the processor supports it\nbits 15-0   the error code</code></pre>\n<p>For a memory controller, the error code is <code>000F 0000 1MMM CCCC</code> in binary. MMM is the kind of access and CCCC the channel, where 1111 means that it is not known. F is a filter flag and says nothing about the kind of error. AMD processors use other codes, so this decoder is for Intel.</p>"
+    },
+    {
+     "title": "Draft the decoder",
+     "html": "<p>Claude drafted this from the request &quot;decode these fields, and name the kind of error&quot;. We left one mistake in it on purpose. The three other families in the code are the cache, the translation buffer (TLB) and the bus.</p>\n<pre tabindex=\"0\"><code>KIND = {0: &quot;other&quot;, 1: &quot;read&quot;, 2: &quot;write&quot;, 3: &quot;address or command&quot;, 4: &quot;scrub&quot;}\n\ndef decode(status):\n    bit = lambda n: status &gt;&gt; n &amp; 1\n    if not bit(63): return None\n    code = status &amp; 0xFFFF\n    out = dict(lost=bit(62), uncorrected=bit(61), address=bit(58), damaged=bit(57), count=status &gt;&gt; 38 &amp; 0x7FFF)\n    if code &amp; 0xFF80 == 0x0080: out |= dict(family=&quot;memory&quot;, kind=KIND.get(code &gt;&gt; 4 &amp; 7, &quot;reserved&quot;), channel=None if code &amp; 15 == 15 else code &amp; 15)\n    elif code &amp; 0xFF00 == 0x0100: out |= dict(family=&quot;cache&quot;, level=code &amp; 3)\n    elif code &amp; 0xFFF0 == 0x0010: out |= dict(family=&quot;tlb&quot;, level=code &amp; 3)\n    elif code &amp; 0xF800 == 0x0800: out |= dict(family=&quot;bus&quot;)\n    else: out |= dict(family=&quot;unknown&quot;)\n    return out\nprint(decode(0x8C00004000010091))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>{'lost': 0, 'uncorrected': 0, 'address': 1, 'damaged': 0, 'count': 1, 'family': 'memory', 'kind': 'read', 'channel': 1}</code></pre>"
+    },
+    {
+     "title": "Attack it with codes you build",
+     "html": "<p>Build a code from its parts and ask for the parts back. Do it for every kind, channel and count that matters, with the filter flag both off and on.</p>\n<pre tabindex=\"0\"><code>def build(kind, channel, count, uncorrected=0, flag=0):\n    return 1 &lt;&lt; 63 | uncorrected &lt;&lt; 61 | 1 &lt;&lt; 58 | count &lt;&lt; 38 | flag &lt;&lt; 12 | 0x80 | kind &lt;&lt; 4 | channel\n\ndef attack(fn):\n    bad = []\n    for kind in range(5):\n        for channel in range(16):\n            for count in (0, 1, 2, 32767):\n                for flag in (0, 1):\n                    got = fn(build(kind, channel, count, 0, flag))\n                    want = (&quot;memory&quot;, KIND[kind], None if channel == 15 else channel, count)\n                    if (got.get(&quot;family&quot;), got.get(&quot;kind&quot;), got.get(&quot;channel&quot;), got[&quot;count&quot;]) != want: bad.append((flag, got[&quot;family&quot;]))\n    return bad\nbad = attack(decode); print(f&quot;{len(bad)} of 640 wrong:&quot;, sorted(set(bad)))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>320 of 640 wrong: [(1, 'unknown')]</code></pre>\n<p>Every failure has the filter flag set, so half of the codes fail. The draft compares bit 12 as if it were part of the code, so a real memory error becomes &quot;unknown&quot;. On a real server, those errors would vanish from the count.</p>"
+    },
+    {
+     "title": "Repair it and attack again",
+     "html": "<pre tabindex=\"0\"><code>def decode_fixed(status): return decode(status &amp; ~(1 &lt;&lt; 12))\nprint(len(attack(decode_fixed)), &quot;of 640 wrong&quot;)\nprint(&quot;not valid:&quot;, decode_fixed(0x0C00004000010091), &quot;| cache example:&quot;, decode_fixed(1 &lt;&lt; 63 | 0x0135)[&quot;family&quot;])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>0 of 640 wrong\nnot valid: None | cache example: cache</code></pre>"
+    },
+    {
+     "title": "Read a month of errors",
+     "html": "<p>This log is simulated and has one memory controller. On a real server, also record the socket and the bank, because each controller counts its channels from 0. Eight channels share a low background of single errors. Channel 5 has a weak module that gives errors on many days. Channel 2 had one bad hour, when a single event was reported 400 times.</p>\n<pre tabindex=\"0\"><code>import numpy as np\nfrom scipy.stats import poisson\nrng = np.random.default_rng(3); log = []                       # (day, status)\nfor ch in range(8):\n    for day in range(30): log += [(day, build(1, ch, 1, flag=int(rng.integers(2)))) for _ in range(rng.poisson(0.10))]\nfor day in range(30): log += [(day, build(int(rng.choice([1, 4])), 5, 1, flag=int(rng.integers(2)))) for _ in range(rng.poisson(0.8))]\nlog += [(11, build(1, 2, 1))] * 400\n\ndef table(fn):\n    errors, days = np.zeros(8, int), [set() for _ in range(8)]\n    for day, s in log:\n        d = fn(s)\n        if d[&quot;family&quot;] == &quot;memory&quot; and d[&quot;channel&quot;] is not None: errors[d[&quot;channel&quot;]] += d[&quot;count&quot;]; days[d[&quot;channel&quot;]].add(day)\n    return errors, np.array([len(x) for x in days])\n\nfor name, fn in ((&quot;first draft&quot;, decode), (&quot;repaired&quot;, decode_fixed)):\n    errors, days = table(fn); print(f&quot;{name:11} errors {errors}  days with an error {days}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>first draft errors [  1   0 401   1   1   9   1   2]  days with an error [1 0 2 1 1 8 1 2]\nrepaired    errors [  2   2 403   3   4  21   1   2]  days with an error [ 2  2  4  3  4 16  1  2]</code></pre>"
+    },
+    {
+     "title": "Ask the right question",
+     "html": "<p>&quot;Most errors&quot; points at channel 2. But one event that repeats is a different fault from a module that fails again and again. Count the days with an error, and compare each channel with the middle of the other seven.</p>\n<pre tabindex=\"0\"><code>errors, days = table(decode_fixed)\nprint(&quot;most errors: channel&quot;, errors.argmax())\nfor ch in range(8):\n    usual = max(np.median(np.delete(days, ch)), 1); chance = poisson.sf(days[ch] - 1, usual)\n    if chance &lt; 0.01 / 8: print(f&quot;channel {ch}: errors on {days[ch]} days, usual is {usual:.0f}. By chance: &quot; + (&quot;less than 1 in a million&quot; if chance &lt; 1e-6 else f&quot;1 in {1 / chance:,.0f}&quot;))</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>most errors: channel 2\nchannel 5: errors on 16 days, usual is 2. By chance: less than 1 in a million</code></pre>\n<p>Both channels deserve a look, in a different way. Move the module from channel 5 to another slot. If the errors follow it, replace it. If they stay, look at the slot, the traces and the settings. For channel 2, read what else happened on day 11.</p>"
+    }
+   ]
+  },
+  {
+   "id": "shmoo-map",
+   "no": 10,
+   "title": "Map where a board passes with fewer tests",
+   "field": "Hardware validation",
+   "area": "bench",
+   "level": "Intermediate",
+   "minutes": 55,
+   "needs": "Python 3, NumPy and scikit-learn",
+   "intro": "A shmoo plot shows at which voltages and speeds a board works. Testing every point takes most of a day. Let a model choose the points, compare it with a plain halving search, and find out what both of them miss.",
+   "ai": "A classifier learns the border between pass and fail and asks for the test it is least sure about.",
+   "check": "You decide which corners must be tested whatever the model says. You also keep some tests back to look where nobody expects a fault.",
+   "next": "Move the hole or make it half as large, and see which net still finds it. Then repeat each test near the border three times and see how much the map improves.",
+   "src": [
+    [
+     "Support vector machines in scikit-learn",
+     "https://scikit-learn.org/stable/modules/svm.html"
+    ],
+    [
+     "LoopHIL: AI models at a real test bench, 2026",
+     "https://arxiv.org/abs/2610.24231"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Make a board to test",
+     "html": "<p>We use an invented memory link, so that we know the truth. It fails when the voltage is too low for the speed. It also has a small hole: around 1.02 V and 5.2 GT/s, a resonance makes it fail inside the good region. Near the border, the result of one test is partly luck.</p>\n<pre tabindex=\"0\"><code>import numpy as np\nV = np.round(np.linspace(0.80, 1.10, 31), 3); S = np.round(np.linspace(4.0, 6.4, 25), 2)          # volts, GT/s\ngrid = np.array([(v, s) for v in V for s in S])\ndef margin(v, s):                                                          # above 0 it works\n    hole = ((v - 1.02) / 0.02) ** 2 + ((s - 5.2) / 0.12) ** 2 &lt; 1\n    return np.where(hole, -0.05, (v - 0.80) - 0.085 * (s - 4.0) - 0.012 * (s - 4.0) ** 2)\ngood = margin(grid[:, 0], grid[:, 1]) &gt; 0\ndef test(i, rng): return margin(*grid[i]) + rng.normal(0, 0.003) &gt; 0\ninside = np.flatnonzero(((grid[:, 0] - 1.02) / 0.02) ** 2 + ((grid[:, 1] - 5.2) / 0.12) ** 2 &lt; 1)\nprint(f&quot;{len(grid)} points, {good.mean():.0%} pass, {len(inside)} of them in the hole&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>775 points, 57% pass, 9 of them in the hole</code></pre>"
+    },
+    {
+     "title": "Test every point once",
+     "html": "<p>This is the reference. Each point costs a minute on a real bench, plus the time to let the board settle.</p>\n<pre tabindex=\"0\"><code>def show(state):\n    for s in range(len(S) - 1, -1, -2): print(f&quot;{S[s]:.1f} &quot; + &quot;&quot;.join(&quot;.#&quot;[int(state[v * len(S) + s])] for v in range(len(V))))\nrng = np.random.default_rng(0); every = np.array([test(i, rng) for i in range(len(grid))])\nshow(every); print(&quot;GT/s  0.80 V on the left, 1.10 V on the right. # is a pass&quot;)\nwrong = lambda state: (state != good).sum()\nprint(f&quot;all {len(grid)} tests: {wrong(every)} points wrong&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>6.4 ............................###\n6.2 .........................######\n6.0 ......................#########\n5.8 ....................###########\n5.6 .................##############\n5.4 ...............################\n5.2 ............#########...#######\n5.0 ..........#####################\n4.8 ........#######################\n4.6 ......#########################\n4.4 ...############################\n4.2 ..#############################\n4.0 ###############################\nGT/s  0.80 V on the left, 1.10 V on the right. # is a pass\nall 775 tests: 6 points wrong</code></pre>"
+    },
+    {
+     "title": "Halve the range at each speed",
+     "html": "<p>The old way needs no AI. At each speed, test the middle voltage. If it passes, go lower. If it fails, go higher. Five tests find the border among 31 voltages.</p>\n<pre tabindex=\"0\"><code>def halving(seed):\n    rng = np.random.default_rng(seed); state = np.zeros(len(grid), bool); used = 0\n    for s in range(len(S)):\n        low, high = 0, len(V)\n        while low &lt; high:\n            mid = (low + high) // 2; used += 1\n            if test(mid * len(S) + s, rng): high = mid\n            else: low = mid + 1\n        state[[v * len(S) + s for v in range(low, len(V))]] = True\n    return state, used\nr = [halving(s) for s in range(10)]\nprint(&quot;tests:&quot;, r[0][1], &quot;| points wrong in ten runs:&quot;, *[wrong(x) for x, _ in r])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>tests: 125 | points wrong in ten runs: 14 13 15 17 14 15 16 13 13 16</code></pre>"
+    },
+    {
+     "title": "Let a model choose the tests",
+     "html": "<p>Start with the four corners and eight random points. Then always test the point where the model is closest to fifty-fifty.</p>\n<pre tabindex=\"0\"><code>import warnings; warnings.filterwarnings(&quot;ignore&quot;)\nfrom sklearn.svm import SVC\nX = (grid - grid.min(0)) / (grid.max(0) - grid.min(0))\ncorners = [0, len(S) - 1, len(grid) - len(S), len(grid) - 1]\n\ndef learn(seed, budget=60):\n    rng = np.random.default_rng(seed); tried = corners + list(rng.choice(len(grid), 8, replace=False)); got = [test(i, rng) for i in tried]\n    while True:\n        m = SVC(C=100, gamma=1.0).fit(X[tried], got); d = np.abs(m.decision_function(X)); d[tried] = 9\n        if len(tried) == budget: return m.predict(X), tried\n        i = int(d.argmin()); tried.append(i); got.append(test(i, rng))\nfor b in (30, 60):\n    r = [learn(s, b) for s in range(10)]; print(f&quot;{b} tests | points wrong in ten runs:&quot;, *[wrong(x) for x, _ in r])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>30 tests | points wrong in ten runs: 13 30 21 12 22 13 24 20 48 28\n60 tests | points wrong in ten runs: 11 12 12 10 12 13 11 11 21 11</code></pre>\n<p>With half the tests, the model's map is about as good as the one from halving. With 30 tests, it depends on luck.</p>"
+    },
+    {
+     "title": "Ask who found the hole",
+     "html": "<p>Count only the points in the hole. A map that calls them a pass would send the board to customers with a fault inside its normal range.</p>\n<pre tabindex=\"0\"><code>for name, runs in ((&quot;halving&quot;, [halving(s)[0] for s in range(10)]), (&quot;model, 60 tests&quot;, [learn(s)[0] for s in range(10)])):\n    print(f&quot;{name}: hole seen in {sum((~x[inside]).any() for x in runs)} of 10 runs&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>halving: hole seen in 0 of 10 runs\nmodel, 60 tests: hole seen in 0 of 10 runs</code></pre>\n<p>Both methods believe that there is one clean border. Neither looks far behind it. The full sweep showed the hole at once, as dots inside the field of passes.</p>"
+    },
+    {
+     "title": "Spend some tests on doubt",
+     "html": "<p>Add a coarse net of tests over the region that should pass, and treat every failure as a finding. How fine must the net be? One try can be lucky, so start each net at every possible place and count how often it hits the hole.</p>\n<pre tabindex=\"0\"><code>def net(state, dv, ds):\n    tests, hits = [], []\n    for v0 in range(dv):\n        for s0 in range(ds):                                       # every place where the net can start\n            pts = [i for v in range(v0, len(V), dv) for s in range(s0, len(S), ds) if state[i := v * len(S) + s]]\n            tests.append(len(pts)); hits.append(any(i in inside for i in pts))\n    return np.mean(tests), np.mean(hits)\nstate = learn(0)[0]\nfor dv, ds in ((6, 6), (4, 4), (3, 3)): n, hit = net(state, dv, ds); print(f&quot;every {dv} voltages and {ds} speeds: about {n:.0f} more tests, hits the hole from {hit:.0%} of the starting places&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>every 6 voltages and 6 speeds: about 12 more tests, hits the hole from 25% of the starting places\nevery 4 voltages and 4 speeds: about 28 more tests, hits the hole from 56% of the starting places\nevery 3 voltages and 3 speeds: about 50 more tests, hits the hole from 100% of the starting places</code></pre>\n<p>The hole is three points wide and three high. Only a net whose steps are no wider than that is sure to hit it. So decide first how small a hole you must catch, and let that set the number of tests.</p>"
+    }
+   ]
+  },
+  {
+   "id": "power-mode",
+   "no": 11,
+   "title": "Find a power mode for an edge camera with few measurements",
+   "field": "Edge design",
+   "area": "edge",
+   "level": "Intermediate",
+   "minutes": 55,
+   "needs": "Python 3, NumPy and scikit-learn",
+   "intro": "An edge computer offers thousands of combinations of clock speeds and cores. Find one that keeps 30 pictures a second within the heat that a sealed box can lose, and measure only a few of them.",
+   "ai": "A Gaussian process predicts time and power for modes that you have not measured, and says how unsure it is.",
+   "check": "You set the limits, and you measure the winner again for long enough to reach its final temperature.",
+   "next": "Run <code>model</code> again with the cold limit in place of 15 W, and count how often it finds a mode that fits. Then measure a real module with a power meter on its input, and put its numbers in place of <code>device</code>.",
+   "src": [
+    [
+     "Pagoda: time and energy of edge computers in many power modes, 2025",
+     "https://arxiv.org/abs/2509.20189"
+    ],
+    [
+     "Energy of vision models on two edge computers, 2026",
+     "https://arxiv.org/abs/2610.20136"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Make a device to measure",
+     "html": "<p>Our module is invented, so we know the best answer. Its picture time has a part for the processor, a part for the graphics unit and a part for memory. The two in the middle overlap, so the slower one counts. Power grows faster than the clock, because higher clocks need more voltage. Each measurement has 2% of error.</p>\n<pre tabindex=\"0\"><code>import numpy as np\nCPU, GPU, MEM, CORES = np.linspace(0.5, 2.2, 12), np.linspace(0.3, 1.3, 11), np.array([0.7, 2.1, 3.2]), np.array([2, 4, 6, 8])\nmodes = np.array([(c, g, m, n) for c in CPU for g in GPU for m in MEM for n in CORES])\ndef device(x):\n    c, g, m, n = x.T\n    time = 9 / (c * n ** 0.5) + np.maximum(16 / g, 34 / m)                                     # ms for a picture\n    power = 3.5 + 0.25 * n * c ** 2.4 + 9.0 * g ** 2.2 * np.minimum(1, (16 / g) / (34 / m)) + 1.1 * m          # watts\n    return time, power\ntime, power = device(modes)\nprint(f&quot;{len(modes)} modes, {time.min():.1f} to {time.max():.1f} ms, {power.min():.1f} to {power.max():.1f} W&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>1584 modes, 13.8 to 66.1 ms, 5.0 to 36.3 W</code></pre>"
+    },
+    {
+     "title": "Set the limits",
+     "html": "<p>Thirty pictures a second leave 33.3 ms for each. Keep 10% of that as a reserve, so 30 ms. The sealed box can lose 15 W, and we want the lowest energy for a picture.</p>\n<pre tabindex=\"0\"><code>energy = time * power / 1000                                          # joules for a picture\nfits = (time &lt;= 30) &amp; (power &lt;= 15); best = energy[fits].min()\nprint(f&quot;{fits.sum()} modes fit ({fits.mean():.0%}). Best {best:.3f} J&quot;)\ntop = np.argmin(time); print(f&quot;fastest mode: {time[top]:.1f} ms, {power[top]:.1f} W, {energy[top]:.3f} J, too hot for the box&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>187 modes fit (12%). Best 0.295 J\nfastest mode: 13.8 ms, 36.3 W, 0.500 J, too hot for the box</code></pre>"
+    },
+    {
+     "title": "Learn from 20 measurements",
+     "html": "<p>Measure 10 random modes. Then choose 10 more: among those that the model expects to fit, take the one with the lowest hopeful energy. The rival measures 20 random modes and keeps the best that fits.</p>\n<pre tabindex=\"0\"><code>import warnings; warnings.filterwarnings(&quot;ignore&quot;)\nfrom sklearn.gaussian_process import GaussianProcessRegressor\nfrom sklearn.gaussian_process.kernels import RBF, WhiteKernel\nX = (modes - modes.min(0)) / (modes.max(0) - modes.min(0))\ndef measure(i, rng): return time[i] * rng.normal(1, 0.02), power[i] * rng.normal(1, 0.02)\ndef fit(ids, y): return GaussianProcessRegressor(RBF([1.0] * 4, (0.1, 30)) + WhiteKernel(1e-3, (1e-5, 1e-1)), normalize_y=True, random_state=0).fit(X[ids], np.log(y))\n\ndef pick(ids, y):\n    ok = [k for k in range(len(ids)) if y[k][0] &lt;= 30 and y[k][1] &lt;= 15]\n    return ids[min(ok, key=lambda k: y[k][0] * y[k][1])] if ok else None\ndef model(seed, start=10, budget=20):\n    rng = np.random.default_rng(seed); ids = list(rng.choice(len(modes), start, replace=False)); y = [measure(i, rng) for i in ids]\n    while len(ids) &lt; budget:\n        a = np.array(y); (lt, st), (lp, sp) = [fit(ids, a[:, k]).predict(X, return_std=True) for k in (0, 1)]\n        score = lt + lp - 0.5 * (st + sp) + 9 * np.clip(lt - np.log(30), 0, None) + 9 * np.clip(lp - np.log(15), 0, None); score[ids] = 99\n        i = int(score.argmin()); ids.append(i); y.append(measure(i, rng))\n    return pick(ids, y)\ndef chance(seed, budget=20):\n    rng = np.random.default_rng(seed); ids = list(rng.choice(len(modes), budget, replace=False)); return pick(ids, [measure(i, rng) for i in ids])\n\ndef line(name, picks): print(f&quot;{name:7}&quot;, &quot; &quot;.join(&quot;none &quot; if i is None else f&quot;{energy[i]:.3f}&quot; + (&quot;&quot; if fits[i] else &quot;!&quot;) for i in picks))\nA, B = [model(s) for s in range(10)], [chance(s) for s in range(10)]\nline(&quot;model&quot;, A); line(&quot;random&quot;, B); print(f&quot;best    {best:.3f} J   (! means the true values break a limit)&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>model   0.315 0.295 0.307 0.302 0.317 0.335 0.295 0.296 0.301 0.301\nrandom  0.335 none  0.296 none  0.303 0.298 0.342 0.306 0.336! 0.298\nbest    0.295 J   (! means the true values break a limit)</code></pre>"
+    },
+    {
+     "title": "Try the engineer's way",
+     "html": "<p>You know something about the device. The slowest part sets the pace, so match the graphics unit to the memory. Then lower the processor's clock until the time just fits. That takes a few measurements for each memory speed.</p>\n<pre tabindex=\"0\"><code>def engineer(seed):\n    rng = np.random.default_rng(seed); ids, y = [], []\n    for m in MEM[::-1]:\n        for g in sorted(GPU, key=lambda g: abs(16 / g - 34 / m))[:2]:                       # the two clocks closest to balance\n            for n in (4, 8):\n                for c in (CPU[4], CPU[8]):\n                    if len(ids) == 20: break\n                    i = int(np.flatnonzero((modes == (c, g, m, n)).all(1))[0]); ids.append(i); y.append(measure(i, rng))\n    return pick(ids, y)\nC = [engineer(s) for s in range(10)]; line(&quot;by hand&quot;, C)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>by hand 0.311 0.311 0.311 0.311 0.311 0.311 0.311 0.311 0.311 0.311</code></pre>\n<p>By hand comes close to the best, because the rule fits this device. The model finds a little more on average and needs no knowledge of the device. In these ten runs only random choice failed. Over 40 runs, every method sometimes picked a mode just over a limit, because each measurement has 2% of error. So measure the winner again.</p>"
+    },
+    {
+     "title": "Run the winner until it is warm",
+     "html": "<p>A hot chip leaks more current. In our box, every watt adds 3 degrees, and every degree above 25 adds 0.4% to the power. Follow that circle until it settles.</p>\n<pre tabindex=\"0\"><code>def warm(i, air):\n    p = power[i]\n    for _ in range(200): t = air + 3.0 * p; p = power[i] * (1 + 0.004 * (t - 25))\n    return p, t\nfor air in (25, 45):\n    hot = [warm(i, air)[0] for i in A if i is not None]; print(f&quot;air {air} C, ten picks warm:&quot;, *[f&quot;{p:.1f}&quot; + (&quot;!&quot; if p &gt; 15 else &quot;&quot;) for p in hot], &quot;W&quot;)\nprint(&quot;the same picks, cold:    &quot;, *[f&quot;{power[i]:.1f}&quot; for i in A if i is not None], &quot;W&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>air 25 C, ten picks warm: 16.6! 12.2 13.7 12.1 13.5 16.4! 12.2 12.4 11.7 12.4 W\nair 45 C, ten picks warm: 17.9! 13.2 14.8 13.1 14.6 17.7! 13.2 13.4 12.7 13.4 W\nthe same picks, cold:     13.8 10.6 11.7 10.6 11.6 13.7 10.6 10.8 10.3 10.8 W</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>cold limit 11.9 W: 42 modes fit\nbest: CPU 0.65 GHz, GPU 0.7 GHz, memory 2.1 GHz, 8 cores: 27.7 ms, warm 13.2 W, chip 85 C</code></pre>\n<p>The best mode is the same as before, because it had room to spare. The cold limit only removes the risky ones. Here we looked at every mode, which only an invented device allows. On a real one, run the search again with the cold limit, and finish with an hour in the sealed box.</p>"
+    }
+   ]
+  },
+  {
+   "id": "via-stub",
+   "no": 12,
+   "title": "Decide which vias to back-drill on a fast link",
+   "field": "Signal integrity",
+   "area": "signal",
+   "level": "Intermediate",
+   "minutes": 50,
+   "needs": "Python 3 and NumPy",
+   "intro": "The unused end of a via acts as a tuning fork and can swallow a fast signal. Check an AI's rule of thumb against a real calculation, then use the calculation to decide which vias are worth the cost of drilling.",
+   "ai": "Claude supplies the usual quarter-wave rule and a list of the vias to drill.",
+   "check": "You compare the rule with a calculation that includes the via's own capacitance. You decide how much loss the link can spare.",
+   "next": "Put two of these vias in one link by multiplying their matrices, with 20 mm of line between them, and look for the ripple that appears. Then replace the assumed constant of 6 with a value that you fit to a measured board.",
+   "src": [
+    [
+     "Package and via effects on PCIe 5.0 eyes, 2026",
+     "https://doi.org/10.3390/mi17020218"
+    ],
+    [
+     "PCI Express specifications",
+     "https://pcisig.com/specifications"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Know the fault",
+     "html": "<p>A signal goes in at the top layer and leaves on an inner one. The rest of the via hangs below as a stub. A wave runs down the stub, comes back, and arrives upside down when the stub is a quarter of a wave long. At that frequency the signal nearly vanishes. This is the rule that Claude gave:</p>\n<pre tabindex=\"0\"><code>import numpy as np\nLIGHT = 299.792458                                         # mm per nanosecond\nrule = lambda stub, er=4.0: LIGHT / (4 * stub * np.sqrt(er))      # GHz\nfor stub in (0.5, 1.0, 2.0, 2.5): print(f&quot;stub {stub} mm: notch at {rule(stub):5.1f} GHz&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>stub 0.5 mm: notch at  74.9 GHz\nstub 1.0 mm: notch at  37.5 GHz\nstub 2.0 mm: notch at  18.7 GHz\nstub 2.5 mm: notch at  15.0 GHz</code></pre>"
+    },
+    {
+     "title": "Calculate it with matrices",
+     "html": "<p>Each piece of a link can be written as a 2 by 2 matrix, and pieces in a row are multiplied. The stub is an open line that hangs off the side. The result is the loss from one end to the other, in a 50 ohm system for one wire.</p>\n<pre tabindex=\"0\"><code>f = np.arange(0.1, 60, 0.05); s = 2j * np.pi * f                 # GHz, so capacitance is in nF and time in ns\ndef line(z, mm, er):                                      # a piece of via with impedance z\n    a = s * mm * np.sqrt(er) / LIGHT\n    return np.array([[np.cosh(a), z * np.sinh(a)], [np.sinh(a) / z, np.cosh(a)]]).transpose(2, 0, 1)\ndef side(y): o = np.ones_like(f, complex); return np.array([[o, 0 * o], [y, o]]).transpose(2, 0, 1)\n\ndef loss(through, stub, z=40.0, er=4.0, pad=0.0):         # pad: picofarads at the far end of the stub and at the exit layer\n    c = s * pad * 1e-3\n    a = s * stub * np.sqrt(er) / LIGHT\n    yl = c; y = (yl + np.tanh(a) / z) / (1 + yl * z * np.tanh(a)) if stub else yl\n    m = line(z, through, er) @ side(y + c)\n    return -20 * np.log10(np.abs(2 / (m[:, 0, 0] + m[:, 0, 1] / 50 + m[:, 1, 0] * 50 + m[:, 1, 1])))\ndef notch(*a, **k):                                       # the first peak of the loss\n    d = loss(*a, **k); i = np.flatnonzero((d[1:-1] &gt; d[:-2]) &amp; (d[1:-1] &gt; d[2:]) &amp; (d[1:-1] &gt; 10)); return f[i[0] + 1]\nfor stub in (1.0, 2.0, 2.5): print(f&quot;stub {stub} mm: rule {rule(stub):.1f} GHz, calculated {notch(0.5, stub):.1f} GHz&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>stub 1.0 mm: rule 37.5 GHz, calculated 37.5 GHz\nstub 2.0 mm: rule 18.7 GHz, calculated 18.8 GHz\nstub 2.5 mm: rule 15.0 GHz, calculated 15.0 GHz</code></pre>\n<p>With no pads, the rule and the calculation agree. So the calculation can be trusted with the next question.</p>"
+    },
+    {
+     "title": "Add what the rule leaves out",
+     "html": "<p>A real via has pads, and it passes through holes in every plane. Both add capacitance, which slows the wave. Designers often express this as a higher effective material constant. Here we add 0.05 pF at each of two pads and raise the constant from 4 to 6. The 40 ohms are the via's impedance with that load. All of these are assumptions. Fit yours to a field solver or a test board.</p>\n<pre tabindex=\"0\"><code>for stub in (0.5, 1.0, 2.0, 2.5):\n    print(f&quot;stub {stub} mm: rule {rule(stub):5.1f} GHz, loaded via {notch(0.5, stub, er=6.0, pad=0.05):5.1f} GHz&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>stub 0.5 mm: rule  74.9 GHz, loaded via  42.2 GHz\nstub 1.0 mm: rule  37.5 GHz, loaded via  24.8 GHz\nstub 2.0 mm: rule  18.7 GHz, loaded via  13.7 GHz\nstub 2.5 mm: rule  15.0 GHz, loaded via  11.2 GHz</code></pre>\n<p>The rule was too hopeful in every case.</p>"
+    },
+    {
+     "title": "Judge a real list",
+     "html": "<p>The board is 3.0 mm thick and carries 32 Gb/s PCIe 5.0 lanes, so their energy reaches well up to 16 GHz. A real lane is a pair of wires. We judge one of them, which is enough to rank the vias. Claude was asked which vias to drill, and applied a common rule: keep the notch above twice that frequency, which its formula puts at a stub of 1.17 mm.</p>\n<pre tabindex=\"0\"><code>BOARD = 3.0; exits = {&quot;L3&quot;: 0.35, &quot;L5&quot;: 0.8, &quot;L8&quot;: 1.4, &quot;L12&quot;: 1.95, &quot;L14&quot;: 2.4, &quot;L16&quot;: 2.8}         # depth of each exit layer\nband = f &lt;= 16; LIMIT = 1.0; dB = lambda x: 'over 20' if x &gt; 20 else f'{x:7.1f}'          # dB that one via may cost anywhere up to 16 GHz\ntruth = {}\nfor layer, depth in exits.items():\n    stub = BOARD - depth; d = loss(depth, stub, er=6.0, pad=0.05); clean = loss(depth, 0.2, er=6.0, pad=0.05)\n    truth[layer] = d[band].max() &gt; LIMIT\n    print(f&quot;{layer:4} stub {stub:.2f} mm: costs {dB(d[band].max())} dB at worst and {d[band][-1]:4.1f} dB at 16 GHz, drilled {clean[band].max():.1f} dB. Rule says {'drill' if rule(stub) &lt; 32 else 'keep'}, calculation says {'drill' if truth[layer] else 'keep'}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>L3   stub 2.65 mm: costs over 20 dB at worst and  0.7 dB at 16 GHz, drilled 0.7 dB. Rule says drill, calculation says drill\nL5   stub 2.20 mm: costs over 20 dB at worst and  3.2 dB at 16 GHz, drilled 0.8 dB. Rule says drill, calculation says drill\nL8   stub 1.60 mm: costs    18.7 dB at worst and 18.7 dB at 16 GHz, drilled 0.8 dB. Rule says drill, calculation says drill\nL12  stub 1.05 mm: costs     3.0 dB at worst and  3.0 dB at 16 GHz, drilled 0.6 dB. Rule says keep, calculation says drill\nL14  stub 0.60 mm: costs     0.9 dB at worst and  0.9 dB at 16 GHz, drilled 0.5 dB. Rule says keep, calculation says keep\nL16  stub 0.20 mm: costs     0.4 dB at worst and  0.2 dB at 16 GHz, drilled 0.4 dB. Rule says keep, calculation says keep</code></pre>\n<p>Two lines teach the most. L12 passes the rule and costs about 3 dB. L3 has the longest stub, yet it looks harmless at 16 GHz, because its notch sits lower, in the middle of the signal. Always look at the whole band. Our model has no loss inside the via, so read where a notch is, not how deep.</p>"
+    },
+    {
+     "title": "See how sure you are",
+     "html": "<p>The answer near the limit depends on numbers that you don't know exactly. Vary them, and count how often each via needs the drill.</p>\n<pre tabindex=\"0\"><code>rng = np.random.default_rng(0); n = 300; votes = dict.fromkeys(exits, 0)\nfor _ in range(n):\n    er, pad, z = rng.uniform(5, 7), rng.uniform(0.02, 0.08), rng.uniform(33, 47)\n    for layer, depth in exits.items(): votes[layer] += loss(depth, BOARD - depth, z, er, pad)[band].max() &gt; LIMIT\nfor layer, v in votes.items(): print(f&quot;{layer:4} needs the drill in {v / n:4.0%} of the cases&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>L3   needs the drill in 100% of the cases\nL5   needs the drill in 100% of the cases\nL8   needs the drill in 100% of the cases\nL12  needs the drill in 100% of the cases\nL14  needs the drill in  60% of the cases\nL16  needs the drill in   2% of the cases</code></pre>\n<p>The clear cases stay clear within these ranges. Spend your field solver time on the one in the middle.</p>"
+    }
+   ]
+  },
+  {
+   "id": "pc-boot",
+   "no": 13,
+   "title": "Compare a good and a bad PC boot",
+   "field": "x86 platform",
+   "area": "platform",
+   "level": "Beginner",
+   "minutes": 45,
+   "needs": "Python 3 and QEMU (<code>sudo apt install qemu-system-x86</code> on Ubuntu). Works without a real PC",
+   "intro": "One machine starts and its twin does not. Boot a simulated x86 PC, take its firmware log, break the machine in three ways, and build a comparison that shows the lines that matter instead of dozens that don't.",
+   "ai": "Claude reads the shortened difference and names the likely fault.",
+   "check": "You make each fault yourself, so you know the right answer. You also check that the shortened log still holds the line that proves it.",
+   "next": "Hide the fault from yourself. Let a friend change the memory, the number of processors (<code>-smp 2</code>) or the network card (<code>-nic none</code>), and find it from the log alone. Then record the serial log of a real board. It needs firmware with debug output switched on, such as a development board or a debug build.",
+   "src": [
+    [
+     "SeaBIOS: how to read its debug log",
+     "https://seabios.org/Debugging.html"
+    ],
+    [
+     "Log clean-up can remove what matters, 2026",
+     "https://arxiv.org/abs/2610.14009"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "Record a real firmware log",
+     "html": "<p>QEMU simulates a PC, and its firmware, SeaBIOS, writes a log to a debug port. The machine has 512 MB of memory and one empty disk. We stop it after four seconds. Run <code>qemu-system-x86_64 --version</code> first. If it isn't found, install QEMU. It also exists for Windows and Mac, on qemu.org.</p>\n<pre tabindex=\"0\"><code>import subprocess, tempfile, pathlib, re, difflib\nfolder = pathlib.Path(tempfile.mkdtemp()); disk = folder / &quot;disk.img&quot;\nwith open(disk, &quot;wb&quot;) as d: d.truncate(64 * 2 ** 20)\nDISK = [&quot;-drive&quot;, f&quot;file={disk},format=raw,if=virtio&quot;]\n\ndef boot(memory=512, extra=()):\n    log = folder / &quot;boot.log&quot;; log.unlink(missing_ok=True)\n    try: subprocess.run([&quot;qemu-system-x86_64&quot;, &quot;-M&quot;, &quot;q35&quot;, &quot;-accel&quot;, &quot;tcg&quot;, &quot;-m&quot;, str(memory), &quot;-display&quot;, &quot;none&quot;, &quot;-serial&quot;, &quot;none&quot;, &quot;-monitor&quot;, &quot;none&quot;, &quot;-no-reboot&quot;,\n                         &quot;-chardev&quot;, f&quot;file,id=d,path={log}&quot;, &quot;-device&quot;, &quot;isa-debugcon,iobase=0x402,chardev=d&quot;, *extra], timeout=4, capture_output=True)\n    except subprocess.TimeoutExpired: pass\n    return log.read_text(errors=&quot;replace&quot;).splitlines()\n\ngood = boot(512, DISK)\nprint(len(good), &quot;lines. Some of them:&quot;)\nfor line in good:\n    if re.search(r&quot;^Found \\d+ (PCI|cpu)|virtio-blk at|^Booting|^Boot failed&quot;, line): print(&quot;  &quot; + line)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>132 lines. Some of them:\n  Found 7 PCI devices (max PCI bus is 00)\n  Found 1 cpu(s) max supported 1 cpu(s)\n  found virtio-blk at 00:03.0\n  Booting from Hard Disk...\n  Boot failed: not a bootable disk\n  Booting from DVD/CD...\n  Boot failed: Could not read from CDROM (code 0003)\n  Booting from ROM...\n  Booting from ca00:0386</code></pre>\n<p>The disk is empty, so &quot;Boot failed&quot; is expected. Good means here that the firmware finds every part. Another version of QEMU may print slightly different lines.</p>"
+    },
+    {
+     "title": "Check that the log is steady",
+     "html": "<p>Boot the same machine twice. If two good boots differ, those lines are noise, and you must know them before you compare.</p>\n<pre tabindex=\"0\"><code>def changed(a, b): return [l for l in difflib.ndiff(a, b) if l[0] in &quot;+-&quot;]\nprint(&quot;two good boots:&quot;, len(changed(good, boot(512, DISK))), &quot;lines differ&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>two good boots: 0 lines differ</code></pre>\n<p>A simulator is steadier than a real PC. On real hardware, record ten good boots and drop every line that changes among them.</p>"
+    },
+    {
+     "title": "Break it three ways",
+     "html": "<p>Remove the disk. Take away half the memory. Exchange the network card for another model.</p>\n<pre tabindex=\"0\"><code>faults = {&quot;no disk&quot;: boot(512), &quot;half the memory&quot;: boot(256, DISK), &quot;other network card&quot;: boot(512, [*DISK, &quot;-nic&quot;, &quot;user,model=rtl8139&quot;])}\nfor name, log in faults.items(): print(f&quot;{name:19} {len(changed(good, log)):3} lines differ&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>no disk              46 lines differ\nhalf the memory      16 lines differ\nother network card   26 lines differ</code></pre>\n<p>A missing disk moves the addresses of other devices, so harmless lines change too. That is the trap of comparing raw logs.</p>"
+    },
+    {
+     "title": "Hide what only moved",
+     "html": "<p>Replace every address and size by a mark, and compare which lines exist, not where they stand. Keep PCI identity numbers, because they say which part it is.</p>\n<pre tabindex=\"0\"><code>def shape(line):\n    line = re.sub(r&quot;\\b(0x)?[0-9a-f]{7,16}\\b(?!:)|0x[0-9a-f]+(/[0-9a-f]+)?&quot;, &quot;#&quot;, line)          # long hex numbers\n    line = re.sub(r&quot;\\b[0-9a-f]{4,5}-[0-9a-f]{4,5}\\b|IO: \\w+ - \\w+&quot;, &quot;#&quot;, line)                 # ranges, as in ca00-cbff\n    return re.sub(r&quot;\\(len \\d+\\)|Returned \\d+&quot;, &quot;#&quot;, line)                              # lengths and return values\n\ndef short(a, b):\n    A, B = [shape(l) for l in a], [shape(l) for l in b]\n    return [&quot;- &quot; + l for l in dict.fromkeys(A) if l not in B] + [&quot;+ &quot; + l for l in dict.fromkeys(B) if l not in A]\nfor name, log in faults.items(): print(f&quot;{name:19} {len(changed(good, log)):3} lines become {len(short(good, log))}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>no disk              46 lines become 18\nhalf the memory      16 lines become 0\nother network card   26 lines become 6</code></pre>"
+    },
+    {
+     "title": "Read the result",
+     "html": "<pre tabindex=\"0\"><code>for name, log in faults.items():\n    print(name.upper())\n    for l in short(good, log)[:9]: print(&quot;  &quot; + l[:88])</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>NO DISK\n  - Found 7 PCI devices (max PCI bus is 00)\n  - PCI: map device bdf=00:03.0  bar 0, addr #, size # [io]\n  - PCI: map device bdf=00:03.0  bar 1, addr #, size # [mem]\n  - PCI: map device bdf=00:03.0  bar 4, addr #, size # [prefmem]\n  - PCI: init bdf=00:03.0 id=1af4:1001\n  - found virtio-blk at 00:03.0\n  - pci dev 00:03.0 virtio cap at # type 5 [pci cfg access]\n  - pci dev 00:03.0 virtio cap at # type 2 bar 4 at # off +# [mmio]\n  - pci dev 00:03.0 virtio cap at # type 4 bar 4 at # off +# [mmio]\nHALF THE MEMORY\nOTHER NETWORK CARD\n  - PCI: map device bdf=00:02.0  bar 2, addr #, size # [io]\n  - PCI: map device bdf=00:02.0  bar 0, addr #, size # [mem]\n  - PCI: map device bdf=00:02.0  bar 3, addr #, size # [mem]\n  - PCI: init bdf=00:02.0 id=8086:10d3\n  + PCI: map device bdf=00:02.0  bar 0, addr #, size # [io]\n  + PCI: init bdf=00:02.0 id=10ec:8139</code></pre>\n<p>The missing disk and the exchanged card are plain to see. Half the memory leaves no trace. We hid it ourselves, because memory size is written as an address. A filter that removes noise can remove the fault too.</p>"
+    },
+    {
+     "title": "Keep the facts that matter",
+     "html": "<p>Read a few facts from the full log before you hide anything. Then a change in memory can't slip through.</p>\n<pre tabindex=\"0\"><code>def facts(log):\n    text = &quot;\\n&quot;.join(log); ram = re.findall(r&quot;qemu/e820: addr 0x(\\w+) len 0x(\\w+) \\[RAM\\]&quot;, text)\n    return {&quot;memory MB&quot;: sum(int(n, 16) for _, n in ram) // 2 ** 20, &quot;PCI devices&quot;: int(re.search(r&quot;Found (\\d+) PCI&quot;, text)[1]),\n            &quot;CPUs&quot;: int(re.search(r&quot;Found (\\d+) cpu&quot;, text)[1]), &quot;disk found&quot;: &quot;virtio-blk at&quot; in text}\nram = lambda log: [l for l in log if &quot;qemu/e820&quot; in l and &quot;[RAM]&quot; in l]                 # the lines behind the memory size\nbase = facts(good); print(&quot;good:&quot;, base, *ram(good), sep=&quot;\\n  &quot;)\nfor name, log in faults.items(): print(f&quot;{name}:&quot;, {k: v for k, v in facts(log).items() if v != base[k]} or &quot;no fact changed&quot;)\nprint(&quot;half the memory:&quot;, *ram(faults[&quot;half the memory&quot;]), sep=&quot;\\n  &quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>good:\n  {'memory MB': 512, 'PCI devices': 7, 'CPUs': 1, 'disk found': True}\n  qemu/e820: addr 0x0000000000000000 len 0x0000000020000000 [RAM]\nno disk: {'PCI devices': 6, 'disk found': False}\nhalf the memory: {'memory MB': 256}\nother network card: no fact changed\nhalf the memory:\n  qemu/e820: addr 0x0000000000000000 len 0x0000000010000000 [RAM]</code></pre>\n<p>The facts catch the memory, and the short difference catches the card. You need both.</p>"
+    },
+    {
+     "title": "Ask for a diagnosis with evidence",
+     "html": "<p>Claude was given the facts, the memory lines and the short difference, and this request: &quot;Name the likely fault, quote the line that proves it, and give one test that could show you wrong.&quot; It did not know what we had changed. Its answers, shortened:</p>\n<pre tabindex=\"0\"><code>answers = {&quot;no disk&quot;: (&quot;The virtio disk at PCI 00:03.0 is missing.&quot;, &quot;PCI: init bdf=00:03.0 id=1af4:1001&quot;, &quot;List the PCI devices. If 1af4:1001 is there, the disk is attached.&quot;),\n           &quot;half the memory&quot;: (&quot;The machine has 256 MB instead of 512 MB.&quot;, &quot;qemu/e820: addr 0x0000000000000000 len 0x0000000020000000 [RAM]&quot;, &quot;Check the configured size. If it is 512 MB, the firmware reports too little.&quot;),\n           &quot;other network card&quot;: (&quot;A Realtek RTL8139 is fitted instead of the Intel 82574L.&quot;, &quot;PCI: init bdf=00:02.0 id=8086:10d3&quot;, &quot;Fit the Intel card. If the log still shows 10ec:8139, the card is not the cause.&quot;)}\nfor name, (says, proof, test) in answers.items():\n    print(f&quot;{name}: {says}\\n   line is in the good log: {proof in good}, and in the bad log: {proof in faults[name]}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>no disk: The virtio disk at PCI 00:03.0 is missing.\n   line is in the good log: True, and in the bad log: False\nhalf the memory: The machine has 256 MB instead of 512 MB.\n   line is in the good log: True, and in the bad log: False\nother network card: A Realtek RTL8139 is fitted instead of the Intel 82574L.\n   line is in the good log: True, and in the bad log: False</code></pre>\n<p>Each quoted line exists in the good log and is gone from the bad one. Check that every time. A diagnosis without a line you can find is only a guess.</p>"
+    }
+   ]
+  },
+  {
+   "id": "reboot-proof",
+   "no": 14,
+   "title": "Decide how many clean boots prove a fix",
+   "field": "Hardware validation",
+   "area": "logs",
+   "level": "Beginner",
+   "minutes": 35,
+   "needs": "Python 3 and NumPy",
+   "intro": "A board fails to start once in fifty tries. After a change it starts twenty times in a row. Is it fixed? Work out how many boots you need, check an AI's answer by simulation, and see why one board is never enough.",
+   "ai": "Claude gives the formula for the number of boots and the reason behind it.",
+   "check": "You test the formula with simulated boards. You also ask the question that it leaves out: are all boards the same?",
+   "next": "Use your own numbers: how often does your fault appear, and how many boards do you have? Then give the plan to an AI and ask it for three ways in which the test could pass while the fault is still there.",
+   "src": [
+    [
+     "The rule of three for zero failures, explained",
+     "https://en.wikipedia.org/wiki/Rule_of_three_(statistics)"
+    ]
+   ],
+   "steps": [
+    {
+     "title": "See how easily luck looks like a fix",
+     "html": "<p>Suppose that the change did nothing, and the board still fails once in fifty. How often do twenty boots all pass?</p>\n<pre tabindex=\"0\"><code>import numpy as np\nrate = 1 / 50\nprint(f&quot;by hand: {(1 - rate) ** 20:.0%}&quot;)\nrng = np.random.default_rng(0)\nprint(f&quot;simulated: {(rng.random((100_000, 20)) &gt; rate).all(1).mean():.0%}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>by hand: 67%\nsimulated: 67%</code></pre>\n<p>Two times in three, you would celebrate a change that did nothing.</p>"
+    },
+    {
+     "title": "Ask for the number",
+     "html": "<p>Claude was asked: &quot;A board fails 1 boot in 50. After a fix, how many boots without a failure do I need before I may believe that the failure rate went down? Allow 5% for luck.&quot; Its answer: keep booting until a run of passes would happen less than 5% of the time if nothing had changed. Step 1 showed that n passes in a row happen (1 - rate) to the power n of the time. Set that equal to 0.05 and solve for n. That is what the two logarithms do.</p>\n<pre tabindex=\"0\"><code>def boots(rate, sure=0.95): return int(np.ceil(np.log(1 - sure) / np.log(1 - rate)))\nfor one_in in (10, 50, 200, 1000): print(f&quot;fails 1 in {one_in:4}: {boots(1 / one_in):5} clean boots&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>fails 1 in   10:    29 clean boots\nfails 1 in   50:   149 clean boots\nfails 1 in  200:   598 clean boots\nfails 1 in 1000:  2995 clean boots</code></pre>\n<p>A quick rule gives nearly the same: three times the usual number of boots between failures. For 1 in 50, that is 150.</p>"
+    },
+    {
+     "title": "Check the answer",
+     "html": "<p>Simulate many boards on which nothing was fixed. Only about one in twenty should pass the test. Then simulate a real fix.</p>\n<pre tabindex=\"0\"><code>n = boots(rate)\nfor name, r in ((&quot;not fixed&quot;, rate), (&quot;half fixed&quot;, rate / 2), (&quot;fixed&quot;, 0.0)):\n    print(f&quot;{name:10} {(rng.binomial(n, r, 100_000) == 0).mean():6.1%} pass {n} clean boots&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>not fixed    4.9% pass 149 clean boots\nhalf fixed  22.3% pass 149 clean boots\nfixed      100.0% pass 149 clean boots</code></pre>\n<p>Look at the half fixed board. More than one in five still passes. A pass is good evidence that something got better, though one useless change in twenty passes too. It does not show that the fault is gone.</p>"
+    },
+    {
+     "title": "Remember that you guessed the old rate",
+     "html": "<p>You saw 2 failures in 100 boots and called it 1 in 50. The real rate may be lower. A rarer fault needs more clean boots, so the lowest believable rate is the safe one. Below, <code>at_least(2, 100, r)</code> is the chance of 2 or more failures in 100 boots at the rate r.</p>\n<pre tabindex=\"0\"><code>from math import comb\ndef at_least(k, n, r): return 1 - sum(comb(n, i) * r ** i * (1 - r) ** (n - i) for i in range(k))\nlow = next(r for r in np.arange(0.0005, 0.02, 0.0001) if at_least(2, 100, r) &gt; 0.05)\nprint(f&quot;a rate of 1 in {1 / low:.0f} would still show 2 failures in 100 boots 5% of the time: plan for {boots(low)} boots&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>a rate of 1 in 278 would still show 2 failures in 100 boots 5% of the time: plan for 831 boots</code></pre>\n<p>Count failures before the fix with as much care as after it.</p>"
+    },
+    {
+     "title": "Test more than one board",
+     "html": "<p>So far, every board was the same. In real life one board in five may carry the fault, with a weak joint or a slow regulator, and the rest never fail. Average that, and you get the same 1 in 50 over the whole batch. A board looks fixed if it never had the fault, or if it has it and was lucky every time.</p>\n<pre tabindex=\"0\"><code>def batch(boards, each):                         # no fix at all: 1 board in 5 fails 1 boot in 10\n    one = 0.8 + 0.2 * 0.9 ** each                # healthy, or weak and lucky\n    return one ** boards\nfor boards, each in ((1, 150), (5, 30), (15, 10), (30, 30)): print(f&quot;{boards:2} boards, {each:3} boots each: {batch(boards, each):5.1%} look fixed, although nothing changed&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code> 1 boards, 150 boots each: 80.0% look fixed, although nothing changed\n 5 boards,  30 boots each: 34.5% look fixed, although nothing changed\n15 boards,  10 boots each: 12.3% look fixed, although nothing changed\n30 boards,  30 boots each:  0.2% look fixed, although nothing changed</code></pre>\n<p>The first three rows all use 150 boots. One board with 150 boots is wrong four times in five, because it was probably never faulty. The same 150 boots on fifteen boards do far better. Best of all, repeat the test on the boards that failed before.</p>"
+    },
+    {
+     "title": "Write the plan down first",
+     "html": "<p>Fix the number before you start, and count every failure. If you stop when it looks good, or call one failure &quot;not related&quot;, the sum no longer holds. A plan fits in four lines: which boards, how many boots each, what counts as a failure, and who decides. Here 15 boards with 60 boots each make 900, just above the 831 from before.</p>\n<pre tabindex=\"0\"><code>plan = {&quot;boards&quot;: &quot;the 3 that failed, and 12 others&quot;, &quot;boots each&quot;: 60, &quot;failure&quot;: &quot;no display after 60 s, or a reset&quot;, &quot;decides&quot;: &quot;you, before the test&quot;}\nfor k, v in plan.items(): print(f&quot;{k:11} {v}&quot;)</code></pre>\n<p class=\"meta\">You should see</p><pre class=\"out\" tabindex=\"0\"><code>boards      the 3 that failed, and 12 others\nboots each  60\nfailure     no display after 60 s, or a reset\ndecides     you, before the test</code></pre>"
+    }
+   ]
+  }
+ ]
+}

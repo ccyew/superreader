@@ -32,6 +32,7 @@
 26 | gl1r1XV0SLw | What is a Vector Database? | IBM Technology | A short whiteboard explanation.
 27 | T-D1OfcDW1M | What is Retrieval-Augmented Generation (RAG)? | IBM Technology | The idea in a few minutes, before you build it.
 28 | EvtkUyMst0U | Hybrid Search & Reranking Explained | GoAIRm | Joins keyword search with search by meaning.
+28 | w9u11ioHGA0 | Layering every technique in RAG, one query at a time - David Karam, Pi Labs (fmr. Google Search) | AI Engineer | Adds one search technique at a time. The parts on BM25 and reranking match this lesson.
 29 | GL0XhAj5LPE | LLM Evals: Common Mistakes | Hamel Husain | Mistakes to avoid before you write your first eval.
 30 | liV0bfZ5Wu0 | How to Connect an LLM to Python Functions | Dataquest | Tool calling, written out in code.
 31 | D7_ipDqhtwk | How We Build Effective Agents: Barry Zhang, Anthropic | AI Engineer | When not to build an agent, and how to keep one simple.
@@ -47,6 +48,7 @@
 40 | 4XqexiQSx_Y | Reinforcement Learning with GRPO, Clearly Explained | StatQuest with Josh Starmer | Rewards for language models, one step at a time.
 41 | K75j8MkwgJ0 | Optimize Your AI - Quantization Explained | Matt Williams | What q4 and q8 mean when you pick a download.
 42 | 7OrMFn86PlM | KV Cache in LLMs Explained Visually | ExplainingAI | What is stored, and why it saves so much work.
+42 | 5ZlavKF_98U | Fast LLM Serving with vLLM and PagedAttention | Anyscale | Creators of vLLM explain paged cache memory. It is from 2023, so expect newer features and speeds today.
 43 | mR-WAvEPRwE | Workshop: Build Agents That Run for Hours | AI Engineer | How to keep a long task on course.
 44 | Oj35c8MkPLE | Context Engineering for Building Better Agents | Prompt Engineering | What to keep in view, and what to leave out.
 45 | LB9v4Nf25-o | Prompt Injection Explained, OWASP Top 10 for LLMs | Cycubix LTD | How the attack works and which defences help.

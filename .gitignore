@@ -2,3 +2,9 @@ history/
 node_modules/
 __pycache__/
 .DS_Store
+# Shows the owner's face: not for the public repository unless they ask
+content/presenter.md
+site/art/host-01.*
+# The public copy, made by tools/web.mjs, and local settings
+dist/
+.env*

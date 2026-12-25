@@ -1,5 +1,5 @@
 // Shows a lesson or tutorial as a learner sees it, with the quiz answers left out. Used by the beginner tester (agents/beginner.md).
-// node tools/learner.mjs 27 | 27 deep | before 27 | answers 27 | tutorial <id>
+// node tools/learner.mjs 27 | 27 deep | before 27 | answers 27 | tutorial <id> | hardware <id>
 import { readFileSync } from 'fs';
 const data = f => JSON.parse(readFileSync(new URL(`../site/data/${f}.json`, import.meta.url)));
 const plain = h => h
@@ -17,6 +17,9 @@ if (a === 'before') {
 } else if (a === 'tutorial') {
   const t = data('tutorials'), one = (Array.isArray(t) ? t : Object.values(t)).find(x => x.id === b); if (!one) { console.error('No such tutorial'); process.exit(1); }
   const text = v => typeof v === 'string' ? plain(v) : Array.isArray(v) ? v.map(text).join('\n\n') : v && typeof v === 'object' ? Object.values(v).map(text).join('\n') : String(v); console.log(text(one));
+} else if (a === 'hardware') {
+  const p = data('hardware').projects.find(x => x.id === b); if (!p) { console.error('No such hardware project'); process.exit(1); }
+  console.log(`# ${p.title}\n${p.level}, about ${p.minutes} minutes\n${plain(p.intro)}\nYou need: ${plain(p.needs)}\nWhat AI does here: ${plain(p.ai)}\nWhat stays with you: ${plain(p.check)}\n\n${p.steps.map((s, i) => `# Step ${i + 1}: ${s.title}\n${plain(s.html)}`).join('\n\n')}\n\nNext: ${plain(p.next)}`);
 } else {
   const n = number(a), w = lesson(n), p = w.project;
   console.log(`# Lesson ${n}: ${w.title}\nGoal: ${plain(w.goal)}\n\n${plain(w.html)}\n\n## Quiz`);

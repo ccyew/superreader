@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Supabase connection test</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font:17px/1.55 system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem;color:#14231c;background:#fff}</style>
+</head>
+<body>
+<h1>Supabase connection test</h1>
+<p id="state" role="status">Asking the database…</p>
+<ul id="rows"></ul>
+<p><a href="./">Go to SuperReader</a></p>
+<script src="supabase.js"></script>
+<script type="module">
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js';
+const state = document.getElementById('state');
+try {
+  const { data, error } = await supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY).from('todos').select('title').limit(5);
+  if (error) throw error;
+  state.textContent = data.length ? 'Connected. The database returned:' : 'Connected, but the table has no rows that you may read.';
+  for (const row of data) { const li = document.createElement('li'); li.textContent = row.title; document.getElementById('rows').append(li); }
+} catch (e) { state.textContent = 'Not connected: ' + (e.message || e); }
+</script>
+</body>
+</html>

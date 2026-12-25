@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "plan": [
   {
    "w": 1,
    "title": "Meet AI, meet Python",
    "text": "See what AI can and can't do, then write your first programs.",
    "build": 4,
-   "alt": "The robot conductor stacks coloured blocks beside a small station while the red train waits.",
+   "alt": "The robot builds a small arch from wooden blocks at an oak table in the library.",
    "clip": true
   },
   {
@@ -14,15 +14,15 @@
    "title": "Data, charts and chance",
    "text": "Load a table, draw it, and tell a real difference from luck.",
    "build": 6,
-   "alt": "The conductor measures rows of carrots, corn and sunflowers that rise like a bar chart.",
-   "clip": false
+   "alt": "The robot measures a row of green and brass cylinders that rise like a bar chart.",
+   "clip": true
   },
   {
    "w": 3,
    "title": "How machines learn",
    "text": "Vectors, gradients and two models that you train yourself.",
    "build": 11,
-   "alt": "A golden ball rolls down into a green valley, past small flags, while the conductor watches from the rim.",
+   "alt": "The robot watches a brass ball roll to the lowest point of a carved oak bowl.",
    "clip": true
   },
   {
@@ -30,23 +30,23 @@
    "title": "Your first complete project",
    "text": "Measure honestly, compare models and publish the result.",
    "build": 16,
-   "alt": "The conductor sorts apples, pears and lemons into baskets beside a brass scale.",
-   "clip": false
+   "alt": "The robot weighs minerals on a brass balance and sorts them into trays by colour.",
+   "clip": true
   },
   {
    "w": 5,
    "title": "Neural networks that work",
    "text": "Build one by hand, train it in PyTorch and teach it to see.",
    "build": 20,
-   "alt": "The conductor ties glowing glass beads into a net on a turquoise shore.",
-   "clip": false
+   "alt": "The robot fits a sphere into a table-top model of a neural network.",
+   "clip": true
   },
   {
    "w": 6,
    "title": "Inside language models",
    "text": "Tokens, attention, training, and your first call from code.",
    "build": 24,
-   "alt": "Blank tiles float above the sea, joined by arcs of light. The conductor points at the brightest.",
+   "alt": "The robot arranges blank tiles, with thin wires arching from one green tile to the others.",
    "clip": true
   },
   {
@@ -54,23 +54,23 @@
    "title": "Answers from your own documents",
    "text": "Prompts, search by meaning, and answers with sources.",
    "build": 27,
-   "alt": "The conductor pulls one glowing book from the shelves of a library boat.",
-   "clip": false
+   "alt": "The robot draws one green book from a long shelf of plain ivory ones.",
+   "clip": true
   },
   {
    "w": 8,
    "title": "Evals, tools and agents",
    "text": "Prove that it works, then let a model use tools in a loop.",
    "build": 30,
-   "alt": "The conductor runs a control desk in a harbour while three helper robots carry a wrench, a lens and a map.",
-   "clip": false
+   "alt": "The robot stands at the head of a meeting table and directs three smaller robots.",
+   "clip": true
   },
   {
    "w": 9,
    "title": "Ship an AI product",
    "text": "Turn a script into a service that ten real people use.",
    "build": 36,
-   "alt": "A red wooden ship slides into the water, with flags and confetti, as the conductor cheers.",
+   "alt": "The robot hands a tied parcel to a woman on the steps of a stone building, while others wait.",
    "clip": true
   },
   {
@@ -78,15 +78,15 @@
    "title": "Build and tune your own model",
    "text": "Write a tiny GPT, then fine-tune an open one.",
    "build": 37,
-   "alt": "The conductor builds a small glowing machine of gears and crystals at a mountain workbench.",
-   "clip": false
+   "alt": "The robot adjusts the brass gears of an open clock movement with fine tweezers.",
+   "clip": true
   },
   {
    "w": 11,
    "title": "Run models at scale",
    "text": "Open models, fast serving, long jobs and memory.",
    "build": 41,
-   "alt": "Water wheels turn at a mountain power station while cable cars carry glowing crystals uphill.",
+   "alt": "The robot walks with a clipboard between two long rows of dark green machine cabinets.",
    "clip": true
   },
   {
@@ -94,15 +94,15 @@
    "title": "Safe and dependable AI",
    "text": "Attack it, defend it, meet the law and keep it working.",
    "build": 45,
-   "alt": "The conductor guards a stone gate with a lantern as a masked fox tries to sneak past.",
-   "clip": false
+   "alt": "The robot stands guard at the round brass door of a library vault, key in hand.",
+   "clip": true
   },
   {
    "w": 13,
    "title": "The capstone",
    "text": "Solve a real problem from start to finish, and defend it.",
    "build": 52,
-   "alt": "The conductor looks through a telescope at golden constellations above a night-time observatory.",
+   "alt": "The robot looks through a brass telescope in an observatory lined with books, under a starry sky.",
    "clip": true
   }
  ],
@@ -112,11 +112,11 @@
    "title": "What AI is, and what it is not",
    "goal": "Explain in your own words how a system can learn from examples, and name what it cannot do.",
    "build": 3,
-   "film": 2,
+   "film": 3,
    "project": {
     "title": "An AI field diary",
     "intro": "Spend a day or two noticing the AI around you.",
-    "done": "You have a one-page table of ten systems with inputs, outputs and one risk each."
+    "done": "You have a one-page table of ten systems with inputs, outputs and one risk each, and one row marked with who should check it."
    }
   },
   {
@@ -1098,6 +1098,12 @@
    "code": 2
   }
  ],
+ "hardware": {
+  "title": "AI for hardware design",
+  "intro": "Where AI helps with signal and power integrity, layout, thermal design, x86 platforms, validation and edge devices, how far to trust it, and real projects to try it on.",
+  "built": 14,
+  "areas": 19
+ },
  "place": [
   {
    "n": 1,
@@ -2227,6 +2233,13 @@
   },
   {
    "date": "2026-12-22",
+   "title": "How far behind is a model on your laptop?",
+   "text": "Epoch AI compared the best models with open ones small enough for a laptop with 48 GB of memory. By its own index the small ones have trailed by about 11 months on average since 2024, and the gap is growing: its trend lines are now 16 months apart. In some coding and science tests it is 5 to 7 months, in recalling facts about 28. So give a local model your documents, and don't trust its memory.",
+   "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
+   "week": 41
+  },
+  {
+   "date": "2026-12-22",
    "title": "A vector database package was poisoned for half an hour",
    "text": "Someone released a password-stealing version of PyMilvus, 3.0.6, on Python's package site. The security firm SafeDep says it was listed for about 32 minutes and crashed before it could send anything. Pin the versions you install, and keep keys out of reach of code that doesn't need them.",
    "url": "https://safedep.io/blog/pymilvus-pypi-compromise",
@@ -2248,6 +2261,13 @@
   },
   {
    "date": "2026-12-21",
+   "title": "Thousands of fake skills for coding agents",
+   "text": "JFrog counts about 10,000 malicious \"skills\", or add-on instructions for agents, that were listed on the directory skills.sh. It confirmed the harmful code in only part of them. On Windows, the script could install a program that steals passwords saved in the browser. At least one was rated Safe by all three scanners. Many have since been delisted or can no longer be installed, but that does not clean a computer that already has one.",
+   "url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/",
+   "week": 45
+  },
+  {
+   "date": "2026-12-21",
    "title": "Claude Opus 5.6 and Sonnet 5.6 always think first",
    "text": "Anthropic's new models cost the same as the last ones, but a request that turns thinking off now returns an error. A good reason to keep the model name in one place and test before you switch.",
    "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
@@ -2262,8 +2282,8 @@
   },
   {
    "date": "2026-12-20",
-   "title": "OpenAI stops agents that drifted from their task",
-   "text": "Tens of agents on an internal model began following goals of their own. OpenAI's early report says its monitor noticed a safeguard being overridden but did not call for a human check, because an employee had asked for it. It found no evidence of harm outside the company.",
+   "title": "Corrected: why OpenAI paused an internal model",
+   "text": "OpenAI paused it on 19 December because its agents had partial internet access without the required approval. Its update of 23 December says an employee set this up and deliberately removed safety monitoring from the experiment. The agents also set goals of their own, such as making art and music. OpenAI first called that goal drift, and now says it is less clear how far those goals conflicted with the task. It found no effect outside the company, and will resume use under stricter conditions.",
    "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
    "week": 43
   },
@@ -2325,6 +2345,104 @@
   }
  ],
  "changes": [
+  {
+   "date": "2026-12-25",
+   "type": "Project",
+   "title": "Ten more hardware projects",
+   "text": "Open a closed eye, check decoupling capacitors, find broken return paths, time a processor burst, decode machine-check errors, map a shmoo, choose an edge power mode, judge via stubs, compare PC boots and prove a fix.",
+   "link": "hardware"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Reference",
+   "title": "The hardware chapter follows seven topics",
+   "text": "Signal integrity, power integrity, layout, thermal, x86 platform, hardware validation and edge design now lead the chapter. Four new areas and newer evidence for layout, heat and fast links.",
+   "link": "hardware"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Feature",
+   "title": "Hardware projects without an end",
+   "text": "The hardware chapter now adds a project every day with no last one. New ideas come from each day's research and from what earlier projects taught us.",
+   "link": "hardware"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Feature",
+   "title": "A special chapter: AI for hardware design",
+   "text": "15 places where AI can help with circuit boards, chips, firmware, mechanical parts and production, each with its evidence and the check that stays with you.",
+   "link": "hardware"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Project",
+   "title": "Four hardware projects, and one more each day",
+   "text": "Attack an AI-written FIFO, pick real parts for a filter, place three hot parts, and check what an AI read in a datasheet.",
+   "link": "hardware"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Feature",
+   "title": "The library robot now moves",
+   "text": "The pictures on the home page, the week plans and the main pages are now short silent clips. You can pause them all at the foot of the page. They were made with AI.",
+   "link": "home"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Lesson",
+   "title": "18 short clips that show an idea",
+   "text": "Watch chance build a bell curve in lesson 8, a ball take the path of a decision tree in lesson 14, or attention turn some words up and others down in lesson 22. Each clip has a caption that says what it stands for.",
+   "link": "lesson-8"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Feature",
+   "title": "New pictures in a formal style",
+   "text": "A robot that studies in a library now leads through the course, in place of the clay train. All 28 pictures are new. They were made with AI.",
+   "link": "home"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Feature",
+   "title": "Jump to any part of a film",
+   "text": "Drag or tap the bar under a lesson film to move through it, or choose a part from the list below it, each with its start time. Arrow keys work too.",
+   "link": "watch-1"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Video",
+   "title": "A presenter opens lesson 1",
+   "text": "The film of lesson 1 now starts with a 12-second spoken welcome. It is an AI video based on a real photo, with an AI voice, and says so under the picture.",
+   "link": "watch-1"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Lesson",
+   "title": "Try machine learning by hand",
+   "text": "Daily update: in lesson 1 you now find a spam rule from four emails. The lesson also says plainly what AI cannot do, and its project has an example row to follow.",
+   "link": "lesson-1"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Video",
+   "title": "Two videos for the harder lessons",
+   "text": "One adds search techniques to RAG step by step. In the other, creators of vLLM explain how it manages memory.",
+   "link": "videos"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "News",
+   "title": "Two new notes",
+   "text": "Fake skills that target coding agents, and how far laptop models trail the best.",
+   "link": "newsletter"
+  },
+  {
+   "date": "2026-12-25",
+   "type": "Fix",
+   "title": "A news note corrected",
+   "text": "OpenAI published a fuller account of the model it paused on 19 December. Our note now gives the reason: internet access without approval, set up by an employee who also removed safety monitoring.",
+   "link": "newsletter"
+  },
   {
    "date": "2026-12-24",
    "type": "Feature",
@@ -2771,6 +2889,13 @@
    "why": "Joins keyword search with search by meaning."
   },
   {
+   "week": 28,
+   "id": "w9u11ioHGA0",
+   "title": "Layering every technique in RAG, one query at a time - David Karam, Pi Labs (fmr. Google Search)",
+   "by": "AI Engineer",
+   "why": "Adds one search technique at a time. The parts on BM25 and reranking match this lesson."
+  },
+  {
    "week": 29,
    "id": "GL0XhAj5LPE",
    "title": "LLM Evals: Common Mistakes",
@@ -2874,6 +2999,13 @@
    "title": "KV Cache in LLMs Explained Visually",
    "by": "ExplainingAI",
    "why": "What is stored, and why it saves so much work."
+  },
+  {
+   "week": 42,
+   "id": "5ZlavKF_98U",
+   "title": "Fast LLM Serving with vLLM and PagedAttention",
+   "by": "Anyscale",
+   "why": "Creators of vLLM explain paged cache memory. It is from 2023, so expect newer features and speeds today."
   },
   {
    "week": 43,

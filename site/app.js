@@ -53,22 +53,29 @@ async function deepOf(n) { const q = Math.ceil(n / 13), k = 'deep' + q; full[k] 
 async function week(n) { const q = Math.ceil(n / 13); full[q] ||= get(`weeks-${q}.json`).catch(e => { delete full[q]; throw e; }); return (await full[q])[(n - 1) % 13]; }
 
 /* ---------- pictures: made for this site, stored in art/ ---------- */
-const calm = matchMedia('(prefers-reduced-motion: reduce)'); let still = false; try { still = localStorage.getItem('superreader-still') === '1'; } catch { /* default: moving */ }
-const pic = (name, alt, { eager, clip, sizes = '100vw', cls = '' } = {}) => `<span class="pic ${cls}"><img src="art/${name}.webp" srcset="art/${name}-m.webp ${name === 'hero' ? 1200 : 800}w, art/${name}.webp ${name === 'hero' ? 2000 : 1600}w" sizes="${sizes}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${clip ? `<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-clip="art/${name}.mp4"></video>` : ''}</span>`;
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), saver = !!navigator.connection?.saveData, phone = matchMedia('(max-width: 700px)'); let still = false; try { still = localStorage.getItem('superreader-still') === '1'; } catch { /* default: moving */ }
+const pic = (name, alt, { eager, clip = true, sizes = '100vw', cls = '' } = {}) => `<span class="pic ${cls}"><img src="art/${name}.webp" srcset="art/${name}-m.webp ${name === 'hero' ? 1200 : 800}w, art/${name}.webp ${name === 'hero' ? 2000 : /^i\d/.test(name) ? 1200 : 1600}w" sizes="${sizes}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${clip && !saver ? `<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-clip="art/${name}"></video>` : ''}</span>`;
 const scene = (w, o = {}) => { const p = S.plan[w - 1]; return pic('s' + String(w).padStart(2, '0'), p.alt, { clip: p.clip, ...o }); };
 const bot = (k, cls = '') => `<img class="bot ${cls}" src="art/bot-${k}.webp" width="280" height="280" alt="" loading="lazy">`;
 const seen = new IntersectionObserver(es => es.forEach(e => { e.target.dataset.on = e.isIntersecting ? 1 : ''; clip(e.target); }), { threshold: .35 });
 function clip(v) {
-  if (v.dataset.on && !still && !calm.matches) { if (!v.src) { v.addEventListener('playing', () => v.classList.add('live'), { once: true }); v.src = v.dataset.clip; } v.play().catch(() => {}); }
+  if (v.dataset.on && !still && !calm.matches) { if (!v.src) { v.addEventListener('playing', () => v.classList.add('live'), { once: true }); v.src = v.dataset.clip + (phone.matches ? '-m.mp4' : '.mp4'); } v.play().catch(() => {}); }
   else { v.pause(); if (calm.matches) v.classList.remove('live'); }
 }
-function clips() { $$('video[data-clip]', view).forEach(v => seen.observe(v)); const b = $('#still'); b.hidden = calm.matches; b.textContent = still ? 'Play moving pictures' : 'Pause moving pictures'; }
+function clips() { $$('video[data-clip]', view).forEach(v => seen.observe(v)); const b = $('#still'); b.hidden = calm.matches || !$('video[data-clip]', view); b.textContent = still ? 'Play moving pictures' : 'Pause moving pictures'; $$('[data-still]', view).forEach(x => { x.hidden = b.hidden; x.textContent = still ? 'Play' : 'Pause'; }); }
+/* a short clip that shows one idea of the lesson, placed after the heading it belongs to */
+function showIdea(article, c) {
+  if (!c) return;
+  const h = c.after && $$('h3', article).find(x => x.textContent === c.after), f = document.createElement('figure'); f.className = 'idea';
+  f.innerHTML = `${pic(c.pic, c.alt, { sizes: '(min-width:860px) 760px, 100vw' })}<figcaption>${esc(c.text)} <button type="button" class="linkish" data-still hidden></button></figcaption>`;
+  ((h ? h.nextElementSibling : article.firstElementChild) || article.lastElementChild).after(f); $('[data-still]', f).onclick = () => $('#still').click();
+}
 const head = (img, alt, f, title, text, more = '', o = {}) => `<section class="hero head f-${f}"><div class="head-t">${more}<h1>${title}</h1>${text ? `<p>${text}</p>` : ''}${o.after || ''}</div>${o.scene ? scene(o.scene, { eager: true, sizes: '(min-width:860px) 56vw, 100vw' }) : pic(img, alt, { eager: true, sizes: '(min-width:860px) 56vw, 100vw' })}</section>`;
 const dots = w => `<span class="dots" role="img" aria-label="${doneIn(w * 4 - 3, w * 4)} of 4 lessons done">${lessonsOf(w).map(n => `<i class="${wk(n).done ? 'on' : n === next()?.n ? 'here' : ''}"></i>`).join('')}</span>`;
 const weekCard = w => { const p = S.plan[w - 1], d = doneIn(w * 4 - 3, w * 4), now = next() && weekOf(next().n) === w; return `<a class="wcard" href="#plan-${w}">${scene(w, { sizes: '(min-width:860px) 50vw, 100vw' })}<span class="wcap"><span class="wno">Week ${w}${now ? '<b>You are here</b>' : d === 4 ? '<b>Done</b>' : ''}</span><strong>${esc(p.title)}</strong><span class="wtx">${esc(p.text)}</span>${dots(w)}</span></a>`; };
 function track() {
   const nx = next(), done = doneIn(1, 52), at = (nx ? weekOf(nx.n) + ((nx.n - 1) % 4) / 4 : 14) - 1;
-  return `<section class="line" aria-label="Your progress"><div class="line-in"><div class="rail" style="--at:${(at / 13).toFixed(4)}"><img class="train" src="art/train.webp" width="900" height="288" alt="">${S.plan.map(p => `<a href="#plan-${p.w}" class="st f-${stage(p.w * 4).f} ${doneIn(p.w * 4 - 3, p.w * 4) === 4 ? 'on' : ''}" style="--i:${((p.w - 1) / 13).toFixed(4)}" aria-label="Week ${p.w}: ${esc(p.title)}">${p.w}</a>`).join('')}</div>
+  return `<section class="line" aria-label="Your progress"><div class="line-in"><div class="rail" style="--at:${(at / 13).toFixed(4)}"><img class="marker" src="art/head.webp" width="150" height="240" alt="">${S.plan.map(p => `<a href="#plan-${p.w}" class="st f-${stage(p.w * 4).f} ${doneIn(p.w * 4 - 3, p.w * 4) === 4 ? 'on' : ''}" style="--i:${((p.w - 1) / 13).toFixed(4)}" aria-label="Week ${p.w}: ${esc(p.title)}">${p.w}</a>`).join('')}</div>
     <p id="sign">${nx ? `${started() ? `<strong>${done} of 52 lessons done.</strong> Next` : '<strong>13 weeks, 52 short lessons.</strong> First'}: <a href="#lesson-${nx.n}">lesson ${nx.n}, ${esc(nx.title)}</a>` : '<strong>You finished all 52 lessons.</strong> Congratulations.'}</p></div></section>`;
 }
 
@@ -98,24 +105,28 @@ const filmCard = w => `<a class="tile group gap-2 border-transparent! bg-deep! t
 const tutDone = t => [...Array(t.steps).keys()].filter(i => ticked(`tut-${t.id}-${i}`)).length;
 const tutCard = t => { const d = tutDone(t); return `<a class="tile gap-2" href="#tutorial-${esc(t.id)}"><span class="text-[14.5px] text-soft">${esc(t.level)} · about ${t.minutes} min · goes with lesson ${t.week}</span><strong class="font-display text-[22px] leading-tight">${esc(t.title)}</strong><span class="text-[15.5px]">${t.intro}</span><span class="mt-auto flex gap-1 pt-3" aria-hidden="true">${[...Array(t.steps).keys()].map(i => `<i class="h-2 flex-1 rounded ${ticked(`tut-${t.id}-${i}`) ? 'bg-link' : 'bg-line'}"></i>`).join('')}</span><span class="text-[14.5px] text-soft">${d ? `${d} of ${t.steps} steps done` : `${t.steps} steps`}</span></a>`; };
 const copyButtons = root => $$('pre:not(.out)', root).forEach(p => { const b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy code'; b.onclick = () => navigator.clipboard.writeText(p.innerText).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Couldn’t copy. Select the code instead.'; }); p.after(b); });
+const kit = { get, esc, head, pills, onPills, question, ticked, tick, copyButtons, date };   /* what site/hardware.js uses */
 const pages = {
+  hardware: () => Hardware.chapter(view, kit),
+  hwproject: id => Hardware.project(view, kit, id),
   home() {
     const nx = next(), left = nx ? S.weeks.filter(w => w.n >= nx.n && !wk(w.n).done).length : 0;
     const arrive = new Date(); arrive.setDate(arrive.getDate() + Math.ceil(left / 4) * 7);
     const is = S.issues[0], hrs = Math.round(S.plan.reduce((s, p) => s + hoursOf(p.w), 0) / 13);
     view.innerHTML = `<section class="hero open"><div class="open-t"><h1>Three months to become an AI expert</h1>
       <p>Four short lessons and one build a week, about ${hrs} hours in all. ${started() && nx ? `Keep that pace and you arrive on ${arrive.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Begin today, at any week.'}</p>
-      <div class="row">${nx ? `<a class="btn" href="#lesson-${nx.n}">${started() ? `Continue with lesson ${nx.n}` : 'Start lesson 1'}</a>` : ''}<a class="btn quiet" href="#start">Find my level</a></div></div>${pic('hero', 'A red clay train, driven by a small robot in a green cap, rounds a bend between a green meadow, a turquoise bay and golden mountains with an observatory on top.', { eager: true, clip: true })}</section>
+      <div class="row">${nx ? `<a class="btn" href="#lesson-${nx.n}">${started() ? `Continue with lesson ${nx.n}` : 'Start lesson 1'}</a>` : ''}<a class="btn quiet" href="#start">Find my level</a></div></div>${pic('hero', 'A white and green robot sits at a long oak table in a library and reads a book.', { eager: true })}</section>
       ${track()}
       <div id="map">${STAGES.map(s => `<section class="month f-${s.f}"><div class="month-h"><h2>${s.month}<span>${s.name}</span></h2><p>${s.text} <strong>You finish with ${s.end[0].toLowerCase() + s.end.slice(1)}.</strong></p></div><div class="weeks n${s.w[1] - s.w[0] + 1}">${S.plan.filter(p => p.w >= s.w[0] && p.w <= s.w[1]).map(p => weekCard(p.w)).join('')}</div></section>`).join('')}</div>
+      ${S.hardware ? `<section class="mail f-aqua"><div class="mail-t"><p class="m-0">Special chapter · ${S.hardware.built} projects, one more every day</p><h2>${esc(S.hardware.title)}</h2><p>${esc(S.hardware.intro)}</p><a class="btn" href="#hardware">Open the chapter</a></div>${pic('s24', 'The robot stands in a gallery beside a model of the planets, a small machine, a bridge and a mechanical bird.', { sizes: '(min-width:860px) 50vw, 100vw' })}</section>` : ''}
       <section class="band"><h2 class="big">Learn it four ways</h2><div class="ways">${[
         ['#videos', 's21', 'Watch', `${S.weeks.length} lesson films and ${S.videos.length} picked YouTube videos.`, 'coral'],
         ['#labs', 's22', 'Try', `${Labs.list.length} hands-on labs. Drag, press and see an idea happen.`, 'aqua'],
         ['#tutorials', 's23', 'Build', `${S.tutorials.length} step-by-step tutorials with code that has been run.`, 'gold'],
         ['#deep', 's10', 'Go deep', `${S.deep.length} technical deep dives with formulas, code and the original papers.`, 'lime']
-      ].map(([h, i, t, p, f]) => `<a class="way f-${f}" href="${h}">${pic(i, '', { sizes: '(min-width:860px) 50vw, 100vw' })}<span><strong>${t}</strong>${p}</span></a>`).join('')}</div>
+      ].map(([h, i, t, p, f]) => `<a class="way f-${f}" href="${h}">${pic(i, '', { clip: false, sizes: '(min-width:860px) 50vw, 100vw' })}<span><strong>${t}</strong>${p}</span></a>`).join('')}</div>
       <div class="mt-10">${Labs.card(Labs.list[0], true)}</div></section>
-      <section class="mail f-lime"><div class="mail-t"><p class="m-0">Newsletter, issue ${is.no} · ${date(is.date)}</p><h2>${esc(is.title)}</h2><p>${esc(is.summary)}</p><a class="btn" href="#issue-${is.date}">Read this issue</a></div>${pic('s26', 'Letters fly from the red mail train like birds as the conductor tosses a mailbag.', { sizes: '(min-width:860px) 50vw, 100vw' })}</section>
+      <section class="mail f-lime"><div class="mail-t"><p class="m-0">Newsletter, issue ${is.no} · ${date(is.date)}</p><h2>${esc(is.title)}</h2><p>${esc(is.summary)}</p><a class="btn" href="#issue-${is.date}">Read this issue</a></div>${pic('s26', 'The robot seals an envelope with green wax at an oak writing desk.', { sizes: '(min-width:860px) 50vw, 100vw' })}</section>
       <section class="band"><div class="two"><div><h2>What changed in AI</h2><ul class="list">${S.news.slice(0, 4).map(newsItem).join('')}</ul></div>
       <div><h2>New on this site</h2><ul class="list">${S.changes.slice(0, 4).map(change).join('')}</ul></div></div></section>`;
     Labs.mountAll(view);
@@ -142,7 +153,7 @@ const pages = {
       <div class="nextprev">${n > 1 ? `<a href="#lesson-${n - 1}">Lesson ${n - 1}: ${esc(S.weeks[n - 2].title)}</a>` : '<span></span>'}${n < 52 ? `<a href="#lesson-${n + 1}">Lesson ${n + 1}: ${esc(S.weeks[n].title)}</a>` : ''}</div></div>
       <aside><div id="tutor"></div><div><h2 style="font-size:20px">Go deeper</h2><ul class="list">${w.res.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul></div>
       <div><h2 style="font-size:20px">Terms from this lesson</h2><ul class="list">${S.reference.filter(r => r.week === n).map(r => `<li><strong>${esc(r.term)}</strong><p>${r.def}</p></li>`).join('') || '<li><a href="#reference">Search the reference</a></li>'}</ul></div></aside></div></section>`;
-    copyButtons($('.prose')); Labs.mountAll(view);
+    copyButtons($('.prose')); showIdea($('.prose', view), w.clip); Labs.mountAll(view);
     const film = $('#film'); film.addEventListener('watched', () => tick('film-' + n, true)); Player.mount(film, w, s.c, how === 'watch', `art/s${String(k).padStart(2, '0')}.webp`);
     const dig = async open => {
       const box = $('#dug'), b = $('#dig');
@@ -169,7 +180,7 @@ const pages = {
     if (how === 'deep') { await dig(true); $('#deep')?.scrollIntoView(); }
   },
   start() {
-    view.innerHTML = `${head('s28', 'A railway junction with three lines, to a meadow, the sea and the mountains. The conductor wonders which to take.', 'gold', `Find your level`, `Up to ${S.place.length} questions, easy to hard. It ends after two misses and suggests where to begin. Guessing only sends you too far ahead.`)}<section class="band"><div style="max-width:760px"><div id="q" aria-live="polite"></div><p class="row" id="go"></p></div></section>`;
+    view.innerHTML = `${head('s28', 'The robot stands before three open doorways, to a reading room, a laboratory and a library, and considers which to take.', 'gold', `Find your level`, `Up to ${S.place.length} questions, easy to hard. It ends after two misses and suggests where to begin. Guessing only sends you too far ahead.`)}<section class="band"><div style="max-width:760px"><div id="q" aria-live="polite"></div><p class="row" id="go"></p></div></section>`;
     let i = 0, miss = [];
     const finish = () => {
       const n = miss[0] || 48; $('#q').innerHTML = `<h2>Begin at lesson ${n}: ${esc(S.weeks[n - 1].title)}</h2><p>${esc(S.weeks[n - 1].goal)}</p><p>${n === 1 ? 'You’ll build everything from the ground up.' : 'Earlier lessons stay open whenever you want to fill a gap.'} That is in week ${weekOf(n)}, so about ${13 - weekOf(n) + 1} ${weekOf(n) === 13 ? 'week' : 'weeks'} to go.</p>`;
@@ -186,7 +197,7 @@ const pages = {
   },
   async review() {
     const list = missed().sort((a, b) => a[1].t - b[1].t);
-    view.innerHTML = `${head('s27', 'The conductor patiently glues a small broken bridge at a workbench.', 'aqua', `Review`, `${list.length ? `${list.length} ${list.length === 1 ? 'question' : 'questions'} you missed, oldest first. Answer one correctly and it leaves the list.` : 'Questions you miss in a quiz wait here until you get them right.'}`)}<section class="band"><div id="rq" style="max-width:760px"></div></section>`;
+    view.innerHTML = `${head('s27', 'The robot repairs the spine of an old green book with a fine brush.', 'aqua', `Review`, `${list.length ? `${list.length} ${list.length === 1 ? 'question' : 'questions'} you missed, oldest first. Answer one correctly and it leaves the list.` : 'Questions you miss in a quiz wait here until you get them right.'}`)}<section class="band"><div id="rq" style="max-width:760px"></div></section>`;
     if (!list.length) { $('#rq').innerHTML = `${bot('read')}<h2>Nothing to review</h2><p>Take a quiz first, then come back tomorrow. Remembering after a gap is what makes it stick.</p><a class="btn" href="#lesson-${next()?.n || 1}">Go to my next lesson</a>`; return; }
     for (const [id] of list.slice(0, 10)) {
       const [n, i] = id.split('-').map(Number), q = (await week(n)).quiz[i]; if (location.hash !== '#review') return; if (!q) continue;
@@ -195,7 +206,7 @@ const pages = {
     }
   },
   videos() {
-    view.innerHTML = `${head('s21', 'An open-air cinema in a meadow, with a glowing blank screen and the conductor at the projector.', 'coral', `Videos`, `For every lesson, a short film and at least one YouTube video picked to go with it. YouTube videos open in a new tab.`)}<section class="band"><div class="mb-8 grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end"><label class="font-medium">Search<input type="search" id="find" placeholder="Try “attention” or “Karpathy”"></label>${pills('Level', ['All', ...STAGES.map(s => s.name)], 'All')}</div><p class="meta" id="count" role="status"></p><div id="weeks" class="pl-5"></div></section>`;
+    view.innerHTML = `${head('s21', 'The robot stands beside a film projector in a panelled lecture theatre, facing a blank lit screen.', 'coral', `Videos`, `For every lesson, a short film and at least one YouTube video picked to go with it. YouTube videos open in a new tab.`)}<section class="band"><div class="mb-8 grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end"><label class="font-medium">Search<input type="search" id="find" placeholder="Try “attention” or “Karpathy”"></label>${pills('Level', ['All', ...STAGES.map(s => s.name)], 'All')}</div><p class="meta" id="count" role="status"></p><div id="weeks" class="pl-5"></div></section>`;
     let lv = 'All'; const run = () => {
       const q = $('#find').value.trim().toLowerCase(), has = t => t.toLowerCase().includes(q); let films = 0, yt = 0;
       $('#weeks').innerHTML = S.weeks.filter(w => lv === 'All' || levelOf(w.n) === lv).map(w => {
@@ -207,10 +218,10 @@ const pages = {
     }; $('#find').oninput = run; onPills(view.lastElementChild, x => { lv = x; run(); }); run();
   },
   labs() {
-    view.innerHTML = `${head('s22', 'A laboratory in a railway carriage, with flasks, magnets and a marble run.', 'aqua', `Labs`, `Small experiments that run in this page. Guess what will happen first, then try it.`)}<section class="band"><div class="grid gap-8">${Labs.list.map(l => Labs.card(l, true)).join('')}</div></section>`; Labs.mountAll(view);
+    view.innerHTML = `${head('s22', 'The robot adjusts a brass pendulum in a laboratory, beside glass flasks, a prism and a magnet.', 'aqua', `Labs`, `Small experiments that run in this page. Guess what will happen first, then try it.`)}<section class="band"><div class="grid gap-8">${Labs.list.map(l => Labs.card(l, true)).join('')}</div></section>`; Labs.mountAll(view);
   },
   tutorials() {
-    view.innerHTML = `${head('s23', 'The conductor builds a small wooden staircase, one step at a time.', 'gold', `Tutorials`, `Build one small thing from start to finish. Every step shows the code and what it printed when we ran it.`)}<section class="band"><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${S.tutorials.map(tutCard).join('')}</div></section>`;
+    view.innerHTML = `${head('s23', 'The robot adds a step to a small wooden model of a spiral staircase.', 'gold', `Tutorials`, `Build one small thing from start to finish. Every step shows the code and what it printed when we ran it.`)}<section class="band"><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${S.tutorials.map(tutCard).join('')}</div></section>`;
   },
   async tutorial(id) {
     full.tut ||= get('tutorials.json').catch(e => { delete full.tut; throw e; });
@@ -231,11 +242,11 @@ const pages = {
     }; $('#find').oninput = run; onPills(view.lastElementChild, x => { lv = x; run(); }); run();
   },
   projects() {
-    view.innerHTML = `${head('s24', 'Small inventions stand on pedestals under bunting beside the sea.', 'lime', `Projects`, `Build one a week and you finish with 13. All 52 are here. The checkpoints in weeks 4, 9 and 13 go into your portfolio.`)}<section class="band">${STAGES.map(s => `<div class="stage" style="--c:${s.c};margin-bottom:40px"><h2>${s.month}: ${s.name}</h2><ul class="list">${S.weeks.filter(w => w.n >= s.from && w.n <= s.to).map(w => `<li><a href="#build-${w.n}">${esc(w.project.title)}</a><p>${esc(w.project.intro)}</p><p class="meta">Lesson ${w.n}, week ${weekOf(w.n)} · about ${w.build} hours${buildOf(weekOf(w.n)) === w.n ? ' · <strong>your build that week</strong>' : ''}</p></li>`).join('')}</ul></div>`).join('')}</section>`;
+    view.innerHTML = `${head('s24', 'The robot stands in a gallery beside a model of the planets, a small machine, a bridge and a mechanical bird.', 'lime', `Projects`, `Build one a week and you finish with 13. All 52 are here. The checkpoints in weeks 4, 9 and 13 go into your portfolio.`)}<section class="band">${STAGES.map(s => `<div class="stage" style="--c:${s.c};margin-bottom:40px"><h2>${s.month}: ${s.name}</h2><ul class="list">${S.weeks.filter(w => w.n >= s.from && w.n <= s.to).map(w => `<li><a href="#build-${w.n}">${esc(w.project.title)}</a><p>${esc(w.project.intro)}</p><p class="meta">Lesson ${w.n}, week ${weekOf(w.n)} · about ${w.build} hours${buildOf(weekOf(w.n)) === w.n ? ' · <strong>your build that week</strong>' : ''}</p></li>`).join('')}</ul></div>`).join('')}</section>`;
   },
   reference() {
     const cats = [...new Set(S.reference.map(r => r.cat))].sort();
-    view.innerHTML = `${head('s25', 'A round tower library with shelves of coloured books.', 'aqua', `AI reference`, `${S.reference.length} terms in plain words, each linked to the lesson that teaches it.`)}<section class="band"><div class="tools"><label>Search<input type="search" id="find" placeholder="Try “embedding”"></label><label>Topic<select id="cat"><option value="">All topics</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label></div><p class="meta" id="count" role="status"></p><dl class="terms" id="terms"></dl></section>`;
+    view.innerHTML = `${head('s25', 'A round library with two floors of oak shelves under a glass dome.', 'aqua', `AI reference`, `${S.reference.length} terms in plain words, each linked to the lesson that teaches it.`)}<section class="band"><div class="tools"><label>Search<input type="search" id="find" placeholder="Try “embedding”"></label><label>Topic<select id="cat"><option value="">All topics</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label></div><p class="meta" id="count" role="status"></p><dl class="terms" id="terms"></dl></section>`;
     const run = () => {
       const q = $('#find').value.trim().toLowerCase(), c = $('#cat').value;
       const hit = S.reference.filter(r => (!c || r.cat === c) && (!q || (r.term + ' ' + r.def).toLowerCase().includes(q))).sort((a, b) => q ? b.term.toLowerCase().includes(q) - a.term.toLowerCase().includes(q) : 0);
@@ -244,10 +255,10 @@ const pages = {
     }; $('#find').oninput = $('#cat').onchange = run; run();
   },
   library() {
-    view.innerHTML = `${head('s25', 'The conductor climbs a ladder in a round tower library.', 'gold', `Books worth your time`, `The free ones link to the author’s or publisher’s own edition. Many public libraries lend the others.`)}<section class="band">${S.library.map(g => `<h2>${esc(g.title)}</h2><ul class="list" style="margin-bottom:44px">${g.books.map(b => `<li>${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a>` : `<strong>${esc(b.title)}</strong>`}<p>${esc(b.note)}</p><p class="meta">${esc(b.by)} · ${esc(b.level)}</p></li>`).join('')}</ul>`).join('')}</section>`;
+    view.innerHTML = `${head('s25', 'The robot climbs a ladder in a round library to reach a book.', 'gold', `Books worth your time`, `The free ones link to the author’s or publisher’s own edition. Many public libraries lend the others.`)}<section class="band">${S.library.map(g => `<h2>${esc(g.title)}</h2><ul class="list" style="margin-bottom:44px">${g.books.map(b => `<li>${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a>` : `<strong>${esc(b.title)}</strong>`}<p>${esc(b.note)}</p><p class="meta">${esc(b.by)} · ${esc(b.level)}</p></li>`).join('')}</ul>`).join('')}</section>`;
   },
   newsletter() {
-    view.innerHTML = `${head('s26', 'Letters fly from the red mail train like birds.', 'lime', `Newsletter`, `One idea, a few links and something to try, once a week. News notes are added between issues.`)}<section class="band"><div class="two"><div><h2>Issues</h2><ul class="list">${S.issues.map(i => `<li><a href="#issue-${i.date}">${esc(i.title)}</a><p>${esc(i.summary)}</p><p class="meta">Issue ${i.no} · ${date(i.date)}</p></li>`).join('')}</ul></div><div><h2>News notes</h2><ul class="list">${S.news.slice(0, 30).map(newsItem).join('')}</ul></div></div></section>`;
+    view.innerHTML = `${head('s26', 'The robot seals an envelope with green wax.', 'lime', `Newsletter`, `One idea, a few links and something to try, once a week. News notes are added between issues.`)}<section class="band"><div class="two"><div><h2>Issues</h2><ul class="list">${S.issues.map(i => `<li><a href="#issue-${i.date}">${esc(i.title)}</a><p>${esc(i.summary)}</p><p class="meta">Issue ${i.no} · ${date(i.date)}</p></li>`).join('')}</ul></div><div><h2>News notes</h2><ul class="list">${S.news.slice(0, 30).map(newsItem).join('')}</ul></div></div></section>`;
   },
   issue(d) {
     const i = S.issues.find(x => x.date === d); if (!i) return pages.newsletter();
@@ -255,7 +266,7 @@ const pages = {
   },
   changes() {
     const days = [...new Set(S.changes.map(c => c.date))];
-    view.innerHTML = `${head('s29', 'Robots lay new track and paint a small station at sunrise.', 'coral', `What’s new`, `Every change to this site, by day. An AI researches the web each day, improves something and records it here.`)}<section class="band">${days.map(d => `<div class="day"><h2>${date(d)}</h2><ul class="list">${S.changes.filter(c => c.date === d).map(change).join('')}</ul></div>`).join('')}</section>`;
+    view.innerHTML = `${head('s29', 'Two robots put up a new oak bookcase and place the first books on it.', 'coral', `What’s new`, `Every change to this site, by day. An AI researches the web each day, improves something and records it here.`)}<section class="band">${days.map(d => `<div class="day"><h2>${date(d)}</h2><ul class="list">${S.changes.filter(c => c.date === d).map(change).join('')}</ul></div>`).join('')}</section>`;
   }
 };
 const deepSay = d => [d.formulas && `${d.formulas} ${d.formulas === 1 ? 'formula' : 'formulas'}`, d.code && `${d.code} code ${d.code === 1 ? 'sample' : 'samples'}`, 'original sources'].filter(Boolean).join(', ').replace(/, (?=[^,]*$)/, ' and ');
@@ -290,11 +301,11 @@ function tutor(w) {
 /* ---------- routing and start ---------- */
 async function route(focus) {
   Player.stop();
-  const h = location.hash.slice(1), m = h.match(/^(lesson|week|watch|build|deep)-(\d+)$/), pl = h.match(/^plan-(\d+)$/), tu = h.match(/^tutorial-([a-z0-9-]+)$/), is = h.match(/^issue-(\d{4}-\d\d-\d\d)$/);   /* week-n is the old address of lesson n */
-  const name = m && +m[2] >= 1 && +m[2] <= 52 ? 'lesson' : pl && +pl[1] >= 1 && +pl[1] <= 13 ? 'plan' : is ? 'issue' : tu ? 'tutorial' : ['videos', 'labs', 'tutorials', 'deep', 'start', 'review', 'projects', 'reference', 'library', 'newsletter', 'changes'].includes(h) ? h : 'home';
-  $$('.top nav a').forEach(a => { const on = a.hash === '#' + ({ issue: 'newsletter', tutorial: 'tutorials', lesson: 'home', plan: 'home' }[name] || name); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  const h = location.hash.slice(1), m = h.match(/^(lesson|week|watch|build|deep)-(\d+)$/), pl = h.match(/^plan-(\d+)$/), tu = h.match(/^tutorial-([a-z0-9-]+)$/), is = h.match(/^issue-(\d{4}-\d\d-\d\d)$/), hw = h.match(/^hw-([a-z0-9-]+)$/);   /* week-n is the old address of lesson n */
+  const name = m && +m[2] >= 1 && +m[2] <= 52 ? 'lesson' : pl && +pl[1] >= 1 && +pl[1] <= 13 ? 'plan' : is ? 'issue' : tu ? 'tutorial' : hw ? 'hwproject' : ['hardware', 'videos', 'labs', 'tutorials', 'deep', 'start', 'review', 'projects', 'reference', 'library', 'newsletter', 'changes'].includes(h) ? h : 'home';
+  $$('.top nav a').forEach(a => { const on = a.hash === '#' + ({ issue: 'newsletter', tutorial: 'tutorials', hwproject: 'hardware', lesson: 'home', plan: 'home' }[name] || name); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   if (focus) scrollTo(0, 0);
-  try { await pages[name](m ? +m[2] : pl ? +pl[1] : tu?.[1] ?? is?.[1], m?.[1]); clips(); } catch (e) { console.error(e); view.innerHTML = '<section class="band"><h1>This page didn’t load</h1><p>Check your connection, then try again.</p><button class="btn" type="button" id="retry">Try again</button></section>'; $('#retry').onclick = () => route(true); }
+  try { await pages[name](m ? +m[2] : pl ? +pl[1] : tu?.[1] ?? is?.[1] ?? hw?.[1], m?.[1]); clips(); } catch (e) { console.error(e); view.innerHTML = '<section class="band"><h1>This page didn’t load</h1><p>Check your connection, then try again.</p><button class="btn" type="button" id="retry">Try again</button></section>'; $('#retry').onclick = () => route(true); }
   if (focus) view.focus({ preventScroll: true }); const on = $('.top nav [aria-current]'); if (on) for (let e = on.parentElement; e && !e.matches('.top'); e = e.parentElement) if (e.scrollWidth > e.clientWidth) { const r = on.getBoundingClientRect(), q = e.getBoundingClientRect(); e.scrollLeft += r.left < q.left ? r.left - q.left : Math.max(0, r.right - q.right); }
 }
 async function connect() {

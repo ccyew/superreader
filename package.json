@@ -1,0 +1,13 @@
+{
+  "name": "superreader",
+  "private": true,
+  "scripts": {
+    "build": "node tools/web.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0"
+  },
+  "devDependencies": {
+    "supabase": "^3.8.0"
+  }
+}

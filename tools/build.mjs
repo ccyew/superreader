@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execSync } from 'node:child_process';
+import { hardware } from './hardware-build.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const C = p => join(root, 'content', p), D = p => join(root, 'site/data', p);
 const read = p => readFileSync(C(p), 'utf8');
@@ -88,6 +89,22 @@ for (const f of readdirSync(C('weeks')).filter(f => f.endsWith('.md')).sort()) {
     weeks.push(w);
   }
 }
+// The presenter: `lesson | clip in site/art | seconds | name | label | second caption | second caption ...`. A lesson without a line has no presenter.
+if (existsSync(C('presenter.md'))) for (const l of read('presenter.md').split('\n').filter(x => /^\d+ \|/.test(x))) {
+  const [n, clip, seconds, name, label, ...caps] = l.split(' | ').map(x => x.trim()), w = weeks.find(x => x.n === +n);
+  for (const f of [clip + '.mp4', clip + '.webp']) if (!existsSync(join(root, 'site/art', f))) bad('Missing presenter file: site/art/' + f);
+  if (!w || !(+seconds > 0) || !label || !caps.length || caps.some(c => !/^[\d.]+ \S/.test(c))) bad('Bad presenter line: ' + l.slice(0, 80));
+  else w.host = { src: 'art/' + clip, seconds: +seconds, name, label, lines: caps.map(c => ({ at: parseFloat(c), text: c.replace(/^[\d.]+ /, '') })) };
+}
+// Short silent clips that show one idea: `lesson | heading they follow, or - for the start | what the picture shows | caption`. Files: site/art/iNN.webp and .mp4, each with a small -m version.
+const clipFiles = pic => ['.webp', '-m.webp', '.mp4', '-m.mp4'].map(x => pic + x).filter(f => !existsSync(join(root, 'site/art', f)));
+for (const l of read('clips.md').split('\n').filter(x => x.trim())) {
+  const [n, after, alt, text] = l.split(' | ').map(x => x.trim()), w = weeks.find(x => x.n === +n), pic = 'i' + n.padStart(2, '0');
+  if (!w || !text || w.clip) { bad('Bad clip line: ' + l.slice(0, 80)); continue; }
+  for (const f of clipFiles(pic)) bad('Missing clip file: site/art/' + f);
+  if (after !== '-' && !w.html.includes(`<h3>${esc(after)}</h3>`)) bad(`Clip ${n}: lesson has no heading "${after}"`);
+  w.clip = { pic, after: after === '-' ? '' : after, alt, text };
+}
 if (weeks.length !== 52 || weeks.some((w, i) => w.n !== i + 1)) bad('Lessons must be exactly 1 to 52, in order; people\'s saved progress depends on it');
 
 // the optional technical part of each lesson
@@ -155,11 +172,15 @@ const issues = readdirSync(C('issues')).filter(f => f.endsWith('.md')).sort().ma
   return { no: i + 1, date, title: g('title'), summary: g('summary'), html: md(body.join('\n---\n')) };
 }).reverse();
 
+// the special chapter, content/hardware
+const hw = hardware({ C, read, md, inline, bad, okUrl, isDate });
+
 if (existsSync(D('site.json')) && !process.argv.includes('--allow-removal')) {
   const old = JSON.parse(readFileSync(D('site.json'), 'utf8'));
   for (const [k, now] of Object.entries({ reference, news, changes, issues, tutorials, videos }))
     if (old[k] && now.length < old[k].length) bad(`${k} shrank from ${old[k].length} to ${now.length}`);
 }
+if (hw && existsSync(D('hardware.json')) && JSON.parse(readFileSync(D('hardware.json'), 'utf8')).projects.length > hw.projects.length) bad('hardware projects shrank');
 if (errors.length) { console.error('NOT BUILT\n- ' + errors.join('\n- ')); process.exit(1); }
 mkdirSync(D(''), { recursive: true });
 const strip = h => h.replace(/<[^>]+>/g, ' ');
@@ -172,12 +193,14 @@ writeFileSync(D('site.json'), JSON.stringify({
   // `hours` in the lesson files is the lesson, about one hour, plus its project
   weeks: weeks.map(({ n, title, hours, goal, project, html }) => ({ n, title, goal, build: hours - 1, film: film({ html }), project: { title: project.title, intro: strip(project.intro), done: strip(project.done) } })),
   deep: deep.map(({ n, title, minutes, html }) => ({ n, title, minutes, formulas: (html.match(/<math/g) || []).length, code: (html.match(/<pre tabindex/g) || []).length })),
+  hardware: hw && { title: hw.title, intro: hw.intro, built: hw.projects.length, areas: hw.areas.length },
   place, reference, library, news, changes, issues, videos,
   tutorials: tutorials.map(({ steps, ...t }) => ({ ...t, steps: steps.length })),
 }, null, 1));
 writeFileSync(D('tutorials.json'), JSON.stringify(tutorials, null, 1));
+if (hw) writeFileSync(D('hardware.json'), JSON.stringify(hw, null, 1));
 for (let q = 0; q < 4; q++) {
   writeFileSync(D(`weeks-${q + 1}.json`), JSON.stringify(weeks.slice(q * 13, q * 13 + 13), null, 1));
   writeFileSync(D(`deep-${q + 1}.json`), JSON.stringify(deep.slice(q * 13, q * 13 + 13), null, 1));
 }
-console.log(`Built: ${weeks.length} lessons in ${plan.length} weeks, ${weeks.reduce((s, w) => s + w.quiz.length, 0)} questions, ${deep.length} deep dives, ${reference.length} terms, ${news.length} news, ${issues.length} issues, ${videos.length} videos, ${tutorials.length} tutorials, ${changes.length} changes, about ${52 + plan.reduce((s, p) => s + weeks[p.build - 1].hours - 1, 0)} hours on the main path`);
+console.log(`Built: ${weeks.length} lessons in ${plan.length} weeks, ${weeks.reduce((s, w) => s + w.quiz.length, 0)} questions, ${deep.length} deep dives, ${reference.length} terms, ${news.length} news, ${issues.length} issues, ${videos.length} videos, ${tutorials.length} tutorials, ${hw?.projects.length ?? 0} hardware projects, ${changes.length} changes, about ${52 + plan.reduce((s, p) => s + weeks[p.build - 1].hours - 1, 0)} hours on the main path`);
