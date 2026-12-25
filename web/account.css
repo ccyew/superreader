@@ -1,0 +1,4 @@
+.account { flex: none; min-height: 40px; margin-inline-start: auto; padding: 0 14px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: #fff; font: 600 14px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.account:hover { text-decoration: underline; }
+.account:disabled { opacity: .6; cursor: default; }
+@media (max-width: 420px) { .account { padding: 0 6px; font-size: 13px; } }

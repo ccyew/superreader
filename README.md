@@ -46,4 +46,6 @@ The Claude page can't reach other services, so a second copy of the site runs on
     python3 -m http.server 8000 --directory dist
 
 - `web/config.js`: the project's address and publishable key. Both may be public.
+- `web/account.js`: Google sign-in, and progress saved in the `progress` table. It answers `site/app.js` in place of the Claude page's own database, so `app.js` is the same in both copies. The button shows only once Google is switched on in Supabase.
+- `node tools/check-account.cjs`: tests all that in a browser, without touching the real project.
 - `supabase/migrations/`: every change to the database, in order. Nothing reaches the hosted project without the owner's go-ahead.
