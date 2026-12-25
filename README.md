@@ -48,4 +48,5 @@ The Claude page can't reach other services, so a second copy of the site runs on
 - `web/config.js`: the project's address and publishable key. Both may be public.
 - `web/account.js`: Google sign-in, and progress saved in the `progress` table. It answers `site/app.js` in place of the Claude page's own database, so `app.js` is the same in both copies. The button shows only once Google is switched on in Supabase.
 - `node tools/check-account.cjs`: tests all that in a browser, without touching the real project.
+- `web/newsletter.js`: the newsletter's email sign-up. It adds addresses to the `newsletter_subscribers` table through the database function `newsletter_subscribe`. Visitors can't read the list, only the owner can, in the Supabase dashboard. No emails are sent yet: that needs an email service, confirmation emails and unsubscribe links first. `node tools/check-newsletter.cjs` tests the form.
 - `supabase/migrations/`: every change to the database, in order. Nothing reaches the hosted project without the owner's go-ahead.

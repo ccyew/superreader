@@ -15,6 +15,6 @@ for (const f of readdirSync(join(dist, 'data')).filter(f => /^weeks-\d\.json$/.t
 cpSync(join(root, 'web'), dist, { recursive: true });
 const page = join(dist, 'index.html'), html = readFileSync(page, 'utf8'), first = '<script src="labs.js"></script>';
 if (!html.includes(first) || !html.includes('</head>')) throw Error('site/index.html changed: tools/web.mjs no longer knows where to add the account scripts');
-writeFileSync(page, html.replace('</head>', '<link rel="stylesheet" href="account.css">\n</head>').replace(first, ['supabase', 'config', 'account'].map(f => `<script src="${f}.js"></script>`).join('\n') + '\n' + first));
+writeFileSync(page, html.replace('</head>', '<link rel="stylesheet" href="account.css">\n<link rel="stylesheet" href="newsletter.css">\n</head>').replace(first, ['supabase', 'config', 'account'].map(f => `<script src="${f}.js"></script>`).join('\n') + '\n' + first).replace('</body>', '<script src="newsletter.js"></script>\n</body>'));
 copyFileSync(join(root, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), join(dist, 'supabase.js'));
 console.log('Public copy written to dist/');
